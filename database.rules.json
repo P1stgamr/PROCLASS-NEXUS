@@ -251,6 +251,20 @@
         }
       }
     },
+    "chats": {
+      "$channelId": {
+        "messages": {
+          ".read": "auth != null && ($channelId == 'general' || $channelId == 'study' || $channelId == 'coding' || $channelId == 'contest')",
+          "$messageId": {
+            ".write": "auth != null && ($channelId == 'general' || $channelId == 'study' || $channelId == 'coding' || $channelId == 'contest') && !data.exists() && newData.child('uid').val() == auth.uid && newData.child('name').val() == root.child('users').child(auth.uid).child('name').val()",
+            ".validate": "newData.hasChildren(['uid', 'name', 'text', 'timestamp']) && newData.child('uid').val() == auth.uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 80 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000 && newData.child('timestamp').isNumber() && (!newData.child('photoURL').exists() || newData.child('photoURL').isString())",
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
     "aiChats": {
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
