@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { auth, getApiBaseUrl } from '@/lib/firebase';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
+import { isMobileStudent } from '@/lib/roles';
 import { useExamMode } from '@/context/ExamModeContext';
 import { EmptyState, GlassCard, PrimaryButton, triggerHaptic } from '@/components/UI';
 
@@ -35,7 +36,8 @@ export default function AITutorScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { currentUser } = useAuth();
+  const { currentUser, userProfile } = useAuth();
+  const isStudent = isMobileStudent(userProfile?.role);
   const { activeExam } = useExamMode();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -75,6 +77,20 @@ export default function AITutorScreen() {
             style={{ width: '100%', marginTop: 6 }}
           />
         </GlassCard>
+      </View>
+    );
+  }
+
+  if (currentUser && !isStudent) {
+    return (
+      <View style={[styles.root, styles.centered, { backgroundColor: colors.background, paddingTop: topInset }]}>
+        <EmptyState
+          icon="shield"
+          title="Student accounts only"
+          subtitle="The AI tutor is part of the student learning experience."
+          actionLabel="Open community workspace"
+          onAction={() => router.push('/community' as never)}
+        />
       </View>
     );
   }
@@ -142,7 +158,7 @@ export default function AITutorScreen() {
           { paddingTop: topInset + 12, borderBottomColor: colors.borderSubtle },
         ]}
       >
-        <Text style={[styles.title, { color: colors.foreground }]}>PROCLASS AI</Text>
+        <Text style={[styles.title, { color: colors.foreground }]}>TaskMint AI</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
           SSC, HSC ও Programming স্টাডি পার্টনার
         </Text>

@@ -3,13 +3,13 @@ const darkPalette = {
   text: '#f8fafc',
   tint: '#7c3aed',
 
-  // Core surfaces synced from PROCLASS NEXUS web app (index.css)
-  background: '#08080a',
+  // Core surfaces synced from the TaskMint Pro web app (index.css)
+  background: '#080809',
   foreground: '#f8fafc',
 
   // Cards / elevated surfaces
-  card: '#111116',
-  cardElevated: '#17171f',
+  card: '#0f0f11',
+  cardElevated: '#17171a',
   cardForeground: '#f8fafc',
 
   // Primary & Secondary brand colors
@@ -23,8 +23,8 @@ const darkPalette = {
   secondaryForeground: '#f8fafc',
 
   // Muted / subdued elements
-  muted: '#1c1c24',
-  mutedForeground: '#9494a8',
+  muted: '#1f1f23',
+  mutedForeground: '#77777f',
 
   // Accent highlights
   accent: '#4f46e5',
@@ -46,9 +46,9 @@ const darkPalette = {
   destructiveForeground: '#f8fafc',
 
   // Borders and inputs
-  border: '#23232d',
+  border: '#1f1f23',
   borderSubtle: 'rgba(255, 255, 255, 0.08)',
-  input: '#16161e',
+  input: '#1f1f23',
   surfaceGlass: 'rgba(255, 255, 255, 0.045)',
 };
 

@@ -6,6 +6,8 @@ import { get, ref, set } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
+import { isMobileStudent } from '@/lib/roles';
+import { EmptyState } from '@/components/UI';
 import { useExamMode } from '@/context/ExamModeContext';
 import { GlassCard, PrimaryButton, triggerHaptic } from '@/components/UI';
 
@@ -43,6 +45,10 @@ export default function ExamRunnerScreen() {
   const colors = useColors();
   const router = useRouter();
   const { currentUser, userProfile } = useAuth();
+  const isStudent = isMobileStudent(userProfile?.role);
+  const isNativePractice =
+    ['math', 'physics', 'chemistry', 'programming'].includes(subject) &&
+    id === `practice-${subject}`;
   const { startExam, endExam } = useExamMode();
 
   const [questions, setQuestions] = useState<QuizQuestion[]>(FALLBACK_QUESTIONS);
@@ -50,11 +56,17 @@ export default function ExamRunnerScreen() {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [timeLeft, setTimeLeft] = useState(600);
   const [submitted, setSubmitted] = useState(false);
+  const [questionsLoading, setQuestionsLoading] = useState(true);
+  const [usingFallback, setUsingFallback] = useState(false);
+  const [questionLoadError, setQuestionLoadError] = useState<string | null>(null);
+  const [resultSaveError, setResultSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     async function loadQuestions() {
-      if (currentUser && subject) {
+      if (currentUser && isStudent && isNativePractice && subject) {
+        setQuestionsLoading(true);
+        setQuestionLoadError(null);
         try {
           const snap = await get(ref(db, `questionBank/${subject}`));
           if (snap.exists() && active) {
@@ -67,13 +79,29 @@ export default function ExamRunnerScreen() {
               }))
               .filter((q) => q.question && q.options.length >= 2)
               .slice(0, 10);
-            if (parsed.length > 0) setQuestions(parsed);
+            if (parsed.length > 0) {
+              setQuestions(parsed);
+              setUsingFallback(false);
+            } else {
+              setUsingFallback(true);
+              setQuestionLoadError('No subject questions are published yet. Showing the offline practice set.');
+            }
+          } else if (active) {
+            setUsingFallback(true);
+            setQuestionLoadError('No subject questions are published yet. Showing the offline practice set.');
           }
-        } catch {
-          // Use fallback practice questions
+        } catch (reason: any) {
+          if (active) {
+            setUsingFallback(true);
+            setQuestionLoadError(reason?.message || 'Subject questions could not load. Showing the offline practice set.');
+          }
+        } finally {
+          if (active) setQuestionsLoading(false);
         }
+      } else {
+        setQuestionsLoading(false);
       }
-      if (active) {
+      if (active && currentUser && isStudent && isNativePractice) {
         await startExam(id, title, 10 * 60 * 1000);
       }
     }
@@ -81,10 +109,10 @@ export default function ExamRunnerScreen() {
     return () => {
       active = false;
     };
-  }, [id, subject, title, currentUser, startExam]);
+  }, [id, subject, title, currentUser, isStudent, isNativePractice, startExam]);
 
   useEffect(() => {
-    if (submitted) return;
+    if (!currentUser || !isStudent || !isNativePractice || questionsLoading || submitted) return;
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -96,7 +124,7 @@ export default function ExamRunnerScreen() {
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [submitted]);
+  }, [currentUser, isStudent, isNativePractice, questionsLoading, submitted]);
 
   const handleSubmit = async () => {
     if (submitted) return;
@@ -107,13 +135,17 @@ export default function ExamRunnerScreen() {
         (sum, q) => sum + (answers[q.id] === q.correct ? 1 : 0),
         0,
       );
-      set(ref(db, `examResults/${id}/${currentUser.uid}`), {
-        uid: currentUser.uid,
-        name: userProfile?.name || 'Student',
-        score,
-        totalPossible: questions.length,
-        submittedAt: Date.now(),
-      }).catch(() => undefined);
+      try {
+        await set(ref(db, `examResults/${id}/${currentUser.uid}`), {
+          uid: currentUser.uid,
+          name: userProfile?.name || 'Student',
+          score,
+          totalPossible: questions.length,
+          submittedAt: Date.now(),
+        });
+      } catch (reason: any) {
+        setResultSaveError(reason?.message || 'Your score could not be saved.');
+      }
     }
   };
 
@@ -124,6 +156,43 @@ export default function ExamRunnerScreen() {
     const s = (secs % 60).toString().padStart(2, '0');
     return `${m}:${s}`;
   };
+
+  if (currentUser && !isStudent) {
+    return (
+      <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}>
+        <EmptyState
+          icon="shield"
+          title="Student accounts only"
+          subtitle="Exams and quizzes are not available for this account role."
+          actionLabel="Go back"
+          onAction={() => router.back()}
+        />
+      </View>
+    );
+  }
+  if (!currentUser) {
+    return (
+      <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}>
+        <EmptyState icon="lock" title="Sign in to take this exam" actionLabel="Sign in" onAction={() => router.push('/auth')} />
+      </View>
+    );
+  }
+  if (!isNativePractice) {
+    return (
+      <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}>
+        <EmptyState
+          icon="shield"
+          title="Continue through the exam center"
+          subtitle="Model and paid exams use the website's access checks and payment flow. Open the exam center to continue."
+          actionLabel="Open exam center"
+          onAction={() => router.push('/web/premium-exams' as never)}
+        />
+      </View>
+    );
+  }
+  if (questionsLoading) {
+    return <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}><Text style={[styles.progress, { color: colors.mutedForeground }]}>Loading practice questions…</Text></View>;
+  }
 
   if (submitted) {
     const correctCount = questions.reduce(
@@ -145,6 +214,11 @@ export default function ExamRunnerScreen() {
           <Text style={[styles.resultSub, { color: colors.mutedForeground }]}>
             AI Assistant আবার আনলক করা হয়েছে।
           </Text>
+          {usingFallback || resultSaveError ? (
+            <Text style={[styles.resultSub, { color: colors.gold, textAlign: 'center' }]}>
+              {resultSaveError || questionLoadError}
+            </Text>
+          ) : null}
           <PrimaryButton
             title="হোমে ফিরে যান"
             onPress={() => router.replace('/(tabs)')}
@@ -174,6 +248,13 @@ export default function ExamRunnerScreen() {
           </Text>
         </View>
       </View>
+
+      {usingFallback ? (
+        <View style={[styles.fallbackNotice, { backgroundColor: colors.goldSoft }]}>
+          <Feather name="info" size={15} color={colors.gold} />
+          <Text style={[styles.resultSub, { color: colors.foreground, flex: 1 }]}>{questionLoadError}</Text>
+        </View>
+      ) : null}
 
       <GlassCard style={{ gap: 14 }}>
         <Text style={[styles.qText, { color: colors.foreground }]}>
@@ -257,6 +338,7 @@ const styles = StyleSheet.create({
   },
   optionText: { fontFamily: 'Inter_500Medium', fontSize: 14 },
   navRow: { flexDirection: 'row', gap: 10 },
+  fallbackNotice: { borderRadius: 12, padding: 11, flexDirection: 'row', alignItems: 'center', gap: 8 },
   resultIcon: {
     width: 60,
     height: 60,

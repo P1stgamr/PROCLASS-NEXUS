@@ -50,6 +50,7 @@ function RootLayoutNav() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="account" options={{ title: 'Account', headerShown: false }} />
         <Stack.Screen
           name="auth"
           options={{ title: 'Sign In', presentation: 'modal' }}
@@ -57,6 +58,14 @@ function RootLayoutNav() {
         <Stack.Screen name="course/[id]" options={{ title: 'Course Details' }} />
         <Stack.Screen name="exam/[id]" options={{ title: 'Exam Room' }} />
         <Stack.Screen name="leaderboard" options={{ title: 'Leaderboard' }} />
+        <Stack.Screen name="chat" options={{ title: 'Community Chat', headerShown: false }} />
+        <Stack.Screen name="community" options={{ title: 'Community', headerShown: false }} />
+        <Stack.Screen name="competitions" options={{ title: 'Competitions', headerShown: false }} />
+        <Stack.Screen name="notifications" options={{ title: 'Notifications', headerShown: false }} />
+        <Stack.Screen name="membership" options={{ title: 'Membership', headerShown: false }} />
+        <Stack.Screen name="gifts" options={{ title: 'Gifts', headerShown: false }} />
+        <Stack.Screen name="admin" options={{ title: 'Admin', headerShown: false }} />
+        <Stack.Screen name="web/[path]" options={{ title: 'Website', headerShown: false }} />
       </Stack>
     </>
   );

@@ -23,15 +23,18 @@ import {
 import { BKASH_NUMBER, db } from '@/lib/firebase';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
+import { isMobileStudent } from '@/lib/roles';
 import { EmptyState, GlassCard, PrimaryButton, SectionHeader } from '@/components/UI';
 
 export default function CourseDetailScreen() {
   const { id = '' } = useLocalSearchParams<{ id: string }>();
   const colors = useColors();
   const router = useRouter();
-  const { currentUser } = useAuth();
+  const { currentUser, userProfile } = useAuth();
+  const isStudent = isMobileStudent(userProfile?.role);
   const [course, setCourse] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [bkashNumber, setBkashNumber] = useState('');
   const [transactionId, setTransactionId] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -49,9 +52,13 @@ export default function CourseDetailScreen() {
       courseRef,
       (snap) => {
         setCourse(snap.exists() ? { id, ...snap.val() } : null);
+        setLoadError(null);
         setLoading(false);
       },
-      () => setLoading(false),
+      (error) => {
+        setLoadError(error.message || 'Course details could not load.');
+        setLoading(false);
+      },
     );
     return () => {
       off(courseRef);
@@ -66,7 +73,7 @@ export default function CourseDetailScreen() {
 
   const accessQuery = useGetCommunityCourseAccess(id, {
     query: {
-      enabled: Boolean(id && currentUser && isCommunity && !isOwner),
+      enabled: Boolean(id && currentUser && isStudent && isCommunity && !isOwner),
       queryKey: getGetCommunityCourseAccessQueryKey(id),
     },
   });
@@ -76,7 +83,7 @@ export default function CourseDetailScreen() {
 
   const contentQuery = useGetCommunityCourseContent(id, {
     query: {
-      enabled: Boolean(id && isCommunity && enrolled),
+      enabled: Boolean(id && currentUser && isStudent && isCommunity && enrolled),
       queryKey: getGetCommunityCourseContentQueryKey(id),
     },
   });
@@ -94,6 +101,20 @@ export default function CourseDetailScreen() {
     );
   }
 
+  if (!isStudent) {
+    return (
+      <View style={[styles.root, { backgroundColor: colors.background }]}>
+        <EmptyState
+          icon="shield"
+          title="Student accounts only"
+          subtitle="Course access and enrollment are available to student accounts."
+          actionLabel="Open community workspace"
+          onAction={() => router.push('/community' as never)}
+        />
+      </View>
+    );
+  }
+
   if (loading) {
     return (
       <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}>
@@ -105,13 +126,36 @@ export default function CourseDetailScreen() {
   if (!course) {
     return (
       <View style={[styles.root, { backgroundColor: colors.background }]}>
-        <EmptyState icon="book-open" title="Course not found" />
+        <EmptyState
+          icon={loadError ? 'alert-circle' : 'book-open'}
+          title={loadError ? 'Course could not load' : 'Course not found'}
+          subtitle={loadError || undefined}
+          actionLabel={loadError ? 'Try again' : undefined}
+          onAction={loadError ? () => {
+            setLoading(true);
+            setLoadError(null);
+            const courseRef = ref(db, `courses/${id}`);
+            onValue(courseRef, (snap) => {
+              setCourse(snap.exists() ? { id, ...snap.val() } : null);
+              setLoading(false);
+            }, (error) => {
+              setLoadError(error.message || 'Course details could not load.');
+              setLoading(false);
+            }, { onlyOnce: true });
+          } : undefined}
+        />
       </View>
     );
   }
 
   const price = Number(course.price || 0);
   const isFree = course.type === 'free' || price <= 0;
+  const membershipActive = Boolean(
+    userProfile?.membership &&
+    userProfile.membership !== 'free' &&
+    (!userProfile.membershipExpiry || userProfile.membershipExpiry > Date.now()),
+  );
+  const communityPending = isCommunity && course.status === 'pending';
   const modules = contentQuery.data?.modules || [];
 
   const handleFreeEnroll = async () => {
@@ -192,7 +236,12 @@ export default function CourseDetailScreen() {
           {course.desc || course.description || 'Structured course lessons'}
         </Text>
 
-        {isCommunity && !enrolled ? (
+        {communityPending ? (
+          <View style={[styles.pendingBox, { backgroundColor: colors.goldSoft }]}>
+            <Feather name="clock" size={16} color={colors.gold} />
+            <Text style={[styles.statusText, { color: colors.foreground }]}>This community course is waiting for approval and is not open for enrollment yet.</Text>
+          </View>
+        ) : isCommunity && !enrolled ? (
           isFree ? (
             <PrimaryButton
               title="Enroll Free"
@@ -242,6 +291,14 @@ export default function CourseDetailScreen() {
               />
             </View>
           )
+        ) : null}
+
+        {!isCommunity && course.type === 'premium' && !membershipActive ? (
+          <View style={[styles.pendingBox, { backgroundColor: colors.goldSoft }]}>
+            <Feather name="lock" size={16} color={colors.gold} />
+            <Text style={[styles.statusText, { color: colors.foreground, flex: 1 }]}>A current membership is required to access this platform course.</Text>
+            <PrimaryButton title="View plans" onPress={() => router.push('/membership' as never)} />
+          </View>
         ) : null}
 
         {statusMessage ? (
@@ -338,6 +395,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   statusText: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
+  pendingBox: { borderRadius: 13, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 9 },
   modTitle: { fontFamily: 'Inter_700Bold', fontSize: 15 },
   lessonItem: { borderTopWidth: 1, paddingTop: 10, gap: 4 },
   lessonTitle: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },

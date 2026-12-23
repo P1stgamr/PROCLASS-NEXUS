@@ -17,6 +17,7 @@ import { db } from '@/lib/firebase';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { useExamMode } from '@/context/ExamModeContext';
+import { isMobileAdmin, isMobileStudent } from '@/lib/roles';
 import { GlassCard, PrimaryButton, SectionHeader, triggerHaptic } from '@/components/UI';
 
 export default function HomeScreen() {
@@ -24,17 +25,23 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { currentUser, userProfile } = useAuth();
+  const isStudent = isMobileStudent(userProfile?.role);
+  const isAdmin = isMobileAdmin(userProfile?.role);
   const { activeExam } = useExamMode();
   const [featuredCourses, setFeaturedCourses] = useState<any[]>([]);
   const [liveExams, setLiveExams] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [homeError, setHomeError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!currentUser) {
+    if (!currentUser || !isStudent) {
       setFeaturedCourses([]);
       setLiveExams([]);
+      setRefreshing(false);
       return;
     }
+    setHomeError(null);
     const coursesRef = ref(db, 'courses');
     const examsRef = ref(db, 'premiumExams');
 
@@ -51,8 +58,12 @@ export default function HomeScreen() {
           )
           .slice(0, 4);
         setFeaturedCourses(list);
+        setRefreshing(false);
       },
-      () => undefined,
+      (error) => {
+        setHomeError(error.message || 'Home recommendations could not load.');
+        setRefreshing(false);
+      },
     );
 
     const unsubExams = onValue(
@@ -65,8 +76,12 @@ export default function HomeScreen() {
           .filter((e) => !e.endTime || e.endTime > now)
           .slice(0, 3);
         setLiveExams(list);
+        setRefreshing(false);
       },
-      () => undefined,
+      (error) => {
+        setHomeError(error.message || 'Upcoming exams could not load.');
+        setRefreshing(false);
+      },
     );
 
     return () => {
@@ -75,7 +90,7 @@ export default function HomeScreen() {
       unsubCourses();
       unsubExams();
     };
-  }, [currentUser]);
+  }, [currentUser, isStudent, refreshKey]);
 
   const xp = Number(userProfile?.xp || 0);
   const level = Math.floor(xp / 1000) + 1;
@@ -86,21 +101,23 @@ export default function HomeScreen() {
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
 
   const quickActions = [
-    {
-      label: 'Courses',
-      icon: 'book-open' as const,
-      color: colors.secondary,
-      bg: colors.secondarySoft,
-      onPress: () => router.push('/(tabs)/courses'),
-    },
-    {
-      label: 'Exams',
-      icon: 'award' as const,
-      color: colors.gold,
-      bg: colors.goldSoft,
-      onPress: () => router.push('/(tabs)/practice'),
-    },
-    ...(!activeExam
+    ...(isStudent ? [
+      {
+        label: 'Courses',
+        icon: 'book-open' as const,
+        color: colors.secondary,
+        bg: colors.secondarySoft,
+        onPress: () => router.push('/(tabs)/courses'),
+      },
+      {
+        label: 'Exams',
+        icon: 'award' as const,
+        color: colors.gold,
+        bg: colors.goldSoft,
+        onPress: () => router.push('/(tabs)/practice'),
+      },
+    ] : []),
+    ...(isStudent && !activeExam
       ? [
           {
             label: 'AI Tutor',
@@ -111,14 +128,106 @@ export default function HomeScreen() {
           },
         ]
       : []),
-    {
+    ...(isStudent ? [{
       label: 'Ranks',
       icon: 'bar-chart-2' as const,
       color: colors.success,
       bg: colors.successSoft,
       onPress: () => router.push('/leaderboard'),
+    }] : []),
+    {
+      label: 'Community',
+      icon: 'users' as const,
+      color: colors.secondary,
+      bg: colors.secondarySoft,
+      onPress: () => router.push('/community' as never),
     },
+    ...(isStudent ? [{
+      label: 'Chat',
+      icon: 'message-circle' as const,
+      color: colors.success,
+      bg: colors.successSoft,
+      onPress: () => router.push('/chat' as never),
+    }, {
+      label: 'Competitions',
+      icon: 'award' as const,
+      color: colors.gold,
+      bg: colors.goldSoft,
+      onPress: () => router.push('/competitions' as never),
+    }] : []),
+    ...(isAdmin ? [{
+      label: 'Admin',
+      icon: 'shield' as const,
+      color: colors.destructive,
+      bg: colors.destructiveSoft,
+      onPress: () => router.push('/admin' as never),
+    }] : []),
   ];
+
+  if (currentUser && !isStudent) {
+    return (
+      <View style={[styles.root, { backgroundColor: colors.background }]}>
+        <ScrollView contentContainerStyle={[styles.scrollContent, { paddingTop: topInset + 14, paddingBottom: 112 }]}>
+          <View style={styles.headerRow}>
+            <View style={styles.brandRow}>
+              <LinearGradient colors={[colors.primary, colors.secondary]} style={styles.logoMark}>
+                <Ionicons name="flash" size={18} color={colors.primaryForeground} />
+              </LinearGradient>
+              <View>
+                <Text style={[styles.brandName, { color: colors.foreground }]}>TaskMint Pro</Text>
+                <Text style={[styles.brandSub, { color: colors.mutedForeground }]}>Welcome, {userProfile?.name || 'Member'}</Text>
+              </View>
+            </View>
+            <Pressable
+              testID="btn-home-notifications"
+              accessibilityRole="button"
+              accessibilityLabel="Notifications"
+              onPress={() => router.push('/notifications' as never)}
+              style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}
+            >
+              <Feather name="bell" size={18} color={colors.primary} />
+            </Pressable>
+          </View>
+          <LinearGradient
+            colors={['rgba(124,58,237,0.30)', 'rgba(59,130,246,0.16)', colors.card]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.heroCard, { borderColor: colors.primaryBorder }]}
+          >
+            <Text style={[styles.guestTitle, { color: colors.foreground }]}>
+              {isAdmin ? 'Administration and community tools' : 'Your community workspace'}
+            </Text>
+            <Text style={[styles.guestSub, { color: colors.mutedForeground }]}>
+              {isAdmin
+                ? 'Open the management panel or review your community workspace.'
+                : 'Manage your community, review students, and connect with learners.'}
+            </Text>
+          </LinearGradient>
+          <SectionHeader title="Your workspace" />
+          <View style={styles.quickGrid}>
+            {quickActions.map((item) => (
+              <Pressable
+                key={item.label}
+                onPress={() => {
+                  triggerHaptic();
+                  item.onPress();
+                }}
+                style={({ pressed }) => [
+                  styles.quickTile,
+                  { backgroundColor: colors.card, borderColor: colors.borderSubtle, opacity: pressed ? 0.85 : 1 },
+                ]}
+              >
+                <View style={[styles.quickIcon, { backgroundColor: item.bg }]}>
+                  <Feather name={item.icon} size={20} color={item.color} />
+                </View>
+                <Text style={[styles.quickLabel, { color: colors.foreground }]}>{item.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -134,7 +243,7 @@ export default function HomeScreen() {
             tintColor={colors.primary}
             onRefresh={() => {
               setRefreshing(true);
-              setTimeout(() => setRefreshing(false), 450);
+              setRefreshKey((key) => key + 1);
             }}
           />
         }
@@ -150,7 +259,7 @@ export default function HomeScreen() {
             </LinearGradient>
             <View>
               <Text style={[styles.brandName, { color: colors.foreground }]}>
-                PROCLASS NEXUS
+                TaskMint Pro
               </Text>
               <Text style={[styles.brandSub, { color: colors.mutedForeground }]}>
                 {currentUser
@@ -159,16 +268,29 @@ export default function HomeScreen() {
               </Text>
             </View>
           </View>
-          <Pressable
-            testID="btn-home-leaderboard"
-            onPress={() => {
-              triggerHaptic();
-              router.push('/leaderboard');
-            }}
-            style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}
-          >
-            <Feather name="award" size={18} color={colors.gold} />
-          </Pressable>
+          <View style={styles.headerActions}>
+            <Pressable
+              testID="btn-home-notifications"
+              accessibilityRole="button"
+              accessibilityLabel="Notifications"
+              onPress={() => router.push(currentUser ? '/notifications' as never : '/auth')}
+              style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}
+            >
+              <Feather name="bell" size={18} color={colors.primary} />
+            </Pressable>
+            {isStudent ? <Pressable
+              testID="btn-home-leaderboard"
+              accessibilityRole="button"
+              accessibilityLabel="Leaderboard"
+              onPress={() => {
+                triggerHaptic();
+                router.push('/leaderboard');
+              }}
+              style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}
+            >
+              <Feather name="award" size={18} color={colors.gold} />
+            </Pressable> : null}
+          </View>
         </View>
 
         {/* Active Exam Banner */}
@@ -195,6 +317,17 @@ export default function HomeScreen() {
                 </Text>
               </View>
               <Feather name="arrow-right-circle" size={22} color={colors.gold} />
+            </View>
+          </GlassCard>
+        ) : null}
+
+        {homeError ? (
+          <GlassCard style={{ borderColor: colors.destructiveSoft }}>
+            <View style={styles.rowBetween}>
+              <Text style={[styles.cardSub, { color: colors.destructive, flex: 1 }]}>{homeError}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setRefreshKey((key) => key + 1)}>
+                <Text style={[styles.cardSub, { color: colors.secondary, marginLeft: 10 }]}>Retry</Text>
+              </Pressable>
             </View>
           </GlassCard>
         ) : null}
@@ -341,7 +474,7 @@ export default function HomeScreen() {
                         numberOfLines={1}
                         style={[styles.cardSub, { color: colors.mutedForeground }]}
                       >
-                        {course.communityName || course.instructor || 'PROCLASS Academy'}
+                        {course.communityName || course.instructor || 'TaskMint Academy'}
                       </Text>
                     </View>
                     <View
@@ -447,6 +580,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 18,
   },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   logoMark: {
     width: 40,

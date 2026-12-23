@@ -17,6 +17,7 @@ import { off, onValue, ref } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
+import { isMobileStudent } from '@/lib/roles';
 import { Chip, EmptyState, GlassCard } from '@/components/UI';
 
 const FILTERS = [
@@ -33,19 +34,24 @@ export default function CoursesScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { currentUser } = useAuth();
+  const { currentUser, userProfile } = useAuth();
+  const isStudent = isMobileStudent(userProfile?.role);
   const [courses, setCourses] = useState<any[]>([]);
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    if (!currentUser) {
+    if (!currentUser || !isStudent) {
       setCourses([]);
       setLoading(false);
+      setRefreshing(false);
       return;
     }
     setLoading(true);
+    setLoadError(null);
     const coursesRef = ref(db, 'courses');
     const unsub = onValue(
       coursesRef,
@@ -60,14 +66,19 @@ export default function CoursesScreen() {
           );
         setCourses(list);
         setLoading(false);
+        setRefreshing(false);
       },
-      () => setLoading(false),
+      (error) => {
+        setLoadError(error.message || 'Courses could not load.');
+        setLoading(false);
+        setRefreshing(false);
+      },
     );
     return () => {
       off(coursesRef);
       unsub();
     };
-  }, [currentUser]);
+  }, [currentUser, isStudent, refreshKey]);
 
   const filtered = useMemo(() => {
     return courses.filter((c) => {
@@ -117,9 +128,25 @@ export default function CoursesScreen() {
         <EmptyState
           icon="lock"
           title="Sign in to browse courses"
-          subtitle="আপনার PROCLASS NEXUS অ্যাকাউন্ট দিয়ে সাইন ইন করলে সব কোর্স দেখতে পারবেন।"
+          subtitle="আপনার TaskMint অ্যাকাউন্ট দিয়ে সাইন ইন করলে সব কোর্স দেখতে পারবেন।"
           actionLabel="Sign In"
           onAction={() => router.push('/auth')}
+        />
+      ) : !isStudent ? (
+        <EmptyState
+          icon="shield"
+          title="Student accounts only"
+          subtitle="Course enrollment is available to students."
+          actionLabel="Open community workspace"
+          onAction={() => router.push('/community' as never)}
+        />
+      ) : loadError ? (
+        <EmptyState
+          icon="alert-circle"
+          title="Courses could not load"
+          subtitle={loadError}
+          actionLabel="Try again"
+          onAction={() => setRefreshKey((key) => key + 1)}
         />
       ) : loading ? (
         <View style={styles.center}>
@@ -137,7 +164,7 @@ export default function CoursesScreen() {
               tintColor={colors.primary}
               onRefresh={() => {
                 setRefreshing(true);
-                setTimeout(() => setRefreshing(false), 400);
+                setRefreshKey((key) => key + 1);
               }}
             />
           }

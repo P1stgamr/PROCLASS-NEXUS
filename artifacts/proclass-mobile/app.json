@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "PROCLASS NEXUS",
+    "name": "TaskMint Pro",
     "slug": "proclass-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/images/icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#08080a"
+      "backgroundColor": "#080809"
     },
     "ios": {
       "supportsTablet": false,
@@ -20,7 +20,7 @@
       "package": "com.proclassnexus.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
-        "backgroundColor": "#08080a"
+        "backgroundColor": "#080809"
       }
     },
     "web": {

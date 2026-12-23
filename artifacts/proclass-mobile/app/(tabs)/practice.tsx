@@ -14,6 +14,7 @@ import { off, onValue, ref } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
+import { isMobileStudent } from '@/lib/roles';
 import { EmptyState, GlassCard, SectionHeader } from '@/components/UI';
 
 const QUICK_SUBJECTS = [
@@ -27,19 +28,23 @@ export default function PracticeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { currentUser } = useAuth();
+  const { currentUser, userProfile } = useAuth();
+  const isStudent = isMobileStudent(userProfile?.role);
   const [modelTests, setModelTests] = useState<any[]>([]);
   const [premiumExams, setPremiumExams] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    if (!currentUser) {
+    if (!currentUser || !isStudent) {
       setModelTests([]);
       setPremiumExams([]);
       setLoading(false);
       return;
     }
     setLoading(true);
+    setLoadError(null);
     const mtRef = ref(db, 'modelTests');
     const peRef = ref(db, 'premiumExams');
 
@@ -52,7 +57,10 @@ export default function PracticeScreen() {
         );
         setLoading(false);
       },
-      () => setLoading(false),
+      (error) => {
+        setLoadError(error.message || 'Practice data could not load.');
+        setLoading(false);
+      },
     );
     const u2 = onValue(
       peRef,
@@ -62,7 +70,7 @@ export default function PracticeScreen() {
           Object.entries(val).map(([id, item]: [string, any]) => ({ id, ...item })),
         );
       },
-      () => undefined,
+      (error) => setLoadError(error.message || 'Premium exams could not load.'),
     );
 
     return () => {
@@ -71,7 +79,7 @@ export default function PracticeScreen() {
       u1();
       u2();
     };
-  }, [currentUser]);
+  }, [currentUser, isStudent, refreshKey]);
 
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
 
@@ -127,6 +135,22 @@ export default function PracticeScreen() {
             actionLabel="Sign In"
             onAction={() => router.push('/auth')}
           />
+        ) : !isStudent ? (
+          <EmptyState
+            icon="shield"
+            title="Student accounts only"
+            subtitle="Quizzes, model tests, and exams are restricted to student accounts."
+            actionLabel="Open community workspace"
+            onAction={() => router.push('/community' as never)}
+          />
+        ) : loadError ? (
+          <EmptyState
+            icon="alert-circle"
+            title="Practice could not load"
+            subtitle={loadError}
+            actionLabel="Try again"
+            onAction={() => setRefreshKey((key) => key + 1)}
+          />
         ) : loading ? (
           <View style={styles.loadingBox}>
             <ActivityIndicator color={colors.primary} />
@@ -147,10 +171,7 @@ export default function PracticeScreen() {
                     <GlassCard
                       key={exam.id}
                       onPress={() =>
-                        router.push({
-                          pathname: '/exam/[id]',
-                          params: { id: exam.id, type: 'premium', title: exam.title },
-                        })
+                        router.push('/web/premium-exams' as never)
                       }
                     >
                       <View style={styles.rowBetween}>
@@ -164,7 +185,7 @@ export default function PracticeScreen() {
                         </View>
                         <View style={[styles.pill, { backgroundColor: colors.goldSoft }]}>
                           <Text style={[styles.pillText, { color: colors.gold }]}>
-                            Start
+                            Open
                           </Text>
                         </View>
                       </View>
@@ -188,10 +209,7 @@ export default function PracticeScreen() {
                     <GlassCard
                       key={test.id}
                       onPress={() =>
-                        router.push({
-                          pathname: '/exam/[id]',
-                          params: { id: test.id, type: 'model', title: test.title },
-                        })
+                        router.push('/web/practice' as never)
                       }
                     >
                       <View style={styles.rowBetween}>

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -11,10 +10,12 @@ import {
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { equalTo, off, onValue, orderByChild, push, query, ref } from 'firebase/database';
 import { db, DEFAULT_COIN_TO_TAKA_RATE } from '@/lib/firebase';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
+import { isMobileStudent } from '@/lib/roles';
 import { EmptyState, GlassCard, PrimaryButton, SectionHeader } from '@/components/UI';
 
 export default function ProfileWalletScreen() {
@@ -22,6 +23,7 @@ export default function ProfileWalletScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { currentUser, userProfile, signOut } = useAuth();
+  const isStudent = isMobileStudent(userProfile?.role);
   const [coinToTakaRate, setCoinToTakaRate] = useState(DEFAULT_COIN_TO_TAKA_RATE);
   const [withdrawRequests, setWithdrawRequests] = useState<any[]>([]);
   const [bkashNumber, setBkashNumber] = useState('');
@@ -106,16 +108,19 @@ export default function ProfileWalletScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <ScrollView
+      <KeyboardAwareScrollViewCompat
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={[
           styles.content,
           { paddingTop: topInset + 14, paddingBottom: 112 },
         ]}
+        keyboardShouldPersistTaps="handled"
+        bottomOffset={64}
       >
-        <Text style={[styles.title, { color: colors.foreground }]}>
-          Wallet & Profile
-        </Text>
+        <View style={styles.heading}>
+          <Text style={[styles.eyebrow, { color: colors.secondary }]}>YOUR ACCOUNT</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>Wallet & Profile</Text>
+        </View>
 
         {!currentUser ? (
           <EmptyState
@@ -124,6 +129,14 @@ export default function ProfileWalletScreen() {
             subtitle="আপনার কয়েন, প্রোফাইল ও উইথড্রয়াল দেখতে সাইন ইন করুন।"
             actionLabel="Sign In / Sign Up"
             onAction={() => router.push('/auth')}
+          />
+        ) : !isStudent ? (
+          <EmptyState
+            icon="shield"
+            title="Student wallet only"
+            subtitle="Wallet balances and withdrawal requests are available to student accounts."
+            actionLabel="Open community workspace"
+            onAction={() => router.push('/community' as never)}
           />
         ) : (
           <View style={styles.stack}>
@@ -167,6 +180,7 @@ export default function ProfileWalletScreen() {
             <SectionHeader title="bKash Withdrawal" />
             <GlassCard style={{ gap: 10 }}>
               <TextInput
+                accessibilityLabel="bKash phone number"
                 value={bkashNumber}
                 onChangeText={setBkashNumber}
                 placeholder="আপনার বিকাশ নম্বর (01XXXXXXXXX)"
@@ -182,6 +196,7 @@ export default function ProfileWalletScreen() {
                 ]}
               />
               <TextInput
+                accessibilityLabel="Withdrawal amount in coins"
                 value={withdrawAmount}
                 onChangeText={setWithdrawAmount}
                 placeholder="পরিমাণ (ন্যূনতম 100 coins)"
@@ -293,7 +308,7 @@ export default function ProfileWalletScreen() {
             </GlassCard>
           </View>
         )}
-      </ScrollView>
+      </KeyboardAwareScrollViewCompat>
     </View>
   );
 }
@@ -301,25 +316,27 @@ export default function ProfileWalletScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { paddingHorizontal: 18 },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 24, marginBottom: 16 },
+  heading: { marginBottom: 4 },
+  eyebrow: { fontFamily: 'Inter_700Bold', fontSize: 10, letterSpacing: 1.5, marginBottom: 5 },
+  title: { fontFamily: 'Inter_700Bold', fontSize: 24, letterSpacing: -0.45, marginBottom: 16 },
   stack: { gap: 12 },
   profileRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 18,
+    width: 58,
+    height: 58,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { fontFamily: 'Inter_700Bold', fontSize: 22 },
+  avatarText: { fontFamily: 'Inter_700Bold', fontSize: 24 },
   name: { fontFamily: 'Inter_700Bold', fontSize: 17 },
   email: { fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 },
   meta: { fontFamily: 'Inter_600SemiBold', fontSize: 12, marginTop: 4 },
   walletLabel: { fontFamily: 'Inter_600SemiBold', fontSize: 11, letterSpacing: 0.8 },
-  walletValue: { fontFamily: 'Inter_700Bold', fontSize: 32, marginTop: 4 },
+  walletValue: { fontFamily: 'Inter_700Bold', fontSize: 34, marginTop: 5, letterSpacing: -0.7 },
   walletSub: { fontFamily: 'Inter_500Medium', fontSize: 12, marginTop: 4 },
   input: {
-    height: 46,
+    minHeight: 48,
     borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 14,

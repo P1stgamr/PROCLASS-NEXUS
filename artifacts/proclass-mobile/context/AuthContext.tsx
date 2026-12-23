@@ -15,6 +15,7 @@ export interface UserProfile {
   uid: string;
   name?: string;
   email?: string;
+  photoURL?: string;
   role?: string;
   grade?: string;
   userNo?: string;

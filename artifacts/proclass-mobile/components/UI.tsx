@@ -46,6 +46,7 @@ export function GlassCard({
     return (
       <Pressable
         testID={testID}
+        accessibilityRole="button"
         onPress={() => {
           triggerHaptic();
           onPress();

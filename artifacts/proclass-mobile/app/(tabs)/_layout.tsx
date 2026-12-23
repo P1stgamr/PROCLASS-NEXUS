@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Tabs } from 'expo-router';
-import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import { NativeTabs } from 'expo-router/native-tabs';
 import { SymbolView } from 'expo-symbols';
 
 function NativeTabLayout() {
@@ -35,11 +35,11 @@ function NativeTabLayout() {
         />
         <NativeTabs.Trigger.Label>AI</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profile">
+      <NativeTabs.Trigger name="more">
         <NativeTabs.Trigger.Icon
-          sf={{ default: 'person', selected: 'person.fill' }}
+          sf={{ default: 'square.grid.2x2', selected: 'square.grid.2x2.fill' }}
         />
-        <NativeTabs.Trigger.Label>Wallet</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>More</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -140,13 +140,28 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Wallet',
+          title: 'Account',
+          href: null,
           tabBarIcon: ({ focused }) => {
             const tint = focused ? colors.primary : colors.mutedForeground;
             return isIOS ? (
               <SymbolView name="person" tintColor={tint} size={22} />
             ) : (
               <Feather name="user" size={21} color={tint} />
+            );
+          },
+        }}
+      />
+      <Tabs.Screen
+        name="more"
+        options={{
+          title: 'More',
+          tabBarIcon: ({ focused }) => {
+            const tint = focused ? colors.primary : colors.mutedForeground;
+            return isIOS ? (
+              <SymbolView name="square.grid.2x2" tintColor={tint} size={22} />
+            ) : (
+              <Feather name="grid" size={21} color={tint} />
             );
           },
         }}
