@@ -120,7 +120,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       password,
     );
     const uid = credential.user.uid;
-    await set(ref(db, `users/${uid}`), {
+    const profile = {
+      uid,
       name: name.trim(),
       email: email.trim().toLowerCase(),
       role: 'student',
@@ -133,6 +134,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       motivationUnlocked: false,
       profileComplete: true,
       createdAt: Date.now(),
+    };
+    await set(ref(db, `users/${uid}`), profile);
+    await set(ref(db, `publicProfiles/${uid}`), {
+      uid: profile.uid,
+      name: profile.name,
+      role: profile.role,
+      grade: profile.grade,
+      userNo: profile.userNo,
+      xp: profile.xp,
+      coins: profile.coins,
+      streak: profile.streak,
+      membership: profile.membership,
+      communityId: profile.communityId,
+      communityName: profile.communityName,
+      communityLogo: profile.communityLogo,
+      profileComplete: profile.profileComplete,
+      createdAt: profile.createdAt,
     });
   };
 

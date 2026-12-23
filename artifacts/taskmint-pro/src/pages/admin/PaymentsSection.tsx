@@ -135,7 +135,11 @@ export default function PaymentsSection({ paymentRequests, withdrawRequests, mem
   const approveMembership = async (req: any) => {
     const expiry = Date.now() + (req.durationDays || 30) * 24 * 60 * 60 * 1000;
     await update(ref(db, `membershipRequests/${req.id}`), { status: "approved", processedAt: Date.now() });
-    await update(ref(db, `users/${req.uid}`), { membership: req.planId || "silver", membershipExpiry: expiry });
+    await update(ref(db), {
+      [`users/${req.uid}/membership`]: req.planId || "silver",
+      [`users/${req.uid}/membershipExpiry`]: expiry,
+      [`publicProfiles/${req.uid}/membership`]: req.planId || "silver",
+    });
     await notifyUser(req.uid, "system", `🎉 Membership activated! Enjoy your ${req.planName || "premium"} plan.`);
     await logAdminAction(currentUser!.uid, userProfile?.name || "Admin", "payment.approve", req.id, { uid: req.uid, plan: req.planName });
     toast({ title: "Membership approved ✅" });

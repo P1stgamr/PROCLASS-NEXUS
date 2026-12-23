@@ -45,7 +45,7 @@ export default function ProfilePage() {
       setLoading(false);
       return;
     }
-    const userRef = ref(db, `users/${targetUid}`);
+    const userRef = ref(db, `publicProfiles/${targetUid}`);
     const unsub = onValue(userRef, (snap) => {
       setProfile(snap.val());
       setLoading(false);
@@ -108,7 +108,7 @@ export default function ProfilePage() {
               {profile.username && (
                 <p className="text-xs text-primary/80">@{profile.username}</p>
               )}
-              <p className="text-xs text-muted-foreground">{profile.email || ""}</p>
+              {isOwn && profile.email && <p className="text-xs text-muted-foreground">{profile.email}</p>}
                <p className="text-[10px] text-primary/80 font-semibold tracking-wide mt-0.5">
                  ID No. {profile.userNo || createUserNo(profile.uid || targetUid || "")}
                </p>
@@ -245,7 +245,7 @@ export default function ProfilePage() {
                 {[
                   { label: "Full Name", value: profile.name, icon: "👤" },
                   { label: "ID No.", value: profile.userNo || createUserNo(profile.uid || targetUid || ""), icon: "🪪" },
-                  { label: "Email", value: profile.email, icon: "📧" },
+                  ...(isOwn ? [{ label: "Email", value: profile.email, icon: "📧" }] : []),
                   { label: "Username", value: profile.username ? `@${profile.username}` : null, icon: "🏷️" },
                   { label: "Bio", value: profile.bio, icon: "📝" },
                   { label: "GitHub", value: profile.github, icon: "💻" },

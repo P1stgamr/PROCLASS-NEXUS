@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation, Link } from "wouter";
 import { motion } from "framer-motion";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { ref, set } from "firebase/database";
+import { ref, update } from "firebase/database";
 import { auth, db } from "@/firebase";
 import { GlowButton } from "@/components/GlowButton";
 import { Input } from "@/components/ui/input";
@@ -30,7 +30,7 @@ export default function SignupPage() {
     try {
       const result = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(result.user, { displayName: name });
-      await set(ref(db, `users/${result.user.uid}`), {
+      const profile = {
         uid: result.user.uid,
         userNo: createUserNo(result.user.uid),
         name,
@@ -46,6 +46,22 @@ export default function SignupPage() {
         profileComplete: false,
         createdAt: Date.now(),
         lastLogin: Date.now(),
+      };
+      await update(ref(db), {
+        [`users/${result.user.uid}`]: profile,
+        [`publicProfiles/${result.user.uid}`]: {
+          uid: profile.uid,
+          userNo: profile.userNo,
+          name: profile.name,
+          photoURL: profile.photoURL,
+          coins: profile.coins,
+          xp: profile.xp,
+          level: profile.level,
+          streak: profile.streak,
+          role: profile.role,
+          profileComplete: profile.profileComplete,
+          createdAt: profile.createdAt,
+        },
       });
       setLocation("/profile/setup");
     } catch (err: any) {

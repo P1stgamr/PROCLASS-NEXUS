@@ -17,7 +17,7 @@ export default function LeaderboardScreen() {
       setLoading(false);
       return;
     }
-    const q = query(ref(db, 'users'), orderByChild('role'), equalTo('student'));
+    const q = query(ref(db, 'publicProfiles'), orderByChild('role'), equalTo('student'));
     const unsub = onValue(
       q,
       (snap) => {

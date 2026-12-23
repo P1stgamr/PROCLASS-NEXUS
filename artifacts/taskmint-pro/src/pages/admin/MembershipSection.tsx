@@ -109,7 +109,12 @@ export default function MembershipSection({ users = [] }: { users?: any[] }) {
     const payload = action === "revoke"
       ? { membership: "free", membershipExpiry: null, membershipStatus: "revoked", membershipPlanId: null, membershipUpdatedAt: Date.now() }
       : { membership: plan.name, membershipExpiry: expiry, membershipStatus: "active", membershipPlanId: plan.id, membershipUpdatedAt: Date.now() };
-    await update(ref(db, `users/${selectedUserId}`), payload);
+    await update(ref(db), {
+      ...Object.fromEntries(
+        Object.entries(payload).map(([key, value]) => [`users/${selectedUserId}/${key}`, value]),
+      ),
+      [`publicProfiles/${selectedUserId}/membership`]: payload.membership,
+    });
     await logAdminAction(currentUser!.uid, userProfile?.name || "Admin", `membership.${action}`, selectedUserId, { plan: plan?.name, days });
     toast({
       title: action === "revoke"

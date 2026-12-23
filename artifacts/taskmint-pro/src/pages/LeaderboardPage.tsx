@@ -24,7 +24,7 @@ export default function LeaderboardPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    const usersRef = query(ref(db, "users"), orderByChild("role"), equalTo("student"));
+    const usersRef = query(ref(db, "publicProfiles"), orderByChild("role"), equalTo("student"));
     const unsub = onValue(usersRef, (snap) => {
       const data = snap.val();
       if (data) {

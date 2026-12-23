@@ -92,7 +92,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUserProfile({ ...profile, userNo });
           setNeedsProfileSetup(profile.profileComplete !== true);
           if (!profile.userNo) {
-            update(userRef, { userNo }).catch((error) => {
+            update(ref(db), {
+              [`users/${user.uid}/userNo`]: userNo,
+              [`publicProfiles/${user.uid}/userNo`]: userNo,
+            }).catch((error) => {
               console.error("Could not backfill user ID number:", error);
             });
           }

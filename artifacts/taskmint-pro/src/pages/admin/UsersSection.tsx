@@ -75,11 +75,15 @@ export default function UsersSection({ users }: { users: any[] }) {
     if (!ROLES.includes(editForm.role as typeof ROLES[number])) {
       toast({ title: "Invalid role selected", variant: "destructive" }); return;
     }
-    await update(ref(db, `users/${editingUser.uid}`), {
-      coins,
-      xp,
-      role: editForm.role,
-      name: editForm.name,
+    await update(ref(db), {
+      [`users/${editingUser.uid}/coins`]: coins,
+      [`users/${editingUser.uid}/xp`]: xp,
+      [`users/${editingUser.uid}/role`]: editForm.role,
+      [`users/${editingUser.uid}/name`]: editForm.name,
+      [`publicProfiles/${editingUser.uid}/coins`]: coins,
+      [`publicProfiles/${editingUser.uid}/xp`]: xp,
+      [`publicProfiles/${editingUser.uid}/role`]: editForm.role,
+      [`publicProfiles/${editingUser.uid}/name`]: editForm.name,
     });
     await logAdminAction(currentUser.uid, userProfile?.name || "Admin", "user.edit", editingUser.uid, { role: editForm.role, coins: editForm.coins });
     toast({ title: "User updated ✅" });

@@ -60,7 +60,7 @@ export default function ChatPage() {
   }, [messages]);
 
   useEffect(() => {
-    const usersRef = query(ref(db, "users"), orderByChild("role"), equalTo("student"));
+    const usersRef = query(ref(db, "publicProfiles"), orderByChild("role"), equalTo("student"));
     const unsub = onValue(usersRef, (snap) => {
       const data = snap.val();
       if (data) {

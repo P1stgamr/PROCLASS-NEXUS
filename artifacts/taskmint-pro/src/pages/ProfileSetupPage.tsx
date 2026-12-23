@@ -70,7 +70,7 @@ export default function ProfileSetupPage() {
       }
       const finalRole = lockedRole ? userProfile!.role : role;
       await updateProfile(currentUser, { displayName: name.trim(), photoURL });
-      await update(ref(db, `users/${currentUser.uid}`), {
+      const profileUpdates = {
         name: name.trim(),
         role: finalRole,
         phone: phone.trim(),
@@ -79,6 +79,17 @@ export default function ProfileSetupPage() {
         photoURL,
         profileComplete: true,
         profileCompletedAt: Date.now(),
+      };
+      await update(ref(db), {
+        ...Object.fromEntries(
+          Object.entries(profileUpdates).map(([key, value]) => [`users/${currentUser.uid}/${key}`, value]),
+        ),
+        [`publicProfiles/${currentUser.uid}/name`]: name.trim(),
+        [`publicProfiles/${currentUser.uid}/role`]: finalRole,
+        [`publicProfiles/${currentUser.uid}/grade`]: finalRole === "student" ? grade : null,
+        [`publicProfiles/${currentUser.uid}/schoolName`]: schoolName.trim(),
+        [`publicProfiles/${currentUser.uid}/photoURL`]: photoURL,
+        [`publicProfiles/${currentUser.uid}/profileComplete`]: true,
       });
       toast({ title: "Profile setup complete ✅" });
       setLocation(finalRole === "teacher" ? "/community" : "/home");

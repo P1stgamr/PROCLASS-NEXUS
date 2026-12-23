@@ -102,7 +102,10 @@ export default function NotifySection({ users, isSuperAdmin }: Props) {
       const user = users.find(u => u.uid === xpAward.uid);
       if (!user) { toast({ title: "User not found", variant: "destructive" }); return; }
       const newXP = (user.xp || 0) + parseInt(xpAward.xp);
-      await update(ref(db, `users/${xpAward.uid}`), { xp: newXP });
+      await update(ref(db), {
+        [`users/${xpAward.uid}/xp`]: newXP,
+        [`publicProfiles/${xpAward.uid}/xp`]: newXP,
+      });
       let notificationError = "";
       if (currentUser) {
         try {

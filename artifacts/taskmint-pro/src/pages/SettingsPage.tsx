@@ -98,7 +98,16 @@ export default function SettingsPage() {
       if (editGithub.trim()) updates.github = editGithub.trim();
       if (editLinkedin.trim()) updates.linkedin = editLinkedin.trim();
       if (editBkash.trim()) updates.bkashNumber = editBkash.trim();
-      await update(ref(db, `users/${currentUser.uid}`), updates);
+      await update(ref(db), {
+        ...Object.fromEntries(
+          Object.entries(updates).map(([key, value]) => [`users/${currentUser.uid}/${key}`, value]),
+        ),
+        ...Object.fromEntries(
+          ["name", "photoURL", "bio", "username", "github", "linkedin"]
+            .filter((key) => key in updates)
+            .map((key) => [`publicProfiles/${currentUser.uid}/${key}`, updates[key]]),
+        ),
+      });
       toast({ title: "Profile updated! ✅", description: "সব পরিবর্তন save হয়েছে।" });
       setEditModal(false);
     } catch (err: any) {

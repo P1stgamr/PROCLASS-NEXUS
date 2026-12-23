@@ -67,7 +67,7 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!currentUser) return;
-    const lbRef = query(ref(db, "users"), orderByChild("role"), equalTo("student"));
+    const lbRef = query(ref(db, "publicProfiles"), orderByChild("role"), equalTo("student"));
     const unsubLb = onValue(lbRef, (snap) => {
       const data = snap.val();
       if (data) {

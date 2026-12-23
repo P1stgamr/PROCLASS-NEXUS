@@ -141,8 +141,8 @@ export default function CommunityPage() {
       return;
     }
     const found = new Map<string, StudentMatch>();
-    for (const field of ["email", "username", "userNo"]) {
-      const snapshot = await get(query(ref(db, "users"), orderByChild(field), equalTo(term)));
+    for (const field of ["username", "userNo"]) {
+      const snapshot = await get(query(ref(db, "publicProfiles"), orderByChild(field), equalTo(term)));
       if (snapshot.exists()) {
         Object.entries(snapshot.val()).forEach(([uid, value]: [string, any]) => {
           found.set(uid, { uid, ...value });
@@ -178,6 +178,9 @@ export default function CommunityPage() {
         [`users/${student.uid}/communityId`]: community.id,
         [`users/${student.uid}/communityName`]: community.name,
         [`users/${student.uid}/communityLogo`]: community.logo || null,
+        [`publicProfiles/${student.uid}/communityId`]: community.id,
+        [`publicProfiles/${student.uid}/communityName`]: community.name,
+        [`publicProfiles/${student.uid}/communityLogo`]: community.logo || null,
       };
       await update(ref(db), updates);
       toast({ title: "Student added ✅" });
