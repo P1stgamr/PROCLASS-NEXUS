@@ -1,11 +1,14 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut as firebaseSignOut,
   type User,
 } from 'firebase/auth';
@@ -109,7 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await signInWithEmailAndPassword(auth, email.trim(), password);
   };
 
-  const completeGoogleSignIn = async (user: User) => {
+  const completeGoogleSignIn = useCallback(async (user: User) => {
     const userRef = ref(db, `users/${user.uid}`);
     const userSnapshot = await get(userRef);
     const now = Date.now();
@@ -160,7 +163,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       console.warn('Could not sync Google public profile:', error);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result?.user) {
+          return completeGoogleSignIn(result.user);
+        }
+      })
+      .catch((error) => {
+        console.warn('Google redirect sign-in failed:', error);
+      });
+  }, [completeGoogleSignIn]);
 
   const signInWithGoogle = async (idToken: string) => {
     const credential = await signInWithCredential(
@@ -171,8 +187,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signInWithGooglePopup = async () => {
-    const credential = await signInWithPopup(auth, new GoogleAuthProvider());
-    await completeGoogleSignIn(credential.user);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+    try {
+      const credential = await signInWithPopup(auth, googleProvider);
+      await completeGoogleSignIn(credential.user);
+    } catch (error: any) {
+      if (
+        error?.code === 'auth/popup-blocked' ||
+        error?.code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+      throw error;
+    }
   };
 
   const signUp = async ({

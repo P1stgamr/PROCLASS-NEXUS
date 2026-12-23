@@ -14,13 +14,70 @@ const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim(
 const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID?.trim();
 const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
 
-function GoogleSignInButton({
-  onSignIn,
+function formatGoogleAuthError(error: any): string | null {
+  const code = error?.code as string | undefined;
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return null;
+  }
+  if (code === 'auth/unauthorized-domain') {
+    const host =
+      typeof window !== 'undefined' && window.location?.hostname
+        ? window.location.hostname
+        : 'এই প্রিভিউ ডোমেইন';
+    return `Firebase-এ এই ডোমেইনটি (${host}) অনুমোদিত নয়। Firebase Console → Authentication → Settings → Authorized domains-এ এটি যোগ করুন।`;
+  }
+  return error instanceof Error ? error.message : 'Google দিয়ে সাইন-ইন করা যায়নি।';
+}
+
+function WebGoogleSignInButton({
   onPopupSignIn,
   onError,
 }: {
-  onSignIn: (idToken: string) => Promise<void>;
   onPopupSignIn: () => Promise<void>;
+  onError: (message: string) => void;
+}) {
+  const colors = useColors();
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <Pressable
+      testID="btn-google-signin"
+      accessibilityRole="button"
+      accessibilityLabel="Continue with Google"
+      disabled={busy}
+      onPress={async () => {
+        setBusy(true);
+        try {
+          await onPopupSignIn();
+        } catch (error) {
+          const msg = formatGoogleAuthError(error);
+          if (msg) onError(msg);
+        } finally {
+          setBusy(false);
+        }
+      }}
+      style={({ pressed }) => [
+        styles.googleButton,
+        {
+          backgroundColor: colors.card,
+          borderColor: colors.borderSubtle,
+          opacity: busy ? 0.65 : pressed ? 0.8 : 1,
+        },
+      ]}
+    >
+      <Ionicons name="logo-google" size={19} color={colors.foreground} />
+      <Text style={[styles.googleButtonText, { color: colors.foreground }]}>
+        {busy ? 'Google দিয়ে সাইন-ইন হচ্ছে…' : 'Continue with Google'}
+      </Text>
+    </Pressable>
+  );
+}
+
+function NativeGoogleSignInButton({
+  onSignIn,
+  onError,
+}: {
+  onSignIn: (idToken: string) => Promise<void>;
   onError: (message: string) => void;
 }) {
   const colors = useColors();
@@ -32,7 +89,6 @@ function GoogleSignInButton({
     iosClientId: GOOGLE_IOS_CLIENT_ID,
     selectAccount: true,
   });
-  const isWeb = Platform.OS === 'web';
 
   useEffect(() => {
     if (!response || handledResponse.current === response) return;
@@ -66,18 +122,9 @@ function GoogleSignInButton({
       testID="btn-google-signin"
       accessibilityRole="button"
       accessibilityLabel="Continue with Google"
-      disabled={(!isWeb && !request) || busy}
+      disabled={!request || busy}
       onPress={async () => {
         setBusy(true);
-        if (isWeb) {
-          try {
-            await onPopupSignIn();
-          } catch (error) {
-            setBusy(false);
-            onError(error instanceof Error ? error.message : 'Google দিয়ে সাইন-ইন করা যায়নি।');
-          }
-          return;
-        }
         try {
           const result = await promptAsync();
           if (result.type === 'cancel' || result.type === 'dismiss') setBusy(false);
@@ -110,7 +157,7 @@ function GoogleSignInButton({
 export default function AuthScreen() {
   const colors = useColors();
   const router = useRouter();
-  const { signIn, signInWithGoogle, signInWithGooglePopup, signUp } = useAuth();
+  const { currentUser, signIn, signInWithGoogle, signInWithGooglePopup, signUp } = useAuth();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -118,26 +165,34 @@ export default function AuthScreen() {
   const [grade, setGrade] = useState('SSC');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (currentUser) {
+      router.replace('/(tabs)');
+    }
+  }, [currentUser, router]);
 
   const handleGoogleSignIn = useCallback(async (idToken: string) => {
     setError(null);
+    setGoogleError(null);
     try {
       await signInWithGoogle(idToken);
       router.replace('/(tabs)');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google দিয়ে সাইন-ইন করা যায়নি।');
+      setGoogleError(err instanceof Error ? err.message : 'Google দিয়ে সাইন-ইন করা যায়নি।');
       throw err;
     }
   }, [router, signInWithGoogle]);
 
   const handleGooglePopupSignIn = useCallback(async () => {
     setError(null);
+    setGoogleError(null);
     await signInWithGooglePopup();
-    router.replace('/(tabs)');
-  }, [router, signInWithGooglePopup]);
+  }, [signInWithGooglePopup]);
 
   const handleGoogleError = useCallback((message: string) => {
-    setError(message);
+    setGoogleError(message);
   }, []);
 
   const handleSubmit = async () => {
@@ -188,12 +243,16 @@ export default function AuthScreen() {
       </View>
 
       <GlassCard style={{ gap: 12 }}>
-        {GOOGLE_WEB_CLIENT_ID &&
-        (Platform.OS !== 'android' || GOOGLE_ANDROID_CLIENT_ID) &&
-        (Platform.OS !== 'ios' || GOOGLE_IOS_CLIENT_ID) ? (
-          <GoogleSignInButton
-            onSignIn={handleGoogleSignIn}
+        {Platform.OS === 'web' ? (
+          <WebGoogleSignInButton
             onPopupSignIn={handleGooglePopupSignIn}
+            onError={handleGoogleError}
+          />
+        ) : GOOGLE_WEB_CLIENT_ID &&
+          (Platform.OS !== 'android' || GOOGLE_ANDROID_CLIENT_ID) &&
+          (Platform.OS !== 'ios' || GOOGLE_IOS_CLIENT_ID) ? (
+          <NativeGoogleSignInButton
+            onSignIn={handleGoogleSignIn}
             onError={handleGoogleError}
           />
         ) : (
@@ -209,6 +268,12 @@ export default function AuthScreen() {
             </Text>
           </View>
         )}
+
+        {googleError ? (
+          <Text style={[styles.errorText, { color: colors.destructive }]}>
+            {googleError}
+          </Text>
+        ) : null}
 
         <View style={styles.dividerRow}>
           <View style={[styles.divider, { backgroundColor: colors.borderSubtle }]} />
