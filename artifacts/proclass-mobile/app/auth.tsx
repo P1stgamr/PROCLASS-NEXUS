@@ -26,6 +26,15 @@ function formatGoogleAuthError(error: any): string | null {
         : 'এই প্রিভিউ ডোমেইন';
     return `Firebase-এ এই ডোমেইনটি (${host}) অনুমোদিত নয়। Firebase Console → Authentication → Settings → Authorized domains-এ এটি যোগ করুন।`;
   }
+  if (
+    code === 'auth/popup-blocked' ||
+    code === 'auth/operation-not-supported-in-this-environment'
+  ) {
+    return 'এই Preview browser Google popup আটকে দিয়েছে। পেজটি সাধারণ browser tab-এ খুলে চেষ্টা করুন, অথবা Android app-এ Google login দিন।';
+  }
+  if (code === 'auth/missing-initial-state') {
+    return 'এই browser-এর session storage Google login-এর জন্য পাওয়া যাচ্ছে না। পেজটি সাধারণ browser tab-এ খুলে আবার চেষ্টা করুন।';
+  }
   return error instanceof Error ? error.message : 'Google দিয়ে সাইন-ইন করা যায়নি।';
 }
 

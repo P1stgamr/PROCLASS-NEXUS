@@ -1,14 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { Platform } from 'react-native';
 import {
   createUserWithEmailAndPassword,
-  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
-  signInWithRedirect,
   signOut as firebaseSignOut,
   type User,
 } from 'firebase/auth';
@@ -165,19 +162,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    getRedirectResult(auth)
-      .then((result) => {
-        if (result?.user) {
-          return completeGoogleSignIn(result.user);
-        }
-      })
-      .catch((error) => {
-        console.warn('Google redirect sign-in failed:', error);
-      });
-  }, [completeGoogleSignIn]);
-
   const signInWithGoogle = async (idToken: string) => {
     const credential = await signInWithCredential(
       auth,
@@ -189,19 +173,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInWithGooglePopup = async () => {
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: 'select_account' });
-    try {
-      const credential = await signInWithPopup(auth, googleProvider);
-      await completeGoogleSignIn(credential.user);
-    } catch (error: any) {
-      if (
-        error?.code === 'auth/popup-blocked' ||
-        error?.code === 'auth/operation-not-supported-in-this-environment'
-      ) {
-        await signInWithRedirect(auth, googleProvider);
-        return;
-      }
-      throw error;
-    }
+    const credential = await signInWithPopup(auth, googleProvider);
+    await completeGoogleSignIn(credential.user);
   };
 
   const signUp = async ({
