@@ -5,6 +5,7 @@ import {
   onAuthStateChanged,
   signInWithCredential,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut as firebaseSignOut,
   type User,
 } from 'firebase/auth';
@@ -38,6 +39,7 @@ interface AuthContextValue {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signInWithGoogle: (idToken: string) => Promise<void>;
+  signInWithGooglePopup: () => Promise<void>;
   signUp: (params: {
     name: string;
     email: string;
@@ -107,12 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await signInWithEmailAndPassword(auth, email.trim(), password);
   };
 
-  const signInWithGoogle = async (idToken: string) => {
-    const credential = await signInWithCredential(
-      auth,
-      GoogleAuthProvider.credential(idToken),
-    );
-    const user = credential.user;
+  const completeGoogleSignIn = async (user: User) => {
     const userRef = ref(db, `users/${user.uid}`);
     const userSnapshot = await get(userRef);
     const now = Date.now();
@@ -163,6 +160,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       console.warn('Could not sync Google public profile:', error);
     }
+  };
+
+  const signInWithGoogle = async (idToken: string) => {
+    const credential = await signInWithCredential(
+      auth,
+      GoogleAuthProvider.credential(idToken),
+    );
+    await completeGoogleSignIn(credential.user);
+  };
+
+  const signInWithGooglePopup = async () => {
+    const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+    await completeGoogleSignIn(credential.user);
   };
 
   const signUp = async ({
@@ -229,6 +239,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         signIn,
         signInWithGoogle,
+        signInWithGooglePopup,
         signUp,
         signOut,
       }}

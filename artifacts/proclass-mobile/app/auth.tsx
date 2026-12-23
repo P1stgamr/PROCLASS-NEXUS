@@ -16,9 +16,11 @@ const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim(
 
 function GoogleSignInButton({
   onSignIn,
+  onPopupSignIn,
   onError,
 }: {
   onSignIn: (idToken: string) => Promise<void>;
+  onPopupSignIn: () => Promise<void>;
   onError: (message: string) => void;
 }) {
   const colors = useColors();
@@ -30,6 +32,7 @@ function GoogleSignInButton({
     iosClientId: GOOGLE_IOS_CLIENT_ID,
     selectAccount: true,
   });
+  const isWeb = Platform.OS === 'web';
 
   useEffect(() => {
     if (!response || handledResponse.current === response) return;
@@ -63,9 +66,18 @@ function GoogleSignInButton({
       testID="btn-google-signin"
       accessibilityRole="button"
       accessibilityLabel="Continue with Google"
-      disabled={!request || busy}
+      disabled={(!isWeb && !request) || busy}
       onPress={async () => {
         setBusy(true);
+        if (isWeb) {
+          try {
+            await onPopupSignIn();
+          } catch (error) {
+            setBusy(false);
+            onError(error instanceof Error ? error.message : 'Google দিয়ে সাইন-ইন করা যায়নি।');
+          }
+          return;
+        }
         try {
           const result = await promptAsync();
           if (result.type === 'cancel' || result.type === 'dismiss') setBusy(false);
@@ -98,7 +110,7 @@ function GoogleSignInButton({
 export default function AuthScreen() {
   const colors = useColors();
   const router = useRouter();
-  const { signIn, signInWithGoogle, signUp } = useAuth();
+  const { signIn, signInWithGoogle, signInWithGooglePopup, signUp } = useAuth();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -117,6 +129,12 @@ export default function AuthScreen() {
       throw err;
     }
   }, [router, signInWithGoogle]);
+
+  const handleGooglePopupSignIn = useCallback(async () => {
+    setError(null);
+    await signInWithGooglePopup();
+    router.replace('/(tabs)');
+  }, [router, signInWithGooglePopup]);
 
   const handleGoogleError = useCallback((message: string) => {
     setError(message);
@@ -175,6 +193,7 @@ export default function AuthScreen() {
         (Platform.OS !== 'ios' || GOOGLE_IOS_CLIENT_ID) ? (
           <GoogleSignInButton
             onSignIn={handleGoogleSignIn}
+            onPopupSignIn={handleGooglePopupSignIn}
             onError={handleGoogleError}
           />
         ) : (
