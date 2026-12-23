@@ -136,7 +136,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       createdAt: Date.now(),
     };
     await set(ref(db, `users/${uid}`), profile);
-    await set(ref(db, `publicProfiles/${uid}`), {
+    const publicProfile = {
       uid: profile.uid,
       name: profile.name,
       role: profile.role,
@@ -145,13 +145,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       xp: profile.xp,
       coins: profile.coins,
       streak: profile.streak,
-      membership: profile.membership,
-      communityId: profile.communityId,
-      communityName: profile.communityName,
-      communityLogo: profile.communityLogo,
       profileComplete: profile.profileComplete,
       createdAt: profile.createdAt,
-    });
+    };
+    try {
+      await set(ref(db, `publicProfiles/${uid}`), publicProfile);
+    } catch (error) {
+      console.warn('Could not create public profile:', error);
+    }
   };
 
   const signOut = async () => {
