@@ -1,19 +1,104 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import * as Google from 'expo-auth-session/providers/google';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { Chip, GlassCard, PrimaryButton } from '@/components/UI';
 
 const GRADES = ['8', '9', '10', 'SSC', 'HSC'];
+const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
+const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID?.trim();
+const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
+
+function GoogleSignInButton({
+  onSignIn,
+  onError,
+}: {
+  onSignIn: (idToken: string) => Promise<void>;
+  onError: (message: string) => void;
+}) {
+  const colors = useColors();
+  const [busy, setBusy] = useState(false);
+  const handledResponse = useRef<object | null>(null);
+  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
+    webClientId: GOOGLE_WEB_CLIENT_ID,
+    androidClientId: GOOGLE_ANDROID_CLIENT_ID,
+    iosClientId: GOOGLE_IOS_CLIENT_ID,
+    selectAccount: true,
+  });
+
+  useEffect(() => {
+    if (!response || handledResponse.current === response) return;
+    handledResponse.current = response;
+
+    if (response.type === 'cancel' || response.type === 'dismiss') {
+      setBusy(false);
+      return;
+    }
+    if (response.type === 'error') {
+      setBusy(false);
+      onError(response.error?.message || 'Google দিয়ে সাইন-ইন করা যায়নি।');
+      return;
+    }
+    if (response.type !== 'success') return;
+
+    const idToken = response.authentication?.idToken || response.params.id_token;
+    if (!idToken) {
+      setBusy(false);
+      onError('Google থেকে ID token পাওয়া যায়নি। OAuth Client ID সেটিংস যাচাই করুন।');
+      return;
+    }
+
+    onSignIn(idToken).catch((error) => {
+      onError(error instanceof Error ? error.message : 'Google দিয়ে সাইন-ইন করা যায়নি।');
+    }).finally(() => setBusy(false));
+  }, [onError, onSignIn, response]);
+
+  return (
+    <Pressable
+      testID="btn-google-signin"
+      accessibilityRole="button"
+      accessibilityLabel="Continue with Google"
+      disabled={!request || busy}
+      onPress={async () => {
+        setBusy(true);
+        try {
+          const result = await promptAsync();
+          if (result.type === 'cancel' || result.type === 'dismiss') setBusy(false);
+          if (result.type === 'error') {
+            setBusy(false);
+            onError(result.error?.message || 'Google দিয়ে সাইন-ইন করা যায়নি।');
+          }
+        } catch (error) {
+          setBusy(false);
+          onError(error instanceof Error ? error.message : 'Google দিয়ে সাইন-ইন করা যায়নি।');
+        }
+      }}
+      style={({ pressed }) => [
+        styles.googleButton,
+        {
+          backgroundColor: colors.card,
+          borderColor: colors.borderSubtle,
+          opacity: busy ? 0.65 : pressed ? 0.8 : 1,
+        },
+      ]}
+    >
+      <Ionicons name="logo-google" size={19} color={colors.foreground} />
+      <Text style={[styles.googleButtonText, { color: colors.foreground }]}>
+        {busy ? 'Google দিয়ে সাইন-ইন হচ্ছে…' : 'Continue with Google'}
+      </Text>
+    </Pressable>
+  );
+}
 
 export default function AuthScreen() {
   const colors = useColors();
   const router = useRouter();
-  const { signIn, signUp } = useAuth();
+  const { signIn, signInWithGoogle, signUp } = useAuth();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -21,6 +106,21 @@ export default function AuthScreen() {
   const [grade, setGrade] = useState('SSC');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const handleGoogleSignIn = useCallback(async (idToken: string) => {
+    setError(null);
+    try {
+      await signInWithGoogle(idToken);
+      router.replace('/(tabs)');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google দিয়ে সাইন-ইন করা যায়নি।');
+      throw err;
+    }
+  }, [router, signInWithGoogle]);
+
+  const handleGoogleError = useCallback((message: string) => {
+    setError(message);
+  }, []);
 
   const handleSubmit = async () => {
     if (!email.trim() || !password) {
@@ -70,6 +170,35 @@ export default function AuthScreen() {
       </View>
 
       <GlassCard style={{ gap: 12 }}>
+        {GOOGLE_WEB_CLIENT_ID &&
+        (Platform.OS !== 'android' || GOOGLE_ANDROID_CLIENT_ID) &&
+        (Platform.OS !== 'ios' || GOOGLE_IOS_CLIENT_ID) ? (
+          <GoogleSignInButton
+            onSignIn={handleGoogleSignIn}
+            onError={handleGoogleError}
+          />
+        ) : (
+          <View
+            style={[
+              styles.googleSetupNotice,
+              { backgroundColor: colors.card, borderColor: colors.borderSubtle },
+            ]}
+          >
+            <Ionicons name="logo-google" size={18} color={colors.mutedForeground} />
+            <Text style={[styles.googleSetupText, { color: colors.mutedForeground }]}>
+              Google sign-in চালু করতে OAuth Client ID সেট করতে হবে।
+            </Text>
+          </View>
+        )}
+
+        <View style={styles.dividerRow}>
+          <View style={[styles.divider, { backgroundColor: colors.borderSubtle }]} />
+          <Text style={[styles.dividerText, { color: colors.mutedForeground }]}>
+            অথবা ইমেইল দিয়ে
+          </Text>
+          <View style={[styles.divider, { backgroundColor: colors.borderSubtle }]} />
+        </View>
+
         {mode === 'signup' ? (
           <TextInput
             value={name}
@@ -191,4 +320,29 @@ const styles = StyleSheet.create({
   errorText: { fontFamily: 'Inter_500Medium', fontSize: 12 },
   switchBtn: { alignItems: 'center', paddingVertical: 8 },
   switchText: { fontFamily: 'Inter_600SemiBold', fontSize: 13 },
+  googleButton: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 14,
+  },
+  googleButtonText: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
+  googleSetupNotice: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 14,
+  },
+  googleSetupText: { fontFamily: 'Inter_500Medium', fontSize: 12, flexShrink: 1 },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 2 },
+  divider: { height: 1, flex: 1 },
+  dividerText: { fontFamily: 'Inter_400Regular', fontSize: 11 },
 });

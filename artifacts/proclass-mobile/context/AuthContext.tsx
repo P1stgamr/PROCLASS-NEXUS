@@ -1,12 +1,14 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
   type User,
 } from 'firebase/auth';
-import { off, onValue, ref, set } from 'firebase/database';
+import { get, off, onValue, ref, set, update } from 'firebase/database';
 import { auth, db } from '@/lib/firebase';
 
 export interface UserProfile {
@@ -34,6 +36,7 @@ interface AuthContextValue {
   userProfile: UserProfile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: (idToken: string) => Promise<void>;
   signUp: (params: {
     name: string;
     email: string;
@@ -103,6 +106,64 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await signInWithEmailAndPassword(auth, email.trim(), password);
   };
 
+  const signInWithGoogle = async (idToken: string) => {
+    const credential = await signInWithCredential(
+      auth,
+      GoogleAuthProvider.credential(idToken),
+    );
+    const user = credential.user;
+    const userRef = ref(db, `users/${user.uid}`);
+    const userSnapshot = await get(userRef);
+    const now = Date.now();
+    let profile: Record<string, any>;
+
+    if (!userSnapshot.exists()) {
+      profile = {
+        uid: user.uid,
+        userNo: generateStudentNo(),
+        name: user.displayName || user.email?.split('@')[0] || 'Student',
+        email: user.email || '',
+        photoURL: user.photoURL || null,
+        role: 'student',
+        grade: 'SSC',
+        coins: 0,
+        totalEarnedCoins: 0,
+        xp: 0,
+        streak: 1,
+        motivationUnlocked: false,
+        profileComplete: true,
+        createdAt: now,
+        lastLogin: now,
+      };
+      await set(userRef, profile);
+    } else {
+      const existingProfile = userSnapshot.val() || {};
+      const updates: Record<string, unknown> = { lastLogin: now };
+      if (!existingProfile.userNo) updates.userNo = generateStudentNo();
+      await update(userRef, updates);
+      profile = { uid: user.uid, ...existingProfile, ...updates };
+    }
+
+    const publicProfile = {
+      uid: user.uid,
+      name: profile.name || user.displayName || user.email?.split('@')[0] || 'Student',
+      role: profile.role || 'student',
+      grade: profile.grade || 'SSC',
+      userNo: profile.userNo || generateStudentNo(),
+      xp: Number(profile.xp || 0),
+      coins: Number(profile.coins || 0),
+      streak: Number(profile.streak || 1),
+      profileComplete: profile.profileComplete === true,
+      createdAt: Number(profile.createdAt || now),
+    };
+    try {
+      const publicProfileRef = ref(db, `publicProfiles/${user.uid}`);
+      await update(publicProfileRef, publicProfile);
+    } catch (error) {
+      console.warn('Could not sync Google public profile:', error);
+    }
+  };
+
   const signUp = async ({
     name,
     email,
@@ -161,7 +222,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ currentUser, userProfile, loading, signIn, signUp, signOut }}
+      value={{
+        currentUser,
+        userProfile,
+        loading,
+        signIn,
+        signInWithGoogle,
+        signUp,
+        signOut,
+      }}
     >
       {children}
     </AuthContext.Provider>
