@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import express from "express";
 import router from "../src/routes/exams";
+import adsRouter from "../src/routes/ads";
 import { EXAM_SUPER_ADMIN_UID as SUPER } from "../src/lib/examLogic";
 import { store } from "./fakeAdmin";
 
@@ -15,6 +16,7 @@ Object.assign(store, {
 const app = express();
 app.use(express.json());
 app.use(router);
+app.use(adsRouter);
 let server: any;
 let base = "";
 before(() => new Promise<void>((done) => {
@@ -73,10 +75,63 @@ test("parallel starts give one premium sitting, and exam records are left untouc
 
 test("ad counts, hidden exams and non-students are refused", async () => {
   const set = (requiredAds: number) => call(SUPER, "PUT", "/exam-admin/controls/practice/math", { requiredAds, hidden: false });
+  store.appAds = { x: { title: "Ad", imageUrl: "https://example.com/a.png", linkUrl: "", seconds: 5, active: true } };
   assert.equal((await set(2)).status, 200);
   assert.equal((await call("s2", "POST", "/exams/practice/math/start")).status, 409);
   assert.equal((await set(1.5)).status, 400);
   assert.equal((await call("adm", "POST", "/exams/practice/math/start")).status, 403);
   await call(SUPER, "PUT", "/exam-admin/controls/practice/math", { requiredAds: 0, hidden: true });
   assert.equal((await call("s2", "POST", "/exams/practice/math/start")).status, 404);
+});
+
+/** Pretends the ad timer has run out, then reports the view. */
+async function watch(uid: string, placement: string) {
+  const view = await call(uid, "POST", "/ads/views", { placement });
+  assert.equal(view.status, 200);
+  const url = `/ads/views/${view.data.viewId}/complete`;
+  assert.equal((await call(uid, "POST", url)).status, 409, "cannot finish early");
+  store.adViews[uid].startedAt -= 10_000;
+  const done = await call(uid, "POST", url);
+  assert.equal(done.status, 200);
+  assert.equal((await call(uid, "POST", url)).status, 409, "cannot count twice");
+  return done.data;
+}
+
+test("only the Super Admin manages ads", async () => {
+  for (const uid of ["adm", "creator", "s1"]) {
+    assert.equal((await call(uid, "GET", "/ads/admin")).status, 403);
+    assert.equal((await call(uid, "PUT", "/ads/admin/gates/ai", { required: 1, unlockHours: 1 })).status, 403);
+  }
+  assert.equal((await call(SUPER, "PUT", "/ads/admin/gates/ai", { required: 2, unlockHours: 1 })).status, 200);
+  const bad = { title: "x", imageUrl: "javascript:alert(1)", linkUrl: "", seconds: 5, active: true };
+  assert.equal((await call(SUPER, "PUT", "/ads/admin/ads/new", bad)).status, 400);
+});
+
+test("a section opens after the required ads; admins skip them", async () => {
+  const url = "/ads/gate?placement=section:ai";
+  assert.equal((await call("adm", "GET", url)).data.unlocked, true);
+  assert.equal((await call("s2", "GET", url)).data.unlocked, false);
+  assert.equal((await watch("s2", "section:ai")).unlocked, false);
+  assert.equal((await watch("s2", "section:ai")).unlocked, true);
+});
+
+test("an ad-locked exam opens once per set of ads", async () => {
+  await call(SUPER, "PUT", "/exam-admin/controls/practice/math", { requiredAds: 1, hidden: false });
+  assert.equal((await call("s2", "POST", "/exams/practice/math/start")).status, 409);
+  await watch("s2", "exam:practice:math");
+  assert.equal((await call("s2", "POST", "/exams/practice/math/start")).status, 200);
+  assert.equal(store.adProgress.s2["exam:practice:math"], undefined);
+});
+
+test("a campaign reward is paid once, after the target", async () => {
+  const campaign = { title: "C", goalType: "ads", goal: 2, rewardCoins: 10, endsAt: 0, active: true };
+  assert.equal((await call(SUPER, "PUT", "/ads/admin/campaigns/c1", campaign)).status, 200);
+  Object.assign(store.users.s2, { coins: 5, totalEarnedCoins: 5 });
+  const claim = () => call("s2", "POST", "/ads/campaigns/c1/claim");
+  await watch("s2", "campaign:c1");
+  assert.equal((await claim()).status, 409);
+  await watch("s2", "campaign:c1");
+  const results = await Promise.all([claim(), claim()]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  assert.equal(store.users.s2.coins, 15);
 });

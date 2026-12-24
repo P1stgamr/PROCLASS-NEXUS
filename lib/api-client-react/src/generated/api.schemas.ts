@@ -150,6 +150,141 @@ export interface CreateExamInput {
   questions: NewExamQuestion[];
 }
 
+export interface AdGateStatus {
+  required: number;
+  watched: number;
+  unlocked: boolean;
+  available: boolean;
+}
+
+export interface AdViewInput {
+  /** @maxLength 160 */
+  placement: string;
+}
+
+export interface AdView {
+  viewId: string;
+  title: string;
+  imageUrl: string;
+  linkUrl: string;
+  seconds: number;
+}
+
+export interface AdCampaign {
+  id: string;
+  title: string;
+  goalType: string;
+  goal: number;
+  rewardCoins: number;
+  endsAt: number;
+  progress: number;
+  claimed: boolean;
+}
+
+export interface AdCampaignList {
+  campaigns: AdCampaign[];
+}
+
+export interface AdInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title: string;
+  /** @maxLength 1000 */
+  imageUrl: string;
+  /** @maxLength 1000 */
+  linkUrl: string;
+  /**
+     * @minimum 5
+     * @maximum 120
+     */
+  seconds: number;
+  active: boolean;
+}
+
+export interface AdItem {
+  id: string;
+  title: string;
+  imageUrl: string;
+  linkUrl: string;
+  seconds: number;
+  active: boolean;
+}
+
+export interface AdGateInput {
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
+  required: number;
+  /**
+     * @minimum 1
+     * @maximum 720
+     */
+  unlockHours: number;
+}
+
+export interface AdGate {
+  section: string;
+  required: number;
+  unlockHours: number;
+}
+
+export type AdCampaignInputGoalType = typeof AdCampaignInputGoalType[keyof typeof AdCampaignInputGoalType];
+
+
+export const AdCampaignInputGoalType = {
+  ads: 'ads',
+  exams: 'exams',
+} as const;
+
+export interface AdCampaignInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title: string;
+  goalType: AdCampaignInputGoalType;
+  /**
+     * @minimum 1
+     * @maximum 1000
+     */
+  goal: number;
+  /**
+     * @minimum 1
+     * @maximum 10000
+     */
+  rewardCoins: number;
+  /** @minimum 0 */
+  endsAt: number;
+  active: boolean;
+}
+
+export type AdCampaignItemGoalType = typeof AdCampaignItemGoalType[keyof typeof AdCampaignItemGoalType];
+
+
+export const AdCampaignItemGoalType = {
+  ads: 'ads',
+  exams: 'exams',
+} as const;
+
+export interface AdCampaignItem {
+  id: string;
+  title: string;
+  goalType: AdCampaignItemGoalType;
+  goal: number;
+  rewardCoins: number;
+  endsAt: number;
+  active: boolean;
+}
+
+export interface AdAdmin {
+  ads: AdItem[];
+  gates: AdGate[];
+  campaigns: AdCampaignItem[];
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -504,4 +639,8 @@ export interface CommunityWithdrawalResult {
   status: CommunityWithdrawalResultStatus;
   revenueSource: CommunityWithdrawalResultRevenueSource;
 }
+
+export type GetAdGateParams = {
+placement: string;
+};
 

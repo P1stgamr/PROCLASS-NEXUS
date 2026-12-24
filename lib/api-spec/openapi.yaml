@@ -8,6 +8,8 @@ servers:
   - url: /api
     description: Base API path
 tags:
+  - name: ads
+    description: In-app ads, ad locks and reward campaigns
   - name: exams
     description: Server graded mobile exams and delegated exam management
   - name: health
@@ -19,6 +21,168 @@ tags:
   - name: exam-sessions
     description: Timed exam session state used to restrict AI access
 paths:
+  /ads/gate:
+    get:
+      operationId: getAdGate
+      tags: [ads]
+      summary: getAdGate
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: placement, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdGateStatus"
+  /ads/views:
+    post:
+      operationId: startAdView
+      tags: [ads]
+      summary: startAdView
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdViewInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdView"
+  /ads/views/{viewId}/complete:
+    post:
+      operationId: completeAdView
+      tags: [ads]
+      summary: completeAdView
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: viewId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdGateStatus"
+  /ads/campaigns:
+    get:
+      operationId: listAdCampaigns
+      tags: [ads]
+      summary: listAdCampaigns
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdCampaignList"
+  /ads/campaigns/{campaignId}/claim:
+    post:
+      operationId: claimAdCampaign
+      tags: [ads]
+      summary: claimAdCampaign
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: campaignId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSessionResult"
+  /ads/admin:
+    get:
+      operationId: getAdAdmin
+      tags: [ads]
+      summary: getAdAdmin
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdAdmin"
+  /ads/admin/ads/{id}:
+    put:
+      operationId: saveAd
+      tags: [ads]
+      summary: saveAd
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSessionResult"
+  /ads/admin/gates/{section}:
+    put:
+      operationId: saveAdGate
+      tags: [ads]
+      summary: saveAdGate
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: section, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdGateInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSessionResult"
+  /ads/admin/campaigns/{id}:
+    put:
+      operationId: saveAdCampaign
+      tags: [ads]
+      summary: saveAdCampaign
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdCampaignInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSessionResult"
   /exams/catalog:
     get:
       operationId: getExamCatalog
@@ -696,6 +860,105 @@ components:
           minItems: 1
           maxItems: 100
           items: { $ref: "#/components/schemas/NewExamQuestion" }
+    AdGateStatus:
+      type: object
+      required: [required, watched, unlocked, available]
+      properties:
+        required: { type: number }
+        watched: { type: number }
+        unlocked: { type: boolean }
+        available: { type: boolean }
+    AdViewInput:
+      type: object
+      required: [placement]
+      properties:
+        placement: { type: string, maxLength: 160 }
+    AdView:
+      type: object
+      required: [viewId, title, imageUrl, linkUrl, seconds]
+      properties:
+        viewId: { type: string }
+        title: { type: string }
+        imageUrl: { type: string }
+        linkUrl: { type: string }
+        seconds: { type: number }
+    AdCampaign:
+      type: object
+      required: [id, title, goalType, goal, rewardCoins, endsAt, progress, claimed]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        goalType: { type: string }
+        goal: { type: number }
+        rewardCoins: { type: number }
+        endsAt: { type: number }
+        progress: { type: number }
+        claimed: { type: boolean }
+    AdCampaignList:
+      type: object
+      required: [campaigns]
+      properties:
+        campaigns: { type: array, items: { $ref: "#/components/schemas/AdCampaign" } }
+    AdInput:
+      type: object
+      required: [title, imageUrl, linkUrl, seconds, active]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        imageUrl: { type: string, maxLength: 1000 }
+        linkUrl: { type: string, maxLength: 1000 }
+        seconds: { type: number, minimum: 5, maximum: 120, multipleOf: 1 }
+        active: { type: boolean }
+    AdItem:
+      type: object
+      required: [id, title, imageUrl, linkUrl, seconds, active]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        imageUrl: { type: string }
+        linkUrl: { type: string }
+        seconds: { type: number }
+        active: { type: boolean }
+    AdGateInput:
+      type: object
+      required: [required, unlockHours]
+      properties:
+        required: { type: number, minimum: 0, maximum: 10, multipleOf: 1 }
+        unlockHours: { type: number, minimum: 1, maximum: 720, multipleOf: 1 }
+    AdGate:
+      type: object
+      required: [section, required, unlockHours]
+      properties:
+        section: { type: string }
+        required: { type: number }
+        unlockHours: { type: number }
+    AdCampaignInput:
+      type: object
+      required: [title, goalType, goal, rewardCoins, endsAt, active]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        goalType: { type: string, enum: [ads, exams] }
+        goal: { type: number, minimum: 1, maximum: 1000, multipleOf: 1 }
+        rewardCoins: { type: number, minimum: 1, maximum: 10000, multipleOf: 1 }
+        endsAt: { type: number, minimum: 0 }
+        active: { type: boolean }
+    AdCampaignItem:
+      type: object
+      required: [id, title, goalType, goal, rewardCoins, endsAt, active]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        goalType: { type: string, enum: [ads, exams] }
+        goal: { type: number }
+        rewardCoins: { type: number }
+        endsAt: { type: number }
+        active: { type: boolean }
+    AdAdmin:
+      type: object
+      required: [ads, gates, campaigns]
+      properties:
+        ads: { type: array, items: { $ref: "#/components/schemas/AdItem" } }
+        gates: { type: array, items: { $ref: "#/components/schemas/AdGate" } }
+        campaigns: { type: array, items: { $ref: "#/components/schemas/AdCampaignItem" } }
     HealthStatus:
       type: object
       properties:

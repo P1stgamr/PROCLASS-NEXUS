@@ -7,8 +7,9 @@ import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
 import { EmptyState, GlassCard } from '@/components/UI';
+import { AdGate } from '@/components/Ads';
 
-export default function LeaderboardScreen() {
+function LeaderboardScreenContent() {
   const colors = useColors();
   const router = useRouter();
   const { currentUser, userProfile } = useAuth();
@@ -169,3 +170,11 @@ const styles = StyleSheet.create({
   errorText: { fontFamily: 'Inter_500Medium', fontSize: 11, lineHeight: 16 },
   retry: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
 });
+
+export default function LeaderboardScreen() {
+  return (
+    <AdGate section="leaderboard">
+      <LeaderboardScreenContent />
+    </AdGate>
+  );
+}

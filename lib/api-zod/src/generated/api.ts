@@ -9,6 +9,205 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary getAdGate
+ */
+export const GetAdGateQueryParams = zod.object({
+  "placement": zod.coerce.string()
+})
+
+export const GetAdGateResponse = zod.object({
+  "required": zod.number(),
+  "watched": zod.number(),
+  "unlocked": zod.boolean(),
+  "available": zod.boolean()
+})
+
+
+/**
+ * @summary startAdView
+ */
+export const startAdViewBodyPlacementMax = 160;
+
+
+
+export const StartAdViewBody = zod.object({
+  "placement": zod.string().max(startAdViewBodyPlacementMax)
+})
+
+export const StartAdViewResponse = zod.object({
+  "viewId": zod.string(),
+  "title": zod.string(),
+  "imageUrl": zod.string(),
+  "linkUrl": zod.string(),
+  "seconds": zod.number()
+})
+
+
+/**
+ * @summary completeAdView
+ */
+export const CompleteAdViewParams = zod.object({
+  "viewId": zod.coerce.string()
+})
+
+export const CompleteAdViewResponse = zod.object({
+  "required": zod.number(),
+  "watched": zod.number(),
+  "unlocked": zod.boolean(),
+  "available": zod.boolean()
+})
+
+
+/**
+ * @summary listAdCampaigns
+ */
+export const ListAdCampaignsResponse = zod.object({
+  "campaigns": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "goalType": zod.string(),
+  "goal": zod.number(),
+  "rewardCoins": zod.number(),
+  "endsAt": zod.number(),
+  "progress": zod.number(),
+  "claimed": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary claimAdCampaign
+ */
+export const ClaimAdCampaignParams = zod.object({
+  "campaignId": zod.coerce.string()
+})
+
+export const ClaimAdCampaignResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary getAdAdmin
+ */
+export const GetAdAdminResponse = zod.object({
+  "ads": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "imageUrl": zod.string(),
+  "linkUrl": zod.string(),
+  "seconds": zod.number(),
+  "active": zod.boolean()
+})),
+  "gates": zod.array(zod.object({
+  "section": zod.string(),
+  "required": zod.number(),
+  "unlockHours": zod.number()
+})),
+  "campaigns": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "goalType": zod.enum(['ads', 'exams']),
+  "goal": zod.number(),
+  "rewardCoins": zod.number(),
+  "endsAt": zod.number(),
+  "active": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary saveAd
+ */
+export const SaveAdParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const saveAdBodyTitleMax = 120;
+
+export const saveAdBodyImageUrlMax = 1000;
+
+export const saveAdBodyLinkUrlMax = 1000;
+
+export const saveAdBodySecondsMin = 5;
+export const saveAdBodySecondsMax = 120;
+export const saveAdBodySecondsMultipleOf = 1;
+
+
+
+export const SaveAdBody = zod.object({
+  "title": zod.string().min(1).max(saveAdBodyTitleMax),
+  "imageUrl": zod.string().max(saveAdBodyImageUrlMax),
+  "linkUrl": zod.string().max(saveAdBodyLinkUrlMax),
+  "seconds": zod.number().min(saveAdBodySecondsMin).max(saveAdBodySecondsMax).multipleOf(saveAdBodySecondsMultipleOf),
+  "active": zod.boolean()
+})
+
+export const SaveAdResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary saveAdGate
+ */
+export const SaveAdGateParams = zod.object({
+  "section": zod.coerce.string()
+})
+
+export const saveAdGateBodyRequiredMin = 0;
+export const saveAdGateBodyRequiredMax = 10;
+export const saveAdGateBodyRequiredMultipleOf = 1;
+
+export const saveAdGateBodyUnlockHoursMax = 720;
+export const saveAdGateBodyUnlockHoursMultipleOf = 1;
+
+
+
+export const SaveAdGateBody = zod.object({
+  "required": zod.number().min(saveAdGateBodyRequiredMin).max(saveAdGateBodyRequiredMax).multipleOf(saveAdGateBodyRequiredMultipleOf),
+  "unlockHours": zod.number().min(1).max(saveAdGateBodyUnlockHoursMax).multipleOf(saveAdGateBodyUnlockHoursMultipleOf)
+})
+
+export const SaveAdGateResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary saveAdCampaign
+ */
+export const SaveAdCampaignParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const saveAdCampaignBodyTitleMax = 120;
+
+export const saveAdCampaignBodyGoalMax = 1000;
+export const saveAdCampaignBodyGoalMultipleOf = 1;
+
+export const saveAdCampaignBodyRewardCoinsMax = 10000;
+export const saveAdCampaignBodyRewardCoinsMultipleOf = 1;
+
+export const saveAdCampaignBodyEndsAtMin = 0;
+
+
+
+export const SaveAdCampaignBody = zod.object({
+  "title": zod.string().min(1).max(saveAdCampaignBodyTitleMax),
+  "goalType": zod.enum(['ads', 'exams']),
+  "goal": zod.number().min(1).max(saveAdCampaignBodyGoalMax).multipleOf(saveAdCampaignBodyGoalMultipleOf),
+  "rewardCoins": zod.number().min(1).max(saveAdCampaignBodyRewardCoinsMax).multipleOf(saveAdCampaignBodyRewardCoinsMultipleOf),
+  "endsAt": zod.number().min(saveAdCampaignBodyEndsAtMin),
+  "active": zod.boolean()
+})
+
+export const SaveAdCampaignResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
  * @summary getExamCatalog
  */
 export const GetExamCatalogResponse = zod.object({

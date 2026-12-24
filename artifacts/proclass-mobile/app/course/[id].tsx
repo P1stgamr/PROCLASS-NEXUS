@@ -25,8 +25,9 @@ import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
 import { EmptyState, GlassCard, PrimaryButton, SectionHeader } from '@/components/UI';
+import { AdGate } from '@/components/Ads';
 
-export default function CourseDetailScreen() {
+function CourseDetailScreenContent() {
   const { id = '' } = useLocalSearchParams<{ id: string }>();
   const colors = useColors();
   const router = useRouter();
@@ -401,3 +402,11 @@ const styles = StyleSheet.create({
   lessonTitle: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
   lessonBody: { fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 18 },
 });
+
+export default function CourseDetailScreen() {
+  return (
+    <AdGate section="course">
+      <CourseDetailScreenContent />
+    </AdGate>
+  );
+}

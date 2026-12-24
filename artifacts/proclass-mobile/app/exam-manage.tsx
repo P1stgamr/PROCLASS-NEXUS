@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -45,6 +46,7 @@ export default function ExamManageScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { currentUser } = useAuth();
+  const router = useRouter();
   const catalog = useGetExamCatalog({
     query: { queryKey: [...getGetExamCatalogQueryKey(), currentUser?.uid], enabled: Boolean(currentUser) },
   });
@@ -146,6 +148,10 @@ export default function ExamManageScreen() {
         <GlassCard>
           <Text style={[styles.label, text]}>{message}</Text>
         </GlassCard>
+      ) : null}
+
+      {isSuper ? (
+        <PrimaryButton title="Ad ও Campaign নিয়ন্ত্রণ" icon="gift" onPress={() => router.push('/ad-manage' as never)} />
       ) : null}
 
       {isSuper ? (

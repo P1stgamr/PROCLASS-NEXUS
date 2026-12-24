@@ -6,6 +6,7 @@ import notificationsRouter from "./notifications";
 import communityCoursesRouter from "./communityCourses";
 import examSessionsRouter from "./examSessions";
 import examsRouter from "./exams";
+import adsRouter from "./ads";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(notificationsRouter);
 router.use(communityCoursesRouter);
 router.use(examSessionsRouter);
 router.use(examsRouter);
+router.use(adsRouter);
 
 export default router;

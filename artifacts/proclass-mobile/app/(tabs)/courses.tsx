@@ -19,6 +19,7 @@ import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
 import { Chip, EmptyState, GlassCard } from '@/components/UI';
+import { AdGate } from '@/components/Ads';
 
 const FILTERS = [
   { id: 'all', label: 'সব' },
@@ -30,7 +31,7 @@ const FILTERS = [
   { id: 'olympiad', label: 'Olympiad' },
 ];
 
-export default function CoursesScreen() {
+function CoursesScreenContent() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -308,3 +309,11 @@ const styles = StyleSheet.create({
   authorRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
   authorText: { fontFamily: 'Inter_500Medium', fontSize: 11, flex: 1 },
 });
+
+export default function CoursesScreen() {
+  return (
+    <AdGate section="courses">
+      <CoursesScreenContent />
+    </AdGate>
+  );
+}

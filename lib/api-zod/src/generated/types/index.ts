@@ -6,6 +6,20 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './adAdmin';
+export * from './adCampaign';
+export * from './adCampaignInput';
+export * from './adCampaignInputGoalType';
+export * from './adCampaignItem';
+export * from './adCampaignItemGoalType';
+export * from './adCampaignList';
+export * from './adGate';
+export * from './adGateInput';
+export * from './adGateStatus';
+export * from './adInput';
+export * from './adItem';
+export * from './adView';
+export * from './adViewInput';
 export * from './communityCourseAccessResult';
 export * from './communityCourseContentResult';
 export * from './communityCourseEnrollmentResult';
@@ -51,6 +65,7 @@ export * from './examSubmission';
 export * from './examSubmissionAnswers';
 export * from './examSummary';
 export * from './examSummaryKind';
+export * from './getAdGateParams';
 export * from './healthStatus';
 export * from './newExamQuestion';
 export * from './notificationActionResult';

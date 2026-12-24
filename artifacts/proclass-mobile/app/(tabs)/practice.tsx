@@ -21,8 +21,8 @@ function statusOf(exam: ExamSummary) {
   if (exam.hidden) return { label: 'বন্ধ রাখা', open: false };
   if (exam.endTime && exam.endTime < now) return { label: 'শেষ', open: false };
   if (exam.startTime && exam.startTime > now) return { label: 'শীঘ্রই', open: false };
-  if (exam.requiredAds > 0) return { label: 'Ad প্রয়োজন', open: false };
   if (exam.locked) return { label: `৳${exam.entryFee}`, open: true };
+  if (exam.requiredAds > 0) return { label: `Ad ×${exam.requiredAds}`, open: true };
   return { label: 'শুরু করুন', open: true };
 }
 
@@ -87,6 +87,13 @@ export default function PracticeScreen() {
         <EmptyState icon="shield" title="পরীক্ষা শুধু student account-এর জন্য" />
       ) : (
         <>
+          <GlassCard testID="btn-campaigns" style={styles.row} onPress={() => router.push('/campaigns' as never)}>
+            <View style={[styles.icon, { backgroundColor: colors.successSoft }]}>
+              <Feather name="gift" size={18} color={colors.success} />
+            </View>
+            <Text style={[styles.cardTitle, { color: colors.foreground, flex: 1 }]}>Campaign ও পুরস্কার</Text>
+            <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+          </GlassCard>
           <View style={styles.chips}>
             {FILTERS.map((item) => (
               <Chip key={item.id} label={item.label} active={filter === item.id} onPress={() => setFilter(item.id)} />

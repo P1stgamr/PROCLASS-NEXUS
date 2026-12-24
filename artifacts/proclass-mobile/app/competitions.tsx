@@ -9,11 +9,12 @@ import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
 import { isMobileStudent } from '@/lib/roles';
 import { EmptyState, GlassCard } from '@/components/UI';
+import { AdGate } from '@/components/Ads';
 
 type Contest = { id: string; title?: string; description?: string; status?: string; startTime?: number; endTime?: number; prize?: number; participants?: Record<string, boolean> };
 type Scope = 'active' | 'upcoming' | 'past';
 
-export default function CompetitionsScreen() {
+function CompetitionsScreenContent() {
   const colors = useColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -155,3 +156,11 @@ const styles = StyleSheet.create({
   joinButton: { minHeight: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   joinText: { fontFamily: 'Inter_600SemiBold', fontSize: 13 },
 });
+
+export default function CompetitionsScreen() {
+  return (
+    <AdGate section="competitions">
+      <CompetitionsScreenContent />
+    </AdGate>
+  );
+}

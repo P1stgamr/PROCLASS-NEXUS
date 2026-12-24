@@ -20,6 +20,14 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdAdmin,
+  AdCampaignInput,
+  AdCampaignList,
+  AdGateInput,
+  AdGateStatus,
+  AdInput,
+  AdView,
+  AdViewInput,
   CommunityCourseAccessResult,
   CommunityCourseContentResult,
   CommunityCourseEnrollmentResult,
@@ -43,6 +51,7 @@ import type {
   ExamSessionInput,
   ExamSessionResult,
   ExamSubmission,
+  GetAdGateParams,
   HealthStatus,
   NotificationActionResult,
   NotificationSendInput,
@@ -76,6 +85,715 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAdGateUrl = (params: GetAdGateParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/ads/gate?${stringifiedParams}` : `/api/ads/gate`
+}
+
+/**
+ * @summary getAdGate
+ */
+export const getAdGate = async (params: GetAdGateParams, options?: Parameters<typeof customFetch>[1]): Promise<AdGateStatus> => {
+
+  return customFetch<AdGateStatus>(getGetAdGateUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdGateQueryKey = (params?: GetAdGateParams,) => {
+    return [
+    `/api/ads/gate`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdGateQueryOptions = <TData = Awaited<ReturnType<typeof getAdGate>>, TError = ErrorType<unknown>>(params: GetAdGateParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdGate>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdGateQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdGate>>> = ({ signal }) => getAdGate(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdGate>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdGateQueryResult = NonNullable<Awaited<ReturnType<typeof getAdGate>>>
+export type GetAdGateQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary getAdGate
+ */
+
+export function useGetAdGate<TData = Awaited<ReturnType<typeof getAdGate>>, TError = ErrorType<unknown>>(
+ params: GetAdGateParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdGate>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdGateQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getStartAdViewUrl = () => {
+
+
+
+
+  return `/api/ads/views`
+}
+
+/**
+ * @summary startAdView
+ */
+export const startAdView = async (adViewInput: AdViewInput, options?: Parameters<typeof customFetch>[1]): Promise<AdView> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<AdView>(getStartAdViewUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adViewInput)
+  }
+);}
+
+
+
+
+
+export const getStartAdViewMutationKey = () => ['startAdView'] as const;
+
+export const getStartAdViewMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startAdView>>, TError,StartAdViewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startAdView>>, TError,StartAdViewMutationVariables, TContext> => {
+
+const mutationKey = getStartAdViewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startAdView>>, StartAdViewMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  startAdView(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartAdViewMutationResult = NonNullable<Awaited<ReturnType<typeof startAdView>>>
+    export type StartAdViewMutationBody = BodyType<AdViewInput>
+    export type StartAdViewMutationError = ErrorType<unknown>
+    export type StartAdViewMutationVariables = {data: BodyType<AdViewInput>}
+
+    /**
+ * @summary startAdView
+ */
+export const useStartAdView = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startAdView>>, TError,StartAdViewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startAdView>>,
+        TError,
+        StartAdViewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartAdViewMutationOptions(options));
+    }
+
+export const getCompleteAdViewUrl = (viewId: string,) => {
+
+
+
+
+  return `/api/ads/views/${viewId}/complete`
+}
+
+/**
+ * @summary completeAdView
+ */
+export const completeAdView = async (viewId: string, options?: Parameters<typeof customFetch>[1]): Promise<AdGateStatus> => {
+
+  return customFetch<AdGateStatus>(getCompleteAdViewUrl(viewId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCompleteAdViewMutationKey = () => ['completeAdView'] as const;
+
+export const getCompleteAdViewMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeAdView>>, TError,CompleteAdViewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof completeAdView>>, TError,CompleteAdViewMutationVariables, TContext> => {
+
+const mutationKey = getCompleteAdViewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeAdView>>, CompleteAdViewMutationVariables> = (props) => {
+          const {viewId} = props ?? {};
+
+          return  completeAdView(viewId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompleteAdViewMutationResult = NonNullable<Awaited<ReturnType<typeof completeAdView>>>
+
+    export type CompleteAdViewMutationError = ErrorType<unknown>
+    export type CompleteAdViewMutationVariables = {viewId: string}
+
+    /**
+ * @summary completeAdView
+ */
+export const useCompleteAdView = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeAdView>>, TError,CompleteAdViewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof completeAdView>>,
+        TError,
+        CompleteAdViewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCompleteAdViewMutationOptions(options));
+    }
+
+export const getListAdCampaignsUrl = () => {
+
+
+
+
+  return `/api/ads/campaigns`
+}
+
+/**
+ * @summary listAdCampaigns
+ */
+export const listAdCampaigns = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdCampaignList> => {
+
+  return customFetch<AdCampaignList>(getListAdCampaignsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdCampaignsQueryKey = () => {
+    return [
+    `/api/ads/campaigns`
+    ] as const;
+    }
+
+
+export const getListAdCampaignsQueryOptions = <TData = Awaited<ReturnType<typeof listAdCampaigns>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdCampaigns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdCampaignsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdCampaigns>>> = ({ signal }) => listAdCampaigns({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdCampaigns>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdCampaignsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdCampaigns>>>
+export type ListAdCampaignsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary listAdCampaigns
+ */
+
+export function useListAdCampaigns<TData = Awaited<ReturnType<typeof listAdCampaigns>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdCampaigns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdCampaignsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getClaimAdCampaignUrl = (campaignId: string,) => {
+
+
+
+
+  return `/api/ads/campaigns/${campaignId}/claim`
+}
+
+/**
+ * @summary claimAdCampaign
+ */
+export const claimAdCampaign = async (campaignId: string, options?: Parameters<typeof customFetch>[1]): Promise<ExamSessionResult> => {
+
+  return customFetch<ExamSessionResult>(getClaimAdCampaignUrl(campaignId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getClaimAdCampaignMutationKey = () => ['claimAdCampaign'] as const;
+
+export const getClaimAdCampaignMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claimAdCampaign>>, TError,ClaimAdCampaignMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof claimAdCampaign>>, TError,ClaimAdCampaignMutationVariables, TContext> => {
+
+const mutationKey = getClaimAdCampaignMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claimAdCampaign>>, ClaimAdCampaignMutationVariables> = (props) => {
+          const {campaignId} = props ?? {};
+
+          return  claimAdCampaign(campaignId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClaimAdCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof claimAdCampaign>>>
+
+    export type ClaimAdCampaignMutationError = ErrorType<unknown>
+    export type ClaimAdCampaignMutationVariables = {campaignId: string}
+
+    /**
+ * @summary claimAdCampaign
+ */
+export const useClaimAdCampaign = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claimAdCampaign>>, TError,ClaimAdCampaignMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof claimAdCampaign>>,
+        TError,
+        ClaimAdCampaignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getClaimAdCampaignMutationOptions(options));
+    }
+
+export const getGetAdAdminUrl = () => {
+
+
+
+
+  return `/api/ads/admin`
+}
+
+/**
+ * @summary getAdAdmin
+ */
+export const getAdAdmin = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdAdmin> => {
+
+  return customFetch<AdAdmin>(getGetAdAdminUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdAdminQueryKey = () => {
+    return [
+    `/api/ads/admin`
+    ] as const;
+    }
+
+
+export const getGetAdAdminQueryOptions = <TData = Awaited<ReturnType<typeof getAdAdmin>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdAdmin>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdAdminQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdAdmin>>> = ({ signal }) => getAdAdmin({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdAdmin>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdAdminQueryResult = NonNullable<Awaited<ReturnType<typeof getAdAdmin>>>
+export type GetAdAdminQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary getAdAdmin
+ */
+
+export function useGetAdAdmin<TData = Awaited<ReturnType<typeof getAdAdmin>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdAdmin>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdAdminQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveAdUrl = (id: string,) => {
+
+
+
+
+  return `/api/ads/admin/ads/${id}`
+}
+
+/**
+ * @summary saveAd
+ */
+export const saveAd = async (id: string,
+    adInput: AdInput, options?: Parameters<typeof customFetch>[1]): Promise<ExamSessionResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ExamSessionResult>(getSaveAdUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adInput)
+  }
+);}
+
+
+
+
+
+export const getSaveAdMutationKey = () => ['saveAd'] as const;
+
+export const getSaveAdMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveAd>>, TError,SaveAdMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveAd>>, TError,SaveAdMutationVariables, TContext> => {
+
+const mutationKey = getSaveAdMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveAd>>, SaveAdMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  saveAd(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveAdMutationResult = NonNullable<Awaited<ReturnType<typeof saveAd>>>
+    export type SaveAdMutationBody = BodyType<AdInput>
+    export type SaveAdMutationError = ErrorType<unknown>
+    export type SaveAdMutationVariables = {id: string;data: BodyType<AdInput>}
+
+    /**
+ * @summary saveAd
+ */
+export const useSaveAd = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveAd>>, TError,SaveAdMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveAd>>,
+        TError,
+        SaveAdMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveAdMutationOptions(options));
+    }
+
+export const getSaveAdGateUrl = (section: string,) => {
+
+
+
+
+  return `/api/ads/admin/gates/${section}`
+}
+
+/**
+ * @summary saveAdGate
+ */
+export const saveAdGate = async (section: string,
+    adGateInput: AdGateInput, options?: Parameters<typeof customFetch>[1]): Promise<ExamSessionResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ExamSessionResult>(getSaveAdGateUrl(section),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adGateInput)
+  }
+);}
+
+
+
+
+
+export const getSaveAdGateMutationKey = () => ['saveAdGate'] as const;
+
+export const getSaveAdGateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveAdGate>>, TError,SaveAdGateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveAdGate>>, TError,SaveAdGateMutationVariables, TContext> => {
+
+const mutationKey = getSaveAdGateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveAdGate>>, SaveAdGateMutationVariables> = (props) => {
+          const {section,data} = props ?? {};
+
+          return  saveAdGate(section,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveAdGateMutationResult = NonNullable<Awaited<ReturnType<typeof saveAdGate>>>
+    export type SaveAdGateMutationBody = BodyType<AdGateInput>
+    export type SaveAdGateMutationError = ErrorType<unknown>
+    export type SaveAdGateMutationVariables = {section: string;data: BodyType<AdGateInput>}
+
+    /**
+ * @summary saveAdGate
+ */
+export const useSaveAdGate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveAdGate>>, TError,SaveAdGateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveAdGate>>,
+        TError,
+        SaveAdGateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveAdGateMutationOptions(options));
+    }
+
+export const getSaveAdCampaignUrl = (id: string,) => {
+
+
+
+
+  return `/api/ads/admin/campaigns/${id}`
+}
+
+/**
+ * @summary saveAdCampaign
+ */
+export const saveAdCampaign = async (id: string,
+    adCampaignInput: AdCampaignInput, options?: Parameters<typeof customFetch>[1]): Promise<ExamSessionResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ExamSessionResult>(getSaveAdCampaignUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adCampaignInput)
+  }
+);}
+
+
+
+
+
+export const getSaveAdCampaignMutationKey = () => ['saveAdCampaign'] as const;
+
+export const getSaveAdCampaignMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveAdCampaign>>, TError,SaveAdCampaignMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveAdCampaign>>, TError,SaveAdCampaignMutationVariables, TContext> => {
+
+const mutationKey = getSaveAdCampaignMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveAdCampaign>>, SaveAdCampaignMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  saveAdCampaign(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveAdCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof saveAdCampaign>>>
+    export type SaveAdCampaignMutationBody = BodyType<AdCampaignInput>
+    export type SaveAdCampaignMutationError = ErrorType<unknown>
+    export type SaveAdCampaignMutationVariables = {id: string;data: BodyType<AdCampaignInput>}
+
+    /**
+ * @summary saveAdCampaign
+ */
+export const useSaveAdCampaign = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveAdCampaign>>, TError,SaveAdCampaignMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveAdCampaign>>,
+        TError,
+        SaveAdCampaignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveAdCampaignMutationOptions(options));
+    }
 
 export const getGetExamCatalogUrl = () => {
 

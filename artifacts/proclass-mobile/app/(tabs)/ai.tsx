@@ -19,6 +19,7 @@ import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
 import { useExamMode } from '@/context/ExamModeContext';
 import { EmptyState, GlassCard, PrimaryButton, triggerHaptic } from '@/components/UI';
+import { AdGate } from '@/components/Ads';
 
 interface ChatMessage {
   id: string;
@@ -32,7 +33,7 @@ const PROMPTS = [
   'Python-এ recursion কীভাবে কাজ করে?',
 ];
 
-export default function AITutorScreen() {
+function AITutorScreenContent() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -364,3 +365,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
+
+export default function AITutorScreen() {
+  return (
+    <AdGate section="ai">
+      <AITutorScreenContent />
+    </AdGate>
+  );
+}

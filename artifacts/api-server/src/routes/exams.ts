@@ -8,6 +8,7 @@ import {
 } from "@workspace/api-zod";
 import { adminAuth, adminDb } from "../lib/firebaseAdmin";
 import { requireFirebaseAuth, type AuthenticatedRequest } from "../lib/firebaseAuth";
+import { gateStatus } from "./ads";
 import {
   EXAM_PATHS,
   EXAM_SUPER_ADMIN_UID,
@@ -151,8 +152,9 @@ router.post("/exams/:kind/:examId/start", requireFirebaseAuth, async (req: Authe
     return void res.json(toAttemptResponse(lockedId!, current));
   }
 
-  if (Number(controls?.requiredAds) > 0) {
-    return fail(res, 409, "এই পরীক্ষার জন্য ad দেখা প্রয়োজন। App-এ ad এখনো চালু হয়নি।");
+  const adKey = `exam:${kind}:${examId}`;
+  if (!(await gateStatus(uid, adKey)).unlocked) {
+    return fail(res, 409, "পরীক্ষা শুরু করতে আগে ad দেখুন।");
   }
   if (Number(exam.startTime) > now) return fail(res, 409, "পরীক্ষা এখনো শুরু হয়নি।");
   if (Number(exam.endTime) > 0 && Number(exam.endTime) < now) {
@@ -208,6 +210,8 @@ router.post("/exams/:kind/:examId/start", requireFirebaseAuth, async (req: Authe
     if (!winner) return fail(res, 409, "আবার চেষ্টা করুন।");
     return void res.json(toAttemptResponse(winnerId, winner));
   }
+  // One sitting per set of ads.
+  if (Number(controls?.requiredAds) > 0) await adminDb.ref(`adProgress/${uid}/${adKey}`).remove();
   res.json(toAttemptResponse(attemptId, attempt));
 });
 

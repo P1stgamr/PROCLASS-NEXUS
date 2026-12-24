@@ -10,6 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useExamMode } from '@/context/ExamModeContext';
 import { apiErrorMessage } from '@/lib/apiError';
 import { EmptyState, GlassCard, PrimaryButton, triggerHaptic } from '@/components/UI';
+import { useAdGate, WatchAdButton } from '@/components/Ads';
 
 const LETTERS = ['ক', 'খ', 'গ', 'ঘ'];
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -21,6 +22,8 @@ export default function ExamRunnerScreen() {
   const router = useRouter();
   const { currentUser } = useAuth();
   const { startExam, endExam } = useExamMode();
+  const adPlacement = `exam:${kind}:${id}`;
+  const gate = useAdGate(adPlacement);
 
   const [attempt, setAttempt] = useState<ExamAttempt | null>(null);
   const [result, setResult] = useState<ExamGrade | null>(null);
@@ -46,6 +49,7 @@ export default function ExamRunnerScreen() {
       deadline.current = Date.now() + next.remainingSeconds * 1000;
       setLeft(next.remainingSeconds);
       setAttempt(next);
+      void gate.refetch();
       await startExam(id, next.title, next.remainingSeconds * 1000, kind);
     } catch (reason) {
       setError(apiErrorMessage(reason));
@@ -186,6 +190,13 @@ export default function ExamRunnerScreen() {
           ))}
         </GlassCard>
         {error ? <Text style={[styles.meta, { color: colors.destructive }]}>{error}</Text> : null}
+        {gate.data && !gate.data.unlocked ? (
+          <WatchAdButton
+            placement={adPlacement}
+            title={`Ad দেখুন (${gate.data.watched}/${gate.data.required})`}
+            onWatched={() => gate.refetch()}
+          />
+        ) : null}
         <PrimaryButton testID="btn-start-exam" title="পরীক্ষা শুরু করুন" loading={busy} onPress={start} />
       </ScrollView>
     );

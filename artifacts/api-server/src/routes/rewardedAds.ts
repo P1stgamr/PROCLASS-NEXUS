@@ -54,7 +54,7 @@ async function incrementDailyCount(uid: string, date: string, cap: number) {
   return result.committed ? Number(result.snapshot.val() || 0) : null;
 }
 
-async function creditCoins(uid: string, amount: number) {
+export async function creditCoins(uid: string, amount: number, label = "Rewarded ad reward") {
   if (amount <= 0) return;
   const thresholdValue = Number((await adminDb.ref("settings/motivationThreshold").get()).val());
   const motivationThreshold =
@@ -80,8 +80,8 @@ async function creditCoins(uid: string, amount: number) {
   await adminDb.ref(`earnings/${uid}`).push({
     type: "rewarded_ad",
     amount,
-    description: "Rewarded ad reward",
-    label: "Rewarded ad reward",
+    description: label,
+    label,
     timestamp: Date.now(),
   });
 }
