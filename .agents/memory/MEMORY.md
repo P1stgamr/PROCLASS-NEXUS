@@ -7,3 +7,4 @@
 - [TaskMint mobile identity](taskmint-mobile-identity.md) — keep the app aligned with TaskMint Pro; 10 Minute School is a quality reference, not a brand or UI to copy.
 - [Mobile-only future scope](platform-scope.md) — future feature updates target the app; the bilingual Privacy Policy remains on both website and app.
 - [Exam authority and website compatibility](exam-authority-and-website-compat.md) — single Super Admin; don't break website student result writes when tightening rules.
+- [Android ads choice](android-ads-choice.md) — sponsor ads for now; Google AdMob only when the user asks and can build the APK

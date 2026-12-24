@@ -127,6 +127,20 @@ test("an ad-locked exam opens once per set of ads", async () => {
   assert.equal(store.adProgress.s2["exam:practice:math"], undefined);
 });
 
+test("ads are counted separately for each exam", async () => {
+  // A student with no sitting already open: resuming one needs no new ads.
+  store.users.s3 = { role: "student" };
+  for (const exam of ["practice/math", "premium/p1"]) {
+    await call(SUPER, "PUT", `/exam-admin/controls/${exam}`, { requiredAds: 2, hidden: false });
+  }
+  assert.equal((await watch("s3", "exam:premium:p1")).unlocked, false);
+  assert.equal((await watch("s3", "exam:premium:p1")).unlocked, true);
+  assert.equal((await watch("s3", "exam:practice:math")).watched, 1);
+  assert.equal((await call("s3", "POST", "/exams/practice/math/start")).status, 409);
+  await watch("s3", "exam:practice:math");
+  assert.equal((await call("s3", "POST", "/exams/practice/math/start")).status, 200);
+});
+
 test("a campaign reward is paid once, after the target", async () => {
   const campaign = { title: "C", goalType: "ads", goal: 2, rewardCoins: 10, endsAt: 0, active: true };
   assert.equal((await call(SUPER, "PUT", "/ads/admin/campaigns/c1", campaign)).status, 200);
