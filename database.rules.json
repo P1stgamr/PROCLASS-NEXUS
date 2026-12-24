@@ -3,13 +3,16 @@
     ".read": false,
     ".write": false,
     "users": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner' || (query.orderByChild == 'email' && query.equalTo != null) || (query.orderByChild == 'username' && query.equalTo != null) || (query.orderByChild == 'userNo' && query.equalTo != null) || (query.orderByChild == 'role' && query.equalTo == 'student'))",
-      ".indexOn": ["email", "username", "userNo", "role"],
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner' || (query.orderByChild == 'username' && query.equalTo != null))",
+      ".indexOn": ["username"],
       "$uid": {
         ".read": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')",
-        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner' || (auth.uid == $uid && !data.exists() && newData.child('role').val() == 'student' && newData.child('coins').val() == 0 && newData.child('totalEarnedCoins').val() == 0) || (auth.uid == $uid && data.exists() && newData.child('coins').val() == data.child('coins').val() && newData.child('totalEarnedCoins').val() == data.child('totalEarnedCoins').val() && (newData.child('motivationUnlocked').val() == data.child('motivationUnlocked').val() || (newData.child('motivationUnlocked').val() == true && data.child('motivationUnlocked').val() != true && ((!root.child('settings').child('motivationThreshold').exists() && data.child('totalEarnedCoins').val() >= 10000) || (root.child('settings').child('motivationThreshold').isNumber() && data.child('totalEarnedCoins').val() >= root.child('settings').child('motivationThreshold').val()))))) && (newData.child('role').val() == data.child('role').val() || (data.child('profileComplete').val() != true && (newData.child('role').val() == 'student' || newData.child('role').val() == 'teacher')))))",
+        ".write": "auth != null && ((root.child('users').child(auth.uid).child('role').val() == 'admin' && newData.child('role').val() == data.child('role').val()) || ((root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner') && (newData.child('role').val() == data.child('role').val() || newData.child('role').val() == 'student' || newData.child('role').val() == 'teacher' || newData.child('role').val() == 'moderator' || newData.child('role').val() == 'admin' || newData.child('role').val() == 'super_admin' || newData.child('role').val() == 'owner')) || (auth.uid == $uid && !data.exists() && newData.child('role').val() == 'student' && newData.child('coins').val() == 0 && newData.child('totalEarnedCoins').val() == 0 && newData.child('xp').val() == 0 && newData.child('streak').val() == 1 && (!newData.child('membership').exists() || newData.child('membership').val() == 'free') && !newData.child('membershipExpiry').exists() && newData.child('banned').val() != true && newData.child('suspended').val() != true && newData.child('verified').val() != true && !newData.child('communityId').exists()) || (auth.uid == $uid && data.exists() && newData.child('coins').val() == data.child('coins').val() && newData.child('totalEarnedCoins').val() == data.child('totalEarnedCoins').val() && newData.child('membership').val() == data.child('membership').val() && newData.child('membershipExpiry').val() == data.child('membershipExpiry').val() && newData.child('banned').val() == data.child('banned').val() && newData.child('suspended').val() == data.child('suspended').val() && newData.child('verified').val() == data.child('verified').val() && newData.child('communityId').val() == data.child('communityId').val() && newData.child('communityName').val() == data.child('communityName').val() && newData.child('communityLogo').val() == data.child('communityLogo').val() && newData.child('streak').val() == data.child('streak').val() && (newData.child('motivationUnlocked').val() == data.child('motivationUnlocked').val() || (newData.child('motivationUnlocked').val() == true && data.child('motivationUnlocked').val() != true && ((!root.child('settings').child('motivationThreshold').exists() && data.child('totalEarnedCoins').val() >= 10000) || (root.child('settings').child('motivationThreshold').isNumber() && data.child('totalEarnedCoins').val() >= root.child('settings').child('motivationThreshold').val()))))) && (newData.child('role').val() == data.child('role').val() || (data.child('profileComplete').val() != true && (newData.child('role').val() == 'student' || newData.child('role').val() == 'teacher')))))",
         "$field": {
           ".validate": "$field != 'role' && $field != 'coins' && $field != 'totalEarnedCoins' && $field != 'motivationUnlocked' || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner' || (!data.exists() && auth.uid == $uid && $field == 'role' && newData.val() == 'student') || (!data.exists() && auth.uid == $uid && $field == 'coins' && newData.val() == 0) || (!data.exists() && auth.uid == $uid && $field == 'totalEarnedCoins' && newData.val() == 0) || (!data.exists() && auth.uid == $uid && $field == 'motivationUnlocked' && newData.val() == false) || (auth.uid == $uid && $field == 'role' && data.parent().child('profileComplete').val() != true && (newData.val() == 'student' || newData.val() == 'teacher'))"
+        },
+        "role": {
+          ".validate": "auth != null && (newData.val() == data.val() || ((root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner') && (newData.val() == 'student' || newData.val() == 'teacher' || newData.val() == 'moderator' || newData.val() == 'admin' || newData.val() == 'super_admin' || newData.val() == 'owner')) || (auth.uid == $uid && !data.exists() && newData.val() == 'student') || (auth.uid == $uid && data.parent().child('profileComplete').val() != true && (newData.val() == 'student' || newData.val() == 'teacher')))"
         },
         "totalEarnedCoins": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && ((!data.exists() && newData.val() == 0) || (data.exists() && newData.val() >= data.val()))"
@@ -22,13 +25,15 @@
         },
         "communityId": {
           ".write": "auth != null && root.child('communities').child(newData.val()).child('ownerUid').val() == auth.uid",
-          ".validate": "newData.isString() && root.child('communities').child(newData.val()).child('ownerUid').val() != null"
+          ".validate": "auth != null && newData.isString() && root.child('communities').child(newData.val()).child('ownerUid').val() != null && (root.child('communities').child(newData.val()).child('ownerUid').val() == auth.uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner' || (auth.uid == $uid && newData.val() == data.val()))"
         },
         "communityName": {
-          ".write": "auth != null && root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid"
+          ".write": "auth != null && root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid",
+          ".validate": "auth != null && (root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner' || (auth.uid == $uid && newData.val() == data.val()))"
         },
         "communityLogo": {
-          ".write": "auth != null && root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid"
+          ".write": "auth != null && root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid",
+          ".validate": "auth != null && (root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner' || (auth.uid == $uid && newData.val() == data.val()))"
         }
       }
     },
@@ -48,7 +53,7 @@
     "communityStudents": {
       "$communityId": {
         ".read": "auth != null && (root.child('communities').child($communityId).child('ownerUid').val() == auth.uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')",
-        ".write": "auth != null && (root.child('users').child(auth.uid).child('communityId').val() == $communityId || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')"
+        ".write": "auth != null && (root.child('communities').child($communityId).child('ownerUid').val() == auth.uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')"
       }
     },
     "communityStats": {
@@ -150,14 +155,29 @@
       ],
       "$uid": {
         ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')",
+        "role": {
+          ".validate": "auth != null && (newData.val() == data.val() || ((root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner') && (newData.val() == 'student' || newData.val() == 'teacher' || newData.val() == 'moderator' || newData.val() == 'admin' || newData.val() == 'super_admin' || newData.val() == 'owner')) || (auth.uid == $uid && !data.exists() && newData.val() == 'student') || (auth.uid == $uid && root.child('users').child($uid).child('profileComplete').val() != true && (newData.val() == 'student' || newData.val() == 'teacher')) || (auth.uid == $uid && newData.val() == root.child('users').child($uid).child('role').val()))"
+        },
+        "coins": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner' || (auth.uid == $uid && (newData.val() == data.val() || newData.val() == root.child('users').child($uid).child('coins').val() || (!root.child('users').child($uid).exists() && newData.val() == 0))))"
+        },
+        "xp": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner' || (auth.uid == $uid && (newData.val() == data.val() || newData.val() == root.child('users').child($uid).child('xp').val() || (!root.child('users').child($uid).exists() && newData.val() == 0))))"
+        },
+        "membership": {
+          ".validate": "newData.val() == data.val() || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner'"
+        },
         "communityId": {
-          ".write": "auth != null && root.child('communities').child(newData.val()).child('ownerUid').val() == auth.uid"
+          ".write": "auth != null && root.child('communities').child(newData.val()).child('ownerUid').val() == auth.uid",
+          ".validate": "auth != null && (root.child('communities').child(newData.val()).child('ownerUid').val() == auth.uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner' || (auth.uid == $uid && newData.val() == data.val()))"
         },
         "communityName": {
-          ".write": "auth != null && root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid"
+          ".write": "auth != null && root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid",
+          ".validate": "auth != null && (root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner' || (auth.uid == $uid && newData.val() == data.val()))"
         },
         "communityLogo": {
-          ".write": "auth != null && root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid"
+          ".write": "auth != null && root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid",
+          ".validate": "auth != null && (root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner' || (auth.uid == $uid && newData.val() == data.val()))"
         }
       }
     },
@@ -313,7 +333,7 @@
     },
     "adminLogs": {
       "$id": {
-        ".read": "root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner'",
+        ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')",
         ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')"
       }
     }

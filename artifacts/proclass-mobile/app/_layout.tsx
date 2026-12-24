@@ -5,6 +5,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { setBaseUrl } from '@workspace/api-client-react';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { AuthProvider } from '@/context/AuthContext';
@@ -87,6 +88,7 @@ export default function RootLayout() {
     HindSiliguri_500Medium,
     HindSiliguri_600SemiBold,
     HindSiliguri_700Bold,
+    ...MaterialCommunityIcons.font,
   });
 
   useEffect(() => {
