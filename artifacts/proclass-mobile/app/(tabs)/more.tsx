@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
-import { GlassCard, SectionHeader } from '@/components/UI';
+import { ListRow, ScreenHeader, SectionHeader } from '@/components/UI';
 
 type Destination = {
   title: string;
@@ -15,22 +15,46 @@ type Destination = {
   roles?: string[];
 };
 
-const DESTINATIONS: Destination[] = [
-  { title: 'My account & wallet', detail: 'Profile, balance, and withdrawals', icon: 'user', route: '/account' },
-  { title: 'Community chat', detail: 'Study and coding channels', icon: 'message-circle', route: '/chat', roles: ['student'] },
-  { title: 'Competitions', detail: 'Join current and upcoming events', icon: 'award', route: '/competitions', roles: ['student'] },
-  { title: 'Study hub and quizzes', detail: 'Open the full quiz and model-test library', icon: 'book-open', route: '/web/study', roles: ['student'] },
-  { title: 'Submit learning work', detail: 'Open the assignment upload flow', icon: 'upload', route: '/web/upload', roles: ['student'] },
-  { title: 'Programming practice', detail: 'Coding problems, editor, and hints', icon: 'code', route: '/web/programming', roles: ['student'] },
-  { title: 'Premium exams', detail: 'Payments, exam access, and results', icon: 'award', route: '/web/premium-exams', roles: ['student'] },
-  { title: 'Membership plans', detail: 'Compare plans and request an upgrade', icon: 'star', route: '/membership', roles: ['student'] },
-  { title: 'Gifts', detail: 'View coins gifted to your account', icon: 'gift', route: '/gifts', roles: ['student'] },
-  { title: 'Notifications', detail: 'Read account and contest updates', icon: 'bell', route: '/notifications' },
-  { title: 'Privacy Policy', detail: 'Review how account and learning data are handled', icon: 'shield', route: '/web/privacy' },
-  { title: 'Community workspace', detail: 'Teacher applications and community tools', icon: 'users', route: '/community' },
-  { title: 'Admin management', detail: 'Role-restricted administration', icon: 'shield', route: '/admin', roles: ['admin', 'super_admin', 'owner'] },
-  { title: 'Website profile & security', detail: 'Edit profile details and password', icon: 'settings', route: '/web/settings' },
+const SECTIONS: { title: string; items: Destination[] }[] = [
+  {
+    title: 'পড়াশোনা',
+    items: [
+      { title: 'Study Hub ও Quiz', detail: 'সব quiz ও Model Test এক জায়গায়', icon: 'book-open', route: '/web/study', roles: ['student'] },
+      { title: 'Premium পরীক্ষা', detail: 'Payment, পরীক্ষায় প্রবেশ ও ফলাফল', icon: 'award', route: '/web/premium-exams', roles: ['student'] },
+      { title: 'Programming অনুশীলন', detail: 'Coding problem, editor ও hint', icon: 'code', route: '/web/programming', roles: ['student'] },
+      { title: 'Assignment জমা', detail: 'আপনার কাজ upload করুন', icon: 'upload', route: '/web/upload', roles: ['student'] },
+    ],
+  },
+  {
+    title: 'কমিউনিটি',
+    items: [
+      { title: 'কমিউনিটি', detail: 'Teacher আবেদন ও কমিউনিটি tools', icon: 'users', route: '/community' },
+      { title: 'কমিউনিটি চ্যাট', detail: 'পড়াশোনা ও coding channel', icon: 'message-circle', route: '/chat', roles: ['student'] },
+      { title: 'প্রতিযোগিতা', detail: 'চলমান ও আসন্ন আয়োজনে যোগ দিন', icon: 'flag', route: '/competitions', roles: ['student'] },
+    ],
+  },
+  {
+    title: 'অ্যাকাউন্ট',
+    items: [
+      { title: 'প্রোফাইল ও ওয়ালেট', detail: 'Coin balance ও withdrawal', icon: 'user', route: '/account' },
+      { title: 'Membership plan', detail: 'Plan দেখুন ও upgrade-এর অনুরোধ করুন', icon: 'star', route: '/membership', roles: ['student'] },
+      { title: 'উপহার', detail: 'উপহার পাওয়া coin দেখুন', icon: 'gift', route: '/gifts', roles: ['student'] },
+      { title: 'নোটিফিকেশন', detail: 'Account ও প্রতিযোগিতার update', icon: 'bell', route: '/notifications' },
+      { title: 'Profile ও নিরাপত্তা', detail: 'Website-এ তথ্য ও password বদলান', icon: 'settings', route: '/web/settings' },
+      { title: 'Privacy Policy', detail: 'আপনার তথ্য কীভাবে ব্যবহার হয়', icon: 'lock', route: '/web/privacy' },
+      { title: 'Admin পরিচালনা', detail: 'শুধু অনুমোদিত admin-এর জন্য', icon: 'shield', route: '/admin', roles: ['admin', 'super_admin', 'owner'] },
+    ],
+  },
 ];
+
+const ROLE_LABELS: Record<string, string> = {
+  student: 'শিক্ষার্থী',
+  teacher: 'শিক্ষক',
+  moderator: 'Moderator',
+  admin: 'Admin',
+  super_admin: 'Super Admin',
+  owner: 'Owner',
+};
 
 export default function MoreScreen() {
   const colors = useColors();
@@ -38,63 +62,52 @@ export default function MoreScreen() {
   const router = useRouter();
   const { userProfile } = useAuth();
   const role = String(userProfile?.role || 'student').toLowerCase().replace(/[\s-]+/g, '_');
-  const visible = DESTINATIONS.filter((item) => !item.roles || item.roles.includes(role));
+  const sections = SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => !item.roles || item.roles.includes(role)),
+  })).filter((section) => section.items.length > 0);
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
 
   return (
     <ScrollView
       style={[styles.root, { backgroundColor: colors.background }]}
-      contentContainerStyle={[styles.content, { paddingTop: topInset + 18, paddingBottom: 116 }]}
+      contentContainerStyle={[styles.content, { paddingTop: topInset + 16, paddingBottom: 116 }]}
     >
-      <View style={styles.heading}>
-        <Text style={[styles.eyebrow, { color: colors.secondary }]}>TASKMINT PRO</Text>
-        <Text style={[styles.title, { color: colors.foreground }]}>Explore TaskMint</Text>
-      </View>
-      <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-        More learning, community, and account tools in one place.
-      </Text>
+      <ScreenHeader title="আরও" subtitle="পড়াশোনা, কমিউনিটি ও account-এর সব tools" />
+      {userProfile ? (
         <View style={[styles.rolePill, { backgroundColor: colors.primarySoft }]}>
-        <Feather name="shield" size={13} color={colors.secondary} />
-        <Text style={[styles.roleText, { color: colors.secondary }]}>{role.replaceAll('_', ' ')}</Text>
-      </View>
+          <Feather name="user-check" size={13} color={colors.secondary} />
+          <Text style={[styles.roleText, { color: colors.secondary }]}>
+            {ROLE_LABELS[role] ?? role.replaceAll('_', ' ')}
+          </Text>
+        </View>
+      ) : null}
 
-      <SectionHeader title="Your tools" />
-      <View style={styles.list}>
-        {visible.map((item) => (
-          <GlassCard
-            key={item.route}
-            testID={`more-${item.route.replaceAll('/', '-')}`}
-            onPress={() => router.push(item.route as never)}
-            style={styles.item}
-          >
-            <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}>
-              <Feather name={item.icon} size={18} color={colors.primary} />
-            </View>
-            <View style={styles.itemCopy}>
-              <Text style={[styles.itemTitle, { color: colors.foreground }]}>{item.title}</Text>
-              <Text style={[styles.itemDetail, { color: colors.mutedForeground }]}>{item.detail}</Text>
-            </View>
-            <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
-          </GlassCard>
-        ))}
-      </View>
+      {sections.map((section) => (
+        <View key={section.title}>
+          <SectionHeader title={section.title} />
+          <View style={styles.list}>
+            {section.items.map((item) => (
+              <ListRow
+                key={item.route}
+                testID={`more-${item.route.replaceAll('/', '-')}`}
+                icon={item.icon}
+                title={item.title}
+                subtitle={item.detail}
+                onPress={() => router.push(item.route as never)}
+              />
+            ))}
+          </View>
+        </View>
+      ))}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { paddingHorizontal: 18 },
-  heading: { marginBottom: 2 },
-  eyebrow: { fontFamily: 'Inter_700Bold', fontSize: 10, letterSpacing: 1.5, marginBottom: 5 },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 25, letterSpacing: -0.5 },
-  subtitle: { fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19, marginTop: 5, marginBottom: 14 },
-  rolePill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999, marginBottom: 24 },
-  roleText: { fontFamily: 'Inter_600SemiBold', fontSize: 11, textTransform: 'capitalize' },
+  content: { paddingHorizontal: 18, gap: 18 },
+  rolePill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999 },
+  roleText: { fontFamily: 'Inter_600SemiBold', fontSize: 12, textTransform: 'capitalize' },
   list: { gap: 10 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 76, borderRadius: 18 },
-  icon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  itemCopy: { flex: 1, gap: 3 },
-  itemTitle: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
-  itemDetail: { fontFamily: 'Inter_400Regular', fontSize: 11, lineHeight: 16 },
 });

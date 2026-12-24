@@ -193,6 +193,66 @@ export function SectionHeader({
   );
 }
 
+export function ScreenHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+  const colors = useColors();
+  return (
+    <View style={styles.screenHeader}>
+      <Text accessibilityRole="header" style={[styles.screenTitle, { color: colors.foreground }]}>
+        {title}
+      </Text>
+      {subtitle ? (
+        <Text style={[styles.screenSub, { color: colors.mutedForeground }]}>{subtitle}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function ListRow({
+  icon,
+  title,
+  subtitle,
+  trailing,
+  destructive,
+  onPress,
+  testID,
+}: {
+  icon: React.ComponentProps<typeof Feather>['name'];
+  title: string;
+  subtitle?: string;
+  /** Replaces the chevron shown on pressable rows. */
+  trailing?: React.ReactNode;
+  destructive?: boolean;
+  onPress?: () => void;
+  testID?: string;
+}) {
+  const colors = useColors();
+  const tint = destructive ? colors.destructive : colors.primary;
+  return (
+    <GlassCard testID={testID} onPress={onPress} style={styles.listRow}>
+      <View
+        style={[
+          styles.listIcon,
+          { backgroundColor: destructive ? colors.destructiveSoft : colors.primarySoft },
+        ]}
+      >
+        <Feather name={icon} size={18} color={tint} />
+      </View>
+      <View style={styles.listCopy}>
+        <Text style={[styles.listTitle, { color: destructive ? tint : colors.foreground }]}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text style={[styles.listSub, { color: colors.mutedForeground }]}>{subtitle}</Text>
+        ) : null}
+      </View>
+      {trailing ??
+        (onPress ? (
+          <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+        ) : null)}
+    </GlassCard>
+  );
+}
+
 export function EmptyState({
   icon,
   title,
@@ -267,6 +327,44 @@ const styles = StyleSheet.create({
   sectionAction: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 13,
+  },
+  screenHeader: {
+    gap: 2,
+  },
+  screenTitle: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 28,
+  },
+  screenSub: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+  },
+  listIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  listCopy: {
+    flex: 1,
+    gap: 3,
+  },
+  listTitle: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 15,
+  },
+  listSub: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    lineHeight: 17,
   },
   emptyWrap: {
     alignItems: 'center',
