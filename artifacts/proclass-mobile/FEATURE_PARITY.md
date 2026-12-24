@@ -1,6 +1,6 @@
 # Website-to-mobile feature checklist
 
-The mobile app keeps Firebase records and website routes unchanged. Native routes are under `app/`; `/web/*` opens the existing TaskMint page in the system browser and may require a separate website sign-in.
+The mobile app keeps Firebase records and website routes unchanged. Native routes are under `app/`; `/web/*` opens the existing PROCLASS NEXUS website in the system browser and may require a separate website sign-in.
 
 ## Student
 
@@ -34,7 +34,7 @@ The mobile app keeps Firebase records and website routes unchanged. Native route
 
 ## Visual and safety checks
 
-- [x] TaskMint Pro branding, Inter typography, and dark theme tokens match the website
+- [x] PROCLASS NEXUS branding, Inter typography, and dark theme tokens match the app identity
 - [x] Existing Realtime Database collections and API contracts are reused
 - [x] No website code or Firebase records were migrated, reset, or bulk-overwritten
 - [x] Mobile typecheck, destination resolution, role gating, and phone-sized rendering verified

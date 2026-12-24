@@ -3,7 +3,7 @@ const darkPalette = {
   text: '#f8fafc',
   tint: '#7c3aed',
 
-  // Core surfaces synced from the TaskMint Pro web app (index.css)
+  // Core surfaces matched to the PROCLASS NEXUS app brand
   background: '#080809',
   foreground: '#f8fafc',
 

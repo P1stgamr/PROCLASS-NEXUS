@@ -263,7 +263,7 @@ export default function AuthScreen() {
           <Ionicons name="flash" size={28} color={colors.primaryForeground} />
         </LinearGradient>
         <Text style={[styles.title, { color: colors.foreground }]}>
-          TaskMint Pro
+          PROCLASS NEXUS
         </Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
           {mode === 'login' ? 'আপনার অ্যাকাউন্টে সাইন ইন করুন' : 'নতুন অ্যাকাউন্ট খুলুন'}

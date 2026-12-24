@@ -37,7 +37,7 @@ export default function WebsiteWorkspaceScreen() {
   const [status, setStatus] = useState<'opening' | 'ready' | 'error'>('opening');
   const [message, setMessage] = useState('');
   const [targetUrl, setTargetUrl] = useState('');
-  const description = PAGE_COPY[String(path)] || 'This TaskMint page opens in your browser. The website may ask you to sign in again.';
+  const description = PAGE_COPY[String(path)] || 'This PROCLASS NEXUS website page opens in your browser. You may need to sign in again.';
 
   useEffect(() => {
     let active = true;
@@ -89,17 +89,17 @@ export default function WebsiteWorkspaceScreen() {
         <View style={[styles.mark, { backgroundColor: status === 'error' ? colors.destructiveSoft : colors.primarySoft }]}>
           {status === 'opening' ? <ActivityIndicator color={colors.primary} size="small" /> : <Feather name={status === 'ready' ? 'external-link' : 'alert-circle'} size={23} color={status === 'ready' ? colors.primary : colors.destructive} />}
         </View>
-        <Text style={[styles.eyebrow, { color: colors.secondary }]}>TASKMINT PRO</Text>
+        <Text style={[styles.eyebrow, { color: colors.secondary }]}>PROCLASS NEXUS</Text>
         <Text accessibilityLiveRegion="polite" style={[styles.title, { color: colors.foreground }]}>
           {status === 'opening' ? 'Opening the website' : status === 'ready' ? 'Continue in your browser' : 'Could not open the website'}
         </Text>
         <Text style={[styles.detail, { color: colors.mutedForeground }]}>
-        {message || (status === 'ready' ? description : 'Connecting to the matching TaskMint page.')}
+        {message || (status === 'ready' ? description : 'Connecting to the PROCLASS NEXUS website.')}
         </Text>
         {status === 'ready' ? (
           <Pressable accessibilityRole="button" testID="btn-open-taskmint-web" onPress={openWebsite} style={[styles.button, { backgroundColor: colors.primary }]}>
             <Feather name="external-link" size={16} color={colors.primaryForeground} />
-            <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>Open TaskMint</Text>
+            <Text style={[styles.buttonText, { color: colors.primaryForeground }]}>Website খুলুন</Text>
           </Pressable>
         ) : status === 'error' && targetUrl ? (
           <Pressable accessibilityRole="button" onPress={openWebsite} style={[styles.button, { backgroundColor: colors.primary }]}>

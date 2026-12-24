@@ -159,7 +159,7 @@ function AITutorScreenContent() {
           { paddingTop: topInset + 12, borderBottomColor: colors.borderSubtle },
         ]}
       >
-        <Text style={[styles.title, { color: colors.foreground }]}>TaskMint AI</Text>
+        <Text style={[styles.title, { color: colors.foreground }]}>PROCLASS AI</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
           SSC, HSC ও Programming স্টাডি পার্টনার
         </Text>

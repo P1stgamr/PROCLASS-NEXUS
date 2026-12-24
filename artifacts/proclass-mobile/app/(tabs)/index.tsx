@@ -151,7 +151,7 @@ export default function HomeScreen() {
           <Ionicons name="flash" size={20} color={colors.primaryForeground} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.brandName, { color: colors.foreground }]}>TaskMint Pro</Text>
+          <Text style={[styles.brandName, { color: colors.foreground }]}>PROCLASS NEXUS</Text>
           <Text numberOfLines={1} style={[styles.meta, { color: colors.mutedForeground }]}>
             {currentUser ? `স্বাগতম, ${userProfile?.name || 'বন্ধু'}` : 'শিখুন, অনুশীলন করুন, এগিয়ে যান'}
           </Text>
@@ -322,7 +322,7 @@ export default function HomeScreen() {
                   key={course.id}
                   icon="book-open"
                   title={course.title}
-                  subtitle={course.communityName || course.instructor || 'TaskMint Academy'}
+                  subtitle={course.communityName || course.instructor || 'PROCLASS NEXUS'}
                   trailing={
                     <Text style={[styles.strong, { color: isFree ? colors.success : colors.gold }]}>
                       {isFree ? 'ফ্রি' : `৳${course.price}`}

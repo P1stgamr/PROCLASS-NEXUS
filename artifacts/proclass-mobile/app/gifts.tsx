@@ -93,7 +93,7 @@ export default function GiftsScreen() {
                   <Feather name={gift.claimed ? 'check-circle' : 'gift'} size={19} color={gift.claimed ? colors.success : colors.gold} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.message, { color: colors.foreground }]}>{gift.message || 'A gift from TaskMint'}</Text>
+                  <Text style={[styles.message, { color: colors.foreground }]}>{gift.message || 'A gift from PROCLASS NEXUS'}</Text>
                   <Text style={[styles.date, { color: colors.mutedForeground }]}>{gift.sentAt ? new Date(gift.sentAt).toLocaleDateString() : 'Recently sent'}</Text>
                 </View>
                 <Text style={[styles.coins, { color: colors.gold }]}>{Number(gift.coins || 0).toLocaleString()} coins</Text>

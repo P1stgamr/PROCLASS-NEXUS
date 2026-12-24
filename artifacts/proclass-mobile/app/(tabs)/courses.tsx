@@ -130,7 +130,7 @@ function CoursesScreenContent() {
         <EmptyState
           icon="lock"
           title="Sign in to browse courses"
-          subtitle="আপনার TaskMint অ্যাকাউন্ট দিয়ে সাইন ইন করলে সব কোর্স দেখতে পারবেন।"
+          subtitle="আপনার PROCLASS NEXUS অ্যাকাউন্ট দিয়ে সাইন ইন করলে সব course দেখতে পারবেন।"
           actionLabel="Sign In"
           onAction={() => router.push('/auth')}
         />
