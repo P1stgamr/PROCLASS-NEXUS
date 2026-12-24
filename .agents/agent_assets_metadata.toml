@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "V6TklOnro8-f9mljb0977"
+uri = "file://attached_assets/generated_images/proclass-nexus-learning-earning-icon.png"
+type = "image"
+title = "PROCLASS NEXUS app icon preview"
+description = "Square app icon concept representing learning and earning, using the app's dark, violet, blue, and gold colors."
+logical_id = "bf61b15d-f65d-455b-959f-b87214eb1273"
+content_hash = "sha256:cbb3eb05f26f9d292cb1ced3ba32d081bb6e35bcdcfafa86270facba813a7489"
+size = 854087
+mtime_ms = 1798117976164
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:f634e06c-09ef-4c80-8c05-a7a3200bd93d/bf61b15d-f65d-455b-959f-b87214eb1273/11f3da4d-a3a3-45d0-b49f-082200f895f9"
+storage_version_token = "1798117993369492"
+content_type = "image/png"
