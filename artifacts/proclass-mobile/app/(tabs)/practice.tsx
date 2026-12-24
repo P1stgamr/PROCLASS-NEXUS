@@ -116,7 +116,7 @@ export default function PracticeScreen() {
                   style={[styles.row, !status.open && styles.dim]}
                   onPress={status.open ? () => open(exam) : undefined}
                 >
-                  <View style={[styles.duration, { borderRightColor: colors.stitch }]}>
+                  <View style={[styles.duration, { borderRightColor: colors.borderSubtle }]}>
                     <Text style={[styles.minutes, { color: colors.primary }]}>{exam.durationMinutes}</Text>
                     <Text style={[styles.unit, { color: colors.mutedForeground }]}>মিনিট</Text>
                   </View>

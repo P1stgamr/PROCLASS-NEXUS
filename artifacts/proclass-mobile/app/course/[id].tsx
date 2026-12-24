@@ -25,7 +25,7 @@ import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
 import { EmptyState, GlassCard, PrimaryButton, SectionHeader } from '@/components/UI';
-import { CourseCover, StitchedEdge } from '@/components/Kantha';
+import { CourseCover } from '@/components/Kantha';
 import { AdGate } from '@/components/Ads';
 
 function CourseDetailScreenContent() {
@@ -257,7 +257,6 @@ function CourseDetailScreenContent() {
             />
           ) : (
             <View style={[styles.payCard, { backgroundColor: colors.card }]}>
-              <StitchedEdge radius={16} />
               <Text style={[styles.payHint, { color: colors.foreground }]}>
                 bKash নম্বর {BKASH_NUMBER}-এ ৳{price} পাঠিয়ে নিচে তথ্য দিন:
               </Text>

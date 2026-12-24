@@ -16,14 +16,14 @@ const darkPalette = {
   cardElevated: '#1A434B',
   cardForeground: '#FBF3E1',
 
-  // Marigold thread: the one loud colour
+  // Marigold accent: the one loud colour
   primary: '#FFBF3F',
   primaryEdge: '#D08F1B',
   primarySoft: 'rgba(255, 191, 63, 0.15)',
   primaryBorder: 'rgba(255, 191, 63, 0.5)',
   primaryForeground: '#1B2414',
 
-  // Jade thread: links and secondary information
+  // Jade accent: links and secondary information
   secondary: '#86DFC6',
   secondarySoft: 'rgba(134, 223, 198, 0.15)',
   secondaryForeground: '#0A2125',
@@ -32,7 +32,7 @@ const darkPalette = {
   muted: '#1D444B',
   mutedForeground: '#B1C6C2',
 
-  // Coral thread
+  // Coral accent
   accent: '#FF9770',
   accentSoft: 'rgba(255, 151, 112, 0.16)',
   accentForeground: '#2B130A',
@@ -56,10 +56,9 @@ const darkPalette = {
   destructiveSoft: 'rgba(255, 133, 133, 0.15)',
   destructiveForeground: '#2B0A0E',
 
-  // Borders, stitches and inputs
+  // Borders and inputs
   border: '#28535B',
   borderSubtle: 'rgba(251, 243, 225, 0.17)',
-  stitch: 'rgba(251, 243, 225, 0.34)',
   input: '#0C292E',
   surfaceGlass: 'rgba(251, 243, 225, 0.07)',
 };

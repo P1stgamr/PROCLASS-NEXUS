@@ -20,7 +20,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Stitch, StitchedEdge } from '@/components/Kantha';
 import { useColors } from '@/hooks/useColors';
 
 type FeatherName = React.ComponentProps<typeof Feather>['name'];
@@ -226,7 +225,6 @@ export function SectionHeader({
       <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.foreground }]}>
         {title}
       </Text>
-      <Stitch style={styles.sectionStitch} />
       {actionLabel && onAction ? (
         <Pressable accessibilityRole="button" onPress={onAction} hitSlop={12}>
           <Text style={[styles.sectionAction, { color: colors.primary }]}>{actionLabel}</Text>
@@ -299,7 +297,7 @@ export function ListGroup({ children }: { children: React.ReactNode }) {
     <View style={[styles.group, { backgroundColor: colors.card }]}>
       {rows.map((row, index) => (
         <View key={index}>
-          {index > 0 ? <Stitch color={colors.borderSubtle} style={styles.groupStitch} /> : null}
+          {index > 0 ? <View style={[styles.groupDivider, { backgroundColor: colors.borderSubtle }]} /> : null}
           {row}
         </View>
       ))}
@@ -370,11 +368,9 @@ export function EmptyState({
       {image ? (
         <View style={[styles.emptyArt, { backgroundColor: colors.card }]}>
           <Image source={image} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right center" accessible={false} />
-          <StitchedEdge radius={26} />
         </View>
       ) : (
         <View style={[styles.emptyIcon, { backgroundColor: colors.card }]}>
-          <StitchedEdge radius={40} color={colors.primaryBorder} />
           <Feather name={icon} size={30} color={colors.primary} />
         </View>
       )}
@@ -436,7 +432,6 @@ const styles = StyleSheet.create({
   segmentText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 14, lineHeight: 22 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   sectionTitle: { flexShrink: 1, fontFamily: 'AnekBangla_700Bold', fontSize: 20, lineHeight: 30 },
-  sectionStitch: { flex: 1, minWidth: 16 },
   sectionNode: { width: 9, height: 9, borderRadius: 5 },
   sectionAction: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 14, lineHeight: 22 },
   screenTitle: { fontFamily: 'AnekBangla_800ExtraBold', fontSize: 32, lineHeight: 46 },
@@ -446,7 +441,7 @@ const styles = StyleSheet.create({
   stackTitle: { fontFamily: 'AnekBangla_800ExtraBold', fontSize: 25, lineHeight: 36 },
   stackSub: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21 },
   group: { borderRadius: 22, overflow: 'hidden' },
-  groupStitch: { marginLeft: 74, marginRight: 16 },
+  groupDivider: { height: 1, marginLeft: 72, marginRight: 16 },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 },
   listIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   listCopy: { flex: 1, gap: 1 },

@@ -10,7 +10,6 @@ import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
 import { isMobileStudent } from '@/lib/roles';
 import { EmptyState, StackHeader } from '@/components/UI';
-import { StitchedEdge } from '@/components/Kantha';
 
 const PLANS = [
   { id: 'free', name: 'Free', price: 0, summary: 'Free courses, study resources, and leaderboard.' },
@@ -122,7 +121,6 @@ export default function MembershipScreen() {
               accessibilityState={{ selected: isSelected }}
               style={[styles.plan, { backgroundColor: isSelected ? colors.paper : colors.card }]}
             >
-              {isSelected ? <StitchedEdge radius={17} color={colors.paperForeground} /> : null}
               <View style={styles.planTop}>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.planName, { color: isSelected ? colors.paperForeground : colors.foreground }]}>{plan.name}{isCurrent ? ' · Current' : ''}</Text>

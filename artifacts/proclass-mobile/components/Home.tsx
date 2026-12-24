@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { art } from '@/constants/art';
-import { JourneyPath, StitchedEdge } from '@/components/Kantha';
+import { JourneyPath } from '@/components/Kantha';
 import { triggerHaptic, useTone, type Tone } from '@/components/UI';
 import { useColors } from '@/hooks/useColors';
 
@@ -13,7 +13,7 @@ type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 const CLOTH = 'rgba(10,33,37,1)';
 const CLEAR = 'rgba(10,33,37,0)';
 
-/** The embroidered night river behind the top of home. Sits under the scroll content. */
+/** The illustrated night river behind the top of home. Sits under the scroll content. */
 export function HomeScene({ top, compact }: { top: number; compact?: boolean }) {
   const { width } = useWindowDimensions();
   const size = Math.min(compact ? width * 0.82 : width, 520);
@@ -70,7 +70,7 @@ function Stat({ label, value, icon, tone, divided }: { label: string; value: str
   );
 }
 
-/** The two things students open the app for, as full-colour cloth patches. */
+/** The two things students open the app for, highlighted with strong colour. */
 export function BigTile({ label, icon, tone, onPress }: { label: string; icon: IconName; tone: 'marigold' | 'coral'; onPress: () => void }) {
   const colors = useColors();
   const background = tone === 'marigold' ? colors.primary : colors.accent;
@@ -84,7 +84,6 @@ export function BigTile({ label, icon, tone, onPress }: { label: string; icon: I
       }}
       style={({ pressed }) => [styles.bigTile, { backgroundColor: background, transform: [{ scale: pressed ? 0.975 : 1 }] }]}
     >
-      <StitchedEdge radius={17} color={ink} />
       <MaterialCommunityIcons name={icon} size={38} color={ink} />
       <View style={styles.bigTileFoot}>
         <Text style={[styles.bigTileLabel, { color: ink }]}>{label}</Text>
@@ -116,20 +115,20 @@ export function SmallAction({ label, icon, tone, onPress }: { label: string; ico
   );
 }
 
-export type ThreadStop = { title: string; detail: string; icon: IconName; tone: Tone; onPress: () => void };
+export type StudyStep = { title: string; detail: string; icon: IconName; tone: Tone; onPress: () => void };
 
-/** Signed-out tour: every part of the app as a stop on one thread. */
-export function ThreadMap({ stops }: { stops: ThreadStop[] }) {
+/** Signed-out tour: the main study features in one concise list. */
+export function StudySteps({ stops }: { stops: StudyStep[] }) {
   return (
     <View>
-      {stops.map((stop, index) => (
-        <Stop key={stop.title} {...stop} last={index === stops.length - 1} />
+      {stops.map((stop) => (
+        <Stop key={stop.title} {...stop} />
       ))}
     </View>
   );
 }
 
-function Stop({ title, detail, icon, tone, onPress, last }: ThreadStop & { last: boolean }) {
+function Stop({ title, detail, icon, tone, onPress }: StudyStep) {
   const colors = useColors();
   const { ink } = useTone(tone);
   return (
@@ -141,13 +140,10 @@ function Stop({ title, detail, icon, tone, onPress, last }: ThreadStop & { last:
       }}
       style={({ pressed }) => [styles.stop, { opacity: pressed ? 0.7 : 1 }]}
     >
-      <View style={styles.rail}>
-        <View style={[styles.stopNode, { backgroundColor: ink }]}>
-          <MaterialCommunityIcons name={icon} size={24} color={colors.background} />
-        </View>
-        {!last ? <View style={[styles.thread, { borderColor: colors.stitch }]} /> : null}
+      <View style={[styles.stopNode, { backgroundColor: ink }]}>
+        <MaterialCommunityIcons name={icon} size={24} color={colors.background} />
       </View>
-      <View style={[styles.stopCopy, !last && { paddingBottom: 24 }]}>
+      <View style={styles.stopCopy}>
         <Text style={[styles.stopTitle, { color: colors.foreground }]}>{title}</Text>
         <Text style={[styles.stopDetail, { color: colors.mutedForeground }]}>{detail}</Text>
       </View>
@@ -174,9 +170,7 @@ const styles = StyleSheet.create({
   smallIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   smallLabel: { fontFamily: 'HindSiliguri_500Medium', fontSize: 12.5, lineHeight: 20, textAlign: 'center' },
   stop: { flexDirection: 'row', gap: 16 },
-  rail: { width: 48, alignItems: 'center' },
   stopNode: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  thread: { flex: 1, width: 0, borderWidth: 1, borderStyle: 'dashed', marginVertical: 4 },
   stopCopy: { flex: 1 },
   stopTitle: { fontFamily: 'AnekBangla_700Bold', fontSize: 19, lineHeight: 28 },
   stopDetail: { fontFamily: 'HindSiliguri_400Regular', fontSize: 15, lineHeight: 23 },

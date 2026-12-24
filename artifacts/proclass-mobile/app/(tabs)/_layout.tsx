@@ -8,7 +8,6 @@ import { Tabs } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import palette from '@/constants/colors';
-import { Stitch } from '@/components/Kantha';
 
 function TabIcon({
   focused,
@@ -86,7 +85,8 @@ function ClassicTabLayout() {
         tabBarStyle: {
           position: 'absolute',
           backgroundColor: isIOS ? 'transparent' : colors.input,
-          borderTopWidth: 0,
+          borderTopWidth: 1,
+          borderTopColor: colors.borderSubtle,
           elevation: 0,
           ...(isWeb ? { height: 84 } : {}),
         },
@@ -94,7 +94,6 @@ function ClassicTabLayout() {
         tabBarBackground: () => (
           <View style={[StyleSheet.absoluteFill, !isIOS && { backgroundColor: colors.input }]}>
             {isIOS ? <BlurView intensity={95} tint="dark" style={StyleSheet.absoluteFill} /> : null}
-            <Stitch />
           </View>
         ),
       }}

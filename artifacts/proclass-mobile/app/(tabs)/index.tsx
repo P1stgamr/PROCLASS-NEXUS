@@ -19,7 +19,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useExamMode } from '@/context/ExamModeContext';
 import { isMobileAdmin, isMobileStudent } from '@/lib/roles';
 import { GlassCard, ListGroup, ListRow, PrimaryButton, SectionHeader, triggerHaptic, type Tone } from '@/components/UI';
-import { BigTile, HomeScene, LevelCard, SmallAction, ThreadMap } from '@/components/Home';
+import { BigTile, HomeScene, LevelCard, SmallAction, StudySteps } from '@/components/Home';
 import { CourseCover, NexusMark, Wordmark } from '@/components/Kantha';
 
 export default function HomeScreen() {
@@ -250,7 +250,7 @@ export default function HomeScreen() {
         {examNotice}
         <View style={{ height: sceneHeight }}>
           <Text accessibilityRole="header" style={[styles.headline, { color: colors.foreground }]}>
-            আপনার পড়ার জগৎ, <Text style={{ color: colors.primary }}>এক সুতোয় গাঁথা</Text>
+            পড়াশোনা, অনুশীলন, <Text style={{ color: colors.primary }}>পরীক্ষার প্রস্তুতি</Text>
           </Text>
         </View>
         <View style={{ gap: 16 }}>
@@ -267,7 +267,7 @@ export default function HomeScreen() {
 
         <View style={{ marginTop: 14 }}>
           <SectionHeader title="শিখুন, অনুশীলন করুন, এগিয়ে যান" />
-          <ThreadMap
+          <StudySteps
             stops={[
               { title: 'কোর্স', detail: 'SSC, HSC, Programming ও Olympiad কোর্স', icon: 'book-open-page-variant', tone: 'marigold', onPress: () => router.push('/(tabs)/courses') },
               { title: 'Model Test ও অনুশীলন', detail: 'সময় ধরে পরীক্ষা দিয়ে প্রস্তুতি যাচাই করুন', icon: 'timer-outline', tone: 'coral', onPress: () => router.push('/(tabs)/practice') },
