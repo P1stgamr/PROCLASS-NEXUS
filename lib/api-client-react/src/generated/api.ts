@@ -33,8 +33,16 @@ import type {
   CommunityWithdrawalDecisionInput,
   CommunityWithdrawalInput,
   CommunityWithdrawalResult,
+  CreateExamInput,
+  ExamAttempt,
+  ExamCatalog,
+  ExamControlsInput,
+  ExamCreatorInput,
+  ExamCreatorList,
+  ExamGrade,
   ExamSessionInput,
   ExamSessionResult,
+  ExamSubmission,
   HealthStatus,
   NotificationActionResult,
   NotificationSendInput,
@@ -68,6 +76,560 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetExamCatalogUrl = () => {
+
+
+
+
+  return `/api/exams/catalog`
+}
+
+/**
+ * @summary getExamCatalog
+ */
+export const getExamCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<ExamCatalog> => {
+
+  return customFetch<ExamCatalog>(getGetExamCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetExamCatalogQueryKey = () => {
+    return [
+    `/api/exams/catalog`
+    ] as const;
+    }
+
+
+export const getGetExamCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getExamCatalog>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getExamCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetExamCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExamCatalog>>> = ({ signal }) => getExamCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getExamCatalog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetExamCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getExamCatalog>>>
+export type GetExamCatalogQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary getExamCatalog
+ */
+
+export function useGetExamCatalog<TData = Awaited<ReturnType<typeof getExamCatalog>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getExamCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetExamCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getStartExamAttemptUrl = (kind: string,
+    examId: string,) => {
+
+
+
+
+  return `/api/exams/${kind}/${examId}/start`
+}
+
+/**
+ * @summary startExamAttempt
+ */
+export const startExamAttempt = async (kind: string,
+    examId: string, options?: Parameters<typeof customFetch>[1]): Promise<ExamAttempt> => {
+
+  return customFetch<ExamAttempt>(getStartExamAttemptUrl(kind,examId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStartExamAttemptMutationKey = () => ['startExamAttempt'] as const;
+
+export const getStartExamAttemptMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startExamAttempt>>, TError,StartExamAttemptMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startExamAttempt>>, TError,StartExamAttemptMutationVariables, TContext> => {
+
+const mutationKey = getStartExamAttemptMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startExamAttempt>>, StartExamAttemptMutationVariables> = (props) => {
+          const {kind,examId} = props ?? {};
+
+          return  startExamAttempt(kind,examId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartExamAttemptMutationResult = NonNullable<Awaited<ReturnType<typeof startExamAttempt>>>
+
+    export type StartExamAttemptMutationError = ErrorType<unknown>
+    export type StartExamAttemptMutationVariables = {kind: string;examId: string}
+
+    /**
+ * @summary startExamAttempt
+ */
+export const useStartExamAttempt = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startExamAttempt>>, TError,StartExamAttemptMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startExamAttempt>>,
+        TError,
+        StartExamAttemptMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartExamAttemptMutationOptions(options));
+    }
+
+export const getSubmitExamAttemptUrl = (attemptId: string,) => {
+
+
+
+
+  return `/api/exams/attempts/${attemptId}/submit`
+}
+
+/**
+ * @summary submitExamAttempt
+ */
+export const submitExamAttempt = async (attemptId: string,
+    examSubmission: ExamSubmission, options?: Parameters<typeof customFetch>[1]): Promise<ExamGrade> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ExamGrade>(getSubmitExamAttemptUrl(attemptId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(examSubmission)
+  }
+);}
+
+
+
+
+
+export const getSubmitExamAttemptMutationKey = () => ['submitExamAttempt'] as const;
+
+export const getSubmitExamAttemptMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitExamAttempt>>, TError,SubmitExamAttemptMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitExamAttempt>>, TError,SubmitExamAttemptMutationVariables, TContext> => {
+
+const mutationKey = getSubmitExamAttemptMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitExamAttempt>>, SubmitExamAttemptMutationVariables> = (props) => {
+          const {attemptId,data} = props ?? {};
+
+          return  submitExamAttempt(attemptId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitExamAttemptMutationResult = NonNullable<Awaited<ReturnType<typeof submitExamAttempt>>>
+    export type SubmitExamAttemptMutationBody = BodyType<ExamSubmission>
+    export type SubmitExamAttemptMutationError = ErrorType<unknown>
+    export type SubmitExamAttemptMutationVariables = {attemptId: string;data: BodyType<ExamSubmission>}
+
+    /**
+ * @summary submitExamAttempt
+ */
+export const useSubmitExamAttempt = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitExamAttempt>>, TError,SubmitExamAttemptMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitExamAttempt>>,
+        TError,
+        SubmitExamAttemptMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitExamAttemptMutationOptions(options));
+    }
+
+export const getListExamCreatorsUrl = () => {
+
+
+
+
+  return `/api/exam-admin/creators`
+}
+
+/**
+ * @summary listExamCreators
+ */
+export const listExamCreators = async ( options?: Parameters<typeof customFetch>[1]): Promise<ExamCreatorList> => {
+
+  return customFetch<ExamCreatorList>(getListExamCreatorsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListExamCreatorsQueryKey = () => {
+    return [
+    `/api/exam-admin/creators`
+    ] as const;
+    }
+
+
+export const getListExamCreatorsQueryOptions = <TData = Awaited<ReturnType<typeof listExamCreators>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listExamCreators>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListExamCreatorsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listExamCreators>>> = ({ signal }) => listExamCreators({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listExamCreators>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListExamCreatorsQueryResult = NonNullable<Awaited<ReturnType<typeof listExamCreators>>>
+export type ListExamCreatorsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary listExamCreators
+ */
+
+export function useListExamCreators<TData = Awaited<ReturnType<typeof listExamCreators>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listExamCreators>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListExamCreatorsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSetExamCreatorUrl = () => {
+
+
+
+
+  return `/api/exam-admin/creators`
+}
+
+/**
+ * @summary setExamCreator
+ */
+export const setExamCreator = async (examCreatorInput: ExamCreatorInput, options?: Parameters<typeof customFetch>[1]): Promise<ExamSessionResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ExamSessionResult>(getSetExamCreatorUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(examCreatorInput)
+  }
+);}
+
+
+
+
+
+export const getSetExamCreatorMutationKey = () => ['setExamCreator'] as const;
+
+export const getSetExamCreatorMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setExamCreator>>, TError,SetExamCreatorMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setExamCreator>>, TError,SetExamCreatorMutationVariables, TContext> => {
+
+const mutationKey = getSetExamCreatorMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setExamCreator>>, SetExamCreatorMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  setExamCreator(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetExamCreatorMutationResult = NonNullable<Awaited<ReturnType<typeof setExamCreator>>>
+    export type SetExamCreatorMutationBody = BodyType<ExamCreatorInput>
+    export type SetExamCreatorMutationError = ErrorType<unknown>
+    export type SetExamCreatorMutationVariables = {data: BodyType<ExamCreatorInput>}
+
+    /**
+ * @summary setExamCreator
+ */
+export const useSetExamCreator = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setExamCreator>>, TError,SetExamCreatorMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setExamCreator>>,
+        TError,
+        SetExamCreatorMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetExamCreatorMutationOptions(options));
+    }
+
+export const getSetExamControlsUrl = (kind: string,
+    examId: string,) => {
+
+
+
+
+  return `/api/exam-admin/controls/${kind}/${examId}`
+}
+
+/**
+ * @summary setExamControls
+ */
+export const setExamControls = async (kind: string,
+    examId: string,
+    examControlsInput: ExamControlsInput, options?: Parameters<typeof customFetch>[1]): Promise<ExamSessionResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ExamSessionResult>(getSetExamControlsUrl(kind,examId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(examControlsInput)
+  }
+);}
+
+
+
+
+
+export const getSetExamControlsMutationKey = () => ['setExamControls'] as const;
+
+export const getSetExamControlsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setExamControls>>, TError,SetExamControlsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setExamControls>>, TError,SetExamControlsMutationVariables, TContext> => {
+
+const mutationKey = getSetExamControlsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setExamControls>>, SetExamControlsMutationVariables> = (props) => {
+          const {kind,examId,data} = props ?? {};
+
+          return  setExamControls(kind,examId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetExamControlsMutationResult = NonNullable<Awaited<ReturnType<typeof setExamControls>>>
+    export type SetExamControlsMutationBody = BodyType<ExamControlsInput>
+    export type SetExamControlsMutationError = ErrorType<unknown>
+    export type SetExamControlsMutationVariables = {kind: string;examId: string;data: BodyType<ExamControlsInput>}
+
+    /**
+ * @summary setExamControls
+ */
+export const useSetExamControls = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setExamControls>>, TError,SetExamControlsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setExamControls>>,
+        TError,
+        SetExamControlsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetExamControlsMutationOptions(options));
+    }
+
+export const getCreateExamUrl = () => {
+
+
+
+
+  return `/api/exam-admin/exams`
+}
+
+/**
+ * @summary createExam
+ */
+export const createExam = async (createExamInput: CreateExamInput, options?: Parameters<typeof customFetch>[1]): Promise<ExamSessionResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ExamSessionResult>(getCreateExamUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createExamInput)
+  }
+);}
+
+
+
+
+
+export const getCreateExamMutationKey = () => ['createExam'] as const;
+
+export const getCreateExamMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createExam>>, TError,CreateExamMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createExam>>, TError,CreateExamMutationVariables, TContext> => {
+
+const mutationKey = getCreateExamMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createExam>>, CreateExamMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createExam(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateExamMutationResult = NonNullable<Awaited<ReturnType<typeof createExam>>>
+    export type CreateExamMutationBody = BodyType<CreateExamInput>
+    export type CreateExamMutationError = ErrorType<unknown>
+    export type CreateExamMutationVariables = {data: BodyType<CreateExamInput>}
+
+    /**
+ * @summary createExam
+ */
+export const useCreateExam = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createExam>>, TError,CreateExamMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createExam>>,
+        TError,
+        CreateExamMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateExamMutationOptions(options));
+    }
 
 export const getStartExamSessionUrl = () => {
 

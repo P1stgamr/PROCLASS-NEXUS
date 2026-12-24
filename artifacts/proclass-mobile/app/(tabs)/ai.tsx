@@ -71,7 +71,7 @@ export default function AITutorScreen() {
             onPress={() =>
               router.push({
                 pathname: '/exam/[id]',
-                params: { id: activeExam.examId },
+                params: { id: activeExam.examId, kind: activeExam.kind ?? '' },
               })
             }
             style={{ width: '100%', marginTop: 6 }}

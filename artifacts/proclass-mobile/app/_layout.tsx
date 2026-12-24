@@ -56,7 +56,8 @@ function RootLayoutNav() {
           options={{ title: 'Sign In', presentation: 'modal' }}
         />
         <Stack.Screen name="course/[id]" options={{ title: 'Course Details' }} />
-        <Stack.Screen name="exam/[id]" options={{ title: 'Exam Room' }} />
+        <Stack.Screen name="exam/[id]" options={{ title: 'পরীক্ষা' }} />
+        <Stack.Screen name="exam-manage" options={{ title: 'Exam পরিচালনা' }} />
         <Stack.Screen name="leaderboard" options={{ title: 'Leaderboard' }} />
         <Stack.Screen name="chat" options={{ title: 'Community Chat', headerShown: false }} />
         <Stack.Screen name="community" options={{ title: 'Community', headerShown: false }} />

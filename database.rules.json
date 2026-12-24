@@ -134,28 +134,33 @@
         ".validate": "newData.hasChildren(['uid', 'status', 'requestedAt']) && (newData.child('status').val() == 'pending' || newData.child('status').val() == 'approved' || newData.child('status').val() == 'rejected')"
       }
     },
+    "mobileExams": { ".read": false, ".write": false },
+    "examControls": { ".read": false, ".write": false },
+    "examAttempts": { ".read": false, ".write": false },
+    "examAttemptLocks": { ".read": false, ".write": false },
+    "examPermissions": { ".read": false, ".write": false },
     "premiumExams": {
       ".read": "auth != null",
-      "$id": { ".write": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner'" }
+      "$id": { ".write": "auth != null && auth.uid == 'loGI3rIEZ6SJOqDIc88I2BwnrDj2'" }
     },
     "questionBank": {
       ".read": "auth != null",
       "$subject": {
         "$questionId": {
-          ".write": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner'"
+          ".write": "auth != null && auth.uid == 'loGI3rIEZ6SJOqDIc88I2BwnrDj2'"
         }
       }
     },
     "modelTests": {
       ".read": "auth != null",
       "$id": {
-        ".write": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner'"
+        ".write": "auth != null && auth.uid == 'loGI3rIEZ6SJOqDIc88I2BwnrDj2'"
       }
     },
     "quizSchedules": {
       ".read": "auth != null",
       "$id": {
-        ".write": "root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner'"
+        ".write": "auth != null && auth.uid == 'loGI3rIEZ6SJOqDIc88I2BwnrDj2'"
       }
     },
     "courses": {
@@ -227,7 +232,7 @@
       ".read": "auth != null",
       "$examId": {
         "$uid": {
-          ".write": "auth != null && ((auth.uid == $uid && root.child('users').child(auth.uid).child('role').val() == 'student') || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')"
+          ".write": "auth != null && ((auth.uid == $uid && root.child('users').child(auth.uid).child('role').val() == 'student' && data.child('serverGraded').val() != true && newData.child('serverGraded').val() != true) || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')"
         }
       }
     },
@@ -235,7 +240,7 @@
       "$uid": {
         ".read": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')",
         "$examId": {
-          ".write": "auth != null && ((auth.uid == $uid && root.child('users').child(auth.uid).child('role').val() == 'student') || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')"
+          ".write": "auth != null && ((auth.uid == $uid && root.child('users').child(auth.uid).child('role').val() == 'student' && (newData.child('approved').val() != true || data.child('approved').val() == true)) || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')"
         }
       }
     },

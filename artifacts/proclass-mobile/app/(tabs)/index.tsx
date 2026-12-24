@@ -303,7 +303,7 @@ export default function HomeScreen() {
             onPress={() =>
               router.push({
                 pathname: '/exam/[id]',
-                params: { id: activeExam.examId },
+                params: { id: activeExam.examId, kind: activeExam.kind ?? '' },
               })
             }
           >
@@ -531,8 +531,8 @@ export default function HomeScreen() {
                   key={exam.id}
                   onPress={() =>
                     router.push({
-                      pathname: '/exam/[id]',
-                      params: { id: exam.id },
+                      pathname: '/(tabs)/practice',
+                      params: { filter: 'premium' },
                     })
                   }
                 >

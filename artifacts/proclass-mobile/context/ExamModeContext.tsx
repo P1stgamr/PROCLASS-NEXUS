@@ -12,11 +12,13 @@ export interface ActiveExamSession {
   title: string;
   expiresAt: number;
   returnPath: string;
+  /** Which exam list it came from; needed to reopen the attempt. */
+  kind?: string;
 }
 
 interface ExamModeContextValue {
   activeExam: ActiveExamSession | null;
-  startExam: (examId: string, title: string, durationMs: number) => Promise<void>;
+  startExam: (examId: string, title: string, durationMs: number, kind: string) => Promise<void>;
   endExam: (examId?: string) => Promise<void>;
 }
 
@@ -57,10 +59,10 @@ export function ExamModeProvider({ children }: { children: React.ReactNode }) {
   }, [activeExam]);
 
   const startExam = useCallback(
-    async (examId: string, title: string, durationMs: number) => {
+    async (examId: string, title: string, durationMs: number, kind: string) => {
       const expiresAt = Date.now() + Math.max(60_000, durationMs);
       const returnPath = `/exam-room/${encodeURIComponent(examId)}`;
-      const session: ActiveExamSession = { examId, title, expiresAt, returnPath };
+      const session: ActiveExamSession = { examId, title, expiresAt, returnPath, kind };
       setActiveExam(session);
       await AsyncStorage.setItem(ACTIVE_EXAM_KEY, JSON.stringify(session)).catch(
         () => undefined,

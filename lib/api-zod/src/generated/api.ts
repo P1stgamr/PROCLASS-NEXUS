@@ -9,6 +9,178 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary getExamCatalog
+ */
+export const GetExamCatalogResponse = zod.object({
+  "isSuperAdmin": zod.boolean(),
+  "canCreate": zod.boolean(),
+  "exams": zod.array(zod.object({
+  "kind": zod.enum(['practice', 'model', 'daily', 'premium', 'mobile']),
+  "id": zod.string(),
+  "title": zod.string(),
+  "subject": zod.string(),
+  "durationMinutes": zod.number(),
+  "questionCount": zod.number(),
+  "startTime": zod.number(),
+  "endTime": zod.number(),
+  "entryFee": zod.number(),
+  "locked": zod.boolean(),
+  "requiredAds": zod.number(),
+  "hidden": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary startExamAttempt
+ */
+export const StartExamAttemptParams = zod.object({
+  "kind": zod.coerce.string(),
+  "examId": zod.coerce.string()
+})
+
+export const StartExamAttemptResponse = zod.object({
+  "attemptId": zod.string(),
+  "examId": zod.string(),
+  "title": zod.string(),
+  "remainingSeconds": zod.number(),
+  "negativeMarkValue": zod.number(),
+  "questions": zod.array(zod.object({
+  "id": zod.string(),
+  "question": zod.string(),
+  "options": zod.array(zod.string()),
+  "points": zod.number()
+}))
+})
+
+
+/**
+ * @summary submitExamAttempt
+ */
+export const SubmitExamAttemptParams = zod.object({
+  "attemptId": zod.coerce.string()
+})
+
+export const SubmitExamAttemptBody = zod.object({
+  "answers": zod.record(zod.string(), zod.number())
+})
+
+export const SubmitExamAttemptResponse = zod.object({
+  "score": zod.number(),
+  "totalPossible": zod.number(),
+  "correctCount": zod.number(),
+  "wrongCount": zod.number(),
+  "unanswered": zod.number(),
+  "review": zod.array(zod.object({
+  "id": zod.string(),
+  "question": zod.string(),
+  "options": zod.array(zod.string()),
+  "selected": zod.number(),
+  "correct": zod.number(),
+  "explanation": zod.string()
+}))
+})
+
+
+/**
+ * @summary listExamCreators
+ */
+export const ListExamCreatorsResponse = zod.object({
+  "creators": zod.array(zod.object({
+  "uid": zod.string(),
+  "email": zod.string()
+}))
+})
+
+
+/**
+ * @summary setExamCreator
+ */
+export const setExamCreatorBodyEmailMin = 3;
+export const setExamCreatorBodyEmailMax = 254;
+
+
+
+export const SetExamCreatorBody = zod.object({
+  "email": zod.string().min(setExamCreatorBodyEmailMin).max(setExamCreatorBodyEmailMax),
+  "allowed": zod.boolean()
+})
+
+export const SetExamCreatorResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary setExamControls
+ */
+export const SetExamControlsParams = zod.object({
+  "kind": zod.coerce.string(),
+  "examId": zod.coerce.string()
+})
+
+export const setExamControlsBodyRequiredAdsMin = 0;
+export const setExamControlsBodyRequiredAdsMax = 10;
+export const setExamControlsBodyRequiredAdsMultipleOf = 1;
+
+
+
+export const SetExamControlsBody = zod.object({
+  "requiredAds": zod.number().min(setExamControlsBodyRequiredAdsMin).max(setExamControlsBodyRequiredAdsMax).multipleOf(setExamControlsBodyRequiredAdsMultipleOf),
+  "hidden": zod.boolean()
+})
+
+export const SetExamControlsResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary createExam
+ */
+export const createExamBodyTitleMax = 160;
+
+export const createExamBodySubjectMax = 60;
+
+export const createExamBodyDurationMinutesMax = 180;
+export const createExamBodyDurationMinutesMultipleOf = 1;
+
+export const createExamBodyQuestionsItemQuestionMax = 2000;
+
+export const createExamBodyQuestionsItemOptionsItemMax = 500;
+
+export const createExamBodyQuestionsItemOptionsMin = 2;
+export const createExamBodyQuestionsItemOptionsMax = 4;
+
+export const createExamBodyQuestionsItemCorrectMin = 0;
+export const createExamBodyQuestionsItemCorrectMax = 3;
+export const createExamBodyQuestionsItemCorrectMultipleOf = 1;
+
+export const createExamBodyQuestionsItemExplanationMax = 2000;
+
+export const createExamBodyQuestionsMax = 100;
+
+
+
+export const CreateExamBody = zod.object({
+  "title": zod.string().min(1).max(createExamBodyTitleMax),
+  "subject": zod.string().min(1).max(createExamBodySubjectMax),
+  "durationMinutes": zod.number().min(1).max(createExamBodyDurationMinutesMax).multipleOf(createExamBodyDurationMinutesMultipleOf),
+  "negativeMarking": zod.boolean(),
+  "questions": zod.array(zod.object({
+  "question": zod.string().min(1).max(createExamBodyQuestionsItemQuestionMax),
+  "options": zod.array(zod.string().min(1).max(createExamBodyQuestionsItemOptionsItemMax)).min(createExamBodyQuestionsItemOptionsMin).max(createExamBodyQuestionsItemOptionsMax),
+  "correct": zod.number().min(createExamBodyQuestionsItemCorrectMin).max(createExamBodyQuestionsItemCorrectMax).multipleOf(createExamBodyQuestionsItemCorrectMultipleOf),
+  "explanation": zod.string().max(createExamBodyQuestionsItemExplanationMax).optional()
+})).min(1).max(createExamBodyQuestionsMax)
+})
+
+export const CreateExamResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
  * @summary Register the authenticated user's active timed exam
  */
 export const startExamSessionBodyExamIdMax = 128;

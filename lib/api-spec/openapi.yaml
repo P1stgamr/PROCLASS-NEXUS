@@ -8,6 +8,8 @@ servers:
   - url: /api
     description: Base API path
 tags:
+  - name: exams
+    description: Server graded mobile exams and delegated exam management
   - name: health
     description: Health operations
   - name: notifications
@@ -17,6 +19,135 @@ tags:
   - name: exam-sessions
     description: Timed exam session state used to restrict AI access
 paths:
+  /exams/catalog:
+    get:
+      operationId: getExamCatalog
+      tags: [exams]
+      summary: getExamCatalog
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamCatalog"
+  /exams/{kind}/{examId}/start:
+    post:
+      operationId: startExamAttempt
+      tags: [exams]
+      summary: startExamAttempt
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string } }
+        - { name: examId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamAttempt"
+  /exams/attempts/{attemptId}/submit:
+    post:
+      operationId: submitExamAttempt
+      tags: [exams]
+      summary: submitExamAttempt
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: attemptId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExamSubmission"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamGrade"
+  /exam-admin/creators:
+    get:
+      operationId: listExamCreators
+      tags: [exams]
+      summary: listExamCreators
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamCreatorList"
+    put:
+      operationId: setExamCreator
+      tags: [exams]
+      summary: setExamCreator
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExamCreatorInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSessionResult"
+  /exam-admin/controls/{kind}/{examId}:
+    put:
+      operationId: setExamControls
+      tags: [exams]
+      summary: setExamControls
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string } }
+        - { name: examId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExamControlsInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSessionResult"
+  /exam-admin/exams:
+    post:
+      operationId: createExam
+      tags: [exams]
+      summary: createExam
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExamInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSessionResult"
   /exam-sessions/current:
     put:
       operationId: startExamSession
@@ -441,6 +572,130 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    ExamSummary:
+      type: object
+      required: [kind, id, title, subject, durationMinutes, questionCount, startTime, endTime, entryFee, locked, requiredAds, hidden]
+      properties:
+        kind: { type: string, enum: [practice, model, daily, premium, mobile] }
+        id: { type: string }
+        title: { type: string }
+        subject: { type: string }
+        durationMinutes: { type: number }
+        questionCount: { type: number }
+        startTime: { type: number }
+        endTime: { type: number }
+        entryFee: { type: number }
+        locked: { type: boolean }
+        requiredAds: { type: number }
+        hidden: { type: boolean }
+    ExamCatalog:
+      type: object
+      required: [isSuperAdmin, canCreate, exams]
+      properties:
+        isSuperAdmin: { type: boolean }
+        canCreate: { type: boolean }
+        exams:
+          type: array
+          items: { $ref: "#/components/schemas/ExamSummary" }
+    ExamAttemptQuestion:
+      type: object
+      required: [id, question, options, points]
+      properties:
+        id: { type: string }
+        question: { type: string }
+        options: { type: array, items: { type: string } }
+        points: { type: number }
+    ExamAttempt:
+      type: object
+      required: [attemptId, examId, title, remainingSeconds, negativeMarkValue, questions]
+      properties:
+        attemptId: { type: string }
+        examId: { type: string }
+        title: { type: string }
+        remainingSeconds: { type: number }
+        negativeMarkValue: { type: number }
+        questions:
+          type: array
+          items: { $ref: "#/components/schemas/ExamAttemptQuestion" }
+    ExamSubmission:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: object
+          additionalProperties: { type: number }
+    ExamReviewItem:
+      type: object
+      required: [id, question, options, selected, correct, explanation]
+      properties:
+        id: { type: string }
+        question: { type: string }
+        options: { type: array, items: { type: string } }
+        selected: { type: number }
+        correct: { type: number }
+        explanation: { type: string }
+    ExamGrade:
+      type: object
+      required: [score, totalPossible, correctCount, wrongCount, unanswered, review]
+      properties:
+        score: { type: number }
+        totalPossible: { type: number }
+        correctCount: { type: number }
+        wrongCount: { type: number }
+        unanswered: { type: number }
+        review:
+          type: array
+          items: { $ref: "#/components/schemas/ExamReviewItem" }
+    ExamCreator:
+      type: object
+      required: [uid, email]
+      properties:
+        uid: { type: string }
+        email: { type: string }
+    ExamCreatorList:
+      type: object
+      required: [creators]
+      properties:
+        creators:
+          type: array
+          items: { $ref: "#/components/schemas/ExamCreator" }
+    ExamCreatorInput:
+      type: object
+      required: [email, allowed]
+      properties:
+        email: { type: string, minLength: 3, maxLength: 254 }
+        allowed: { type: boolean }
+    ExamControlsInput:
+      type: object
+      required: [requiredAds, hidden]
+      properties:
+        requiredAds: { type: number, minimum: 0, maximum: 10, multipleOf: 1 }
+        hidden: { type: boolean }
+    NewExamQuestion:
+      type: object
+      required: [question, options, correct]
+      properties:
+        question: { type: string, minLength: 1, maxLength: 2000 }
+        options:
+          type: array
+          minItems: 2
+          maxItems: 4
+          items: { type: string, minLength: 1, maxLength: 500 }
+        correct: { type: number, minimum: 0, maximum: 3, multipleOf: 1 }
+        explanation: { type: string, maxLength: 2000 }
+    CreateExamInput:
+      type: object
+      required: [title, subject, durationMinutes, negativeMarking, questions]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 160 }
+        subject: { type: string, minLength: 1, maxLength: 60 }
+        durationMinutes: { type: number, minimum: 1, maximum: 180, multipleOf: 1 }
+        negativeMarking: { type: boolean }
+        questions:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { $ref: "#/components/schemas/NewExamQuestion" }
     HealthStatus:
       type: object
       properties:

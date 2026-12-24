@@ -1,28 +1,30 @@
-import React, { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { off, onValue, ref } from 'firebase/database';
-import { db } from '@/lib/firebase';
+import { getGetExamCatalogQueryKey, useGetExamCatalog, type ExamSummary } from '@workspace/api-client-react';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
-import { EmptyState, GlassCard, SectionHeader } from '@/components/UI';
+import { apiErrorMessage } from '@/lib/apiError';
+import { Chip, EmptyState, GlassCard } from '@/components/UI';
 
-const QUICK_SUBJECTS = [
-  { id: 'math', label: 'Mathematics', icon: 'percent' as const },
-  { id: 'physics', label: 'Physics', icon: 'zap' as const },
-  { id: 'chemistry', label: 'Chemistry', icon: 'droplet' as const },
-  { id: 'programming', label: 'Programming', icon: 'code' as const },
+const FILTERS = [
+  { id: 'practice', label: 'বিষয়ভিত্তিক', kinds: ['practice'] },
+  { id: 'model', label: 'Model Test', kinds: ['model', 'daily', 'mobile'] },
+  { id: 'premium', label: 'Premium', kinds: ['premium'] },
 ];
+
+function statusOf(exam: ExamSummary) {
+  const now = Date.now();
+  if (exam.hidden) return { label: 'বন্ধ রাখা', open: false };
+  if (exam.endTime && exam.endTime < now) return { label: 'শেষ', open: false };
+  if (exam.startTime && exam.startTime > now) return { label: 'শীঘ্রই', open: false };
+  if (exam.requiredAds > 0) return { label: 'Ad প্রয়োজন', open: false };
+  if (exam.locked) return { label: `৳${exam.entryFee}`, open: true };
+  return { label: 'শুরু করুন', open: true };
+}
 
 export default function PracticeScreen() {
   const colors = useColors();
@@ -30,238 +32,119 @@ export default function PracticeScreen() {
   const router = useRouter();
   const { currentUser, userProfile } = useAuth();
   const isStudent = isMobileStudent(userProfile?.role);
-  const [modelTests, setModelTests] = useState<any[]>([]);
-  const [premiumExams, setPremiumExams] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
+  const params = useLocalSearchParams<{ filter?: string }>();
+  const [filter, setFilter] = useState('practice');
+  const catalog = useGetExamCatalog({
+    query: { queryKey: [...getGetExamCatalogQueryKey(), currentUser?.uid], enabled: Boolean(currentUser) },
+  });
+  const { refetch } = catalog;
 
-  useEffect(() => {
-    if (!currentUser || !isStudent) {
-      setModelTests([]);
-      setPremiumExams([]);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setLoadError(null);
-    const mtRef = ref(db, 'modelTests');
-    const peRef = ref(db, 'premiumExams');
+  useFocusEffect(
+    useCallback(() => {
+      if (params.filter && FILTERS.some((item) => item.id === params.filter)) {
+        setFilter(params.filter);
+        router.setParams({ filter: '' });
+      }
+      if (currentUser) refetch();
+    }, [currentUser, refetch, params.filter, router]),
+  );
 
-    const u1 = onValue(
-      mtRef,
-      (snap) => {
-        const val = snap.val() || {};
-        setModelTests(
-          Object.entries(val).map(([id, item]: [string, any]) => ({ id, ...item })),
-        );
-        setLoading(false);
-      },
-      (error) => {
-        setLoadError(error.message || 'Practice data could not load.');
-        setLoading(false);
-      },
-    );
-    const u2 = onValue(
-      peRef,
-      (snap) => {
-        const val = snap.val() || {};
-        setPremiumExams(
-          Object.entries(val).map(([id, item]: [string, any]) => ({ id, ...item })),
-        );
-      },
-      (error) => setLoadError(error.message || 'Premium exams could not load.'),
-    );
-
-    return () => {
-      off(mtRef);
-      off(peRef);
-      u1();
-      u2();
-    };
-  }, [currentUser, isStudent, refreshKey]);
-
+  const kinds = FILTERS.find((item) => item.id === filter)!.kinds;
+  const exams = (catalog.data?.exams ?? []).filter((exam) => kinds.includes(exam.kind));
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
 
-  return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: topInset + 14, paddingBottom: 112 },
-        ]}
-      >
-        <Text style={[styles.title, { color: colors.foreground }]}>
-          Practice & Exams
-        </Text>
-        <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          পরীক্ষা চলাকালীন AI Assistant স্বয়ংক্রিয়ভাবে বন্ধ থাকবে
-        </Text>
+  const open = (exam: ExamSummary) => {
+    if (exam.locked) router.push('/web/premium-exams' as never);
+    else router.push({ pathname: '/exam/[id]', params: { id: exam.id, kind: exam.kind } });
+  };
 
-        <View style={{ marginTop: 18 }}>
-          <SectionHeader title="Quick Subject Practice" />
-          <View style={styles.subjectGrid}>
-            {QUICK_SUBJECTS.map((subj) => (
-              <GlassCard
-                key={subj.id}
-                style={styles.subjectCard}
-                onPress={() =>
-                  router.push({
-                    pathname: '/exam/[id]',
-                    params: { id: `practice-${subj.id}`, subject: subj.id, title: subj.label },
-                  })
-                }
-              >
-                <View style={[styles.subjectIcon, { backgroundColor: colors.primarySoft }]}>
-                  <Feather name={subj.icon} size={18} color={colors.primary} />
-                </View>
-                <Text style={[styles.subjectLabel, { color: colors.foreground }]}>
-                  {subj.label}
-                </Text>
-                <Text style={[styles.subjectSub, { color: colors.mutedForeground }]}>
-                  Timed Quiz
-                </Text>
-              </GlassCard>
+  return (
+    <ScrollView
+      style={[styles.root, { backgroundColor: colors.background }]}
+      contentContainerStyle={[styles.content, { paddingTop: topInset + 16, paddingBottom: 116 }]}
+      refreshControl={
+        <RefreshControl refreshing={catalog.isRefetching} onRefresh={() => void refetch()} tintColor={colors.primary} />
+      }
+    >
+      <View>
+        <Text style={[styles.title, { color: colors.foreground }]}>পরীক্ষা</Text>
+        <Text style={[styles.meta, { color: colors.mutedForeground }]}>অনুশীলন করুন, নিজের প্রস্তুতি যাচাই করুন</Text>
+      </View>
+
+      {catalog.data?.canCreate ? (
+        <GlassCard testID="btn-manage-exams" style={styles.row} onPress={() => router.push('/exam-manage' as never)}>
+          <View style={[styles.icon, { backgroundColor: colors.goldSoft }]}>
+            <Feather name="sliders" size={18} color={colors.gold} />
+          </View>
+          <Text style={[styles.cardTitle, { color: colors.foreground, flex: 1 }]}>Exam পরিচালনা</Text>
+          <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+        </GlassCard>
+      ) : null}
+
+      {!currentUser ? (
+        <EmptyState icon="lock" title="পরীক্ষা দিতে sign in করুন" actionLabel="Sign in" onAction={() => router.push('/auth')} />
+      ) : !isStudent ? (
+        <EmptyState icon="shield" title="পরীক্ষা শুধু student account-এর জন্য" />
+      ) : (
+        <>
+          <View style={styles.chips}>
+            {FILTERS.map((item) => (
+              <Chip key={item.id} label={item.label} active={filter === item.id} onPress={() => setFilter(item.id)} />
             ))}
           </View>
-        </View>
-
-        {!currentUser ? (
-          <EmptyState
-            icon="lock"
-            title="Sign in for live exams"
-            subtitle="লাইভ মডেল টেস্ট ও প্রিমিয়াম এক্সামে অংশ নিতে সাইন ইন করুন।"
-            actionLabel="Sign In"
-            onAction={() => router.push('/auth')}
-          />
-        ) : !isStudent ? (
-          <EmptyState
-            icon="shield"
-            title="Student accounts only"
-            subtitle="Quizzes, model tests, and exams are restricted to student accounts."
-            actionLabel="Open community workspace"
-            onAction={() => router.push('/community' as never)}
-          />
-        ) : loadError ? (
-          <EmptyState
-            icon="alert-circle"
-            title="Practice could not load"
-            subtitle={loadError}
-            actionLabel="Try again"
-            onAction={() => setRefreshKey((key) => key + 1)}
-          />
-        ) : loading ? (
-          <View style={styles.loadingBox}>
-            <ActivityIndicator color={colors.primary} />
-          </View>
-        ) : (
-          <>
-            <View style={{ marginTop: 22 }}>
-              <SectionHeader title="Premium Exams" />
-              {premiumExams.length === 0 ? (
-                <GlassCard>
-                  <Text style={[styles.emptyLine, { color: colors.mutedForeground }]}>
-                    এখন কোনো প্রিমিয়াম এক্সাম নেই।
+          {catalog.isLoading ? (
+            <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />
+          ) : catalog.isError ? (
+            <EmptyState
+              icon="wifi-off"
+              title="পরীক্ষার তালিকা আনা যায়নি"
+              subtitle={apiErrorMessage(catalog.error)}
+              actionLabel="আবার চেষ্টা"
+              onAction={() => refetch()}
+            />
+          ) : exams.length === 0 ? (
+            <EmptyState icon="inbox" title="এখনো কোনো পরীক্ষা নেই" />
+          ) : (
+            exams.map((exam) => {
+              const status = statusOf(exam);
+              return (
+                <GlassCard
+                  key={`${exam.kind}-${exam.id}`}
+                  testID={`exam-${exam.kind}-${exam.id}`}
+                  style={[styles.row, !status.open && styles.dim]}
+                  onPress={status.open ? () => open(exam) : undefined}
+                >
+                  <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}>
+                    <Feather name={exam.locked ? 'lock' : 'file-text'} size={18} color={colors.primary} />
+                  </View>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={[styles.cardTitle, { color: colors.foreground }]}>{exam.title}</Text>
+                    <Text style={[styles.meta, { color: colors.mutedForeground }]}>
+                      {exam.questionCount} প্রশ্ন · {exam.durationMinutes} মিনিট
+                    </Text>
+                  </View>
+                  <Text style={[styles.status, { color: status.open ? colors.secondary : colors.gold }]}>
+                    {status.label}
                   </Text>
                 </GlassCard>
-              ) : (
-                <View style={styles.stack}>
-                  {premiumExams.map((exam) => (
-                    <GlassCard
-                      key={exam.id}
-                      onPress={() =>
-                        router.push('/web/premium-exams' as never)
-                      }
-                    >
-                      <View style={styles.rowBetween}>
-                        <View style={{ flex: 1, marginRight: 10 }}>
-                          <Text style={[styles.cardTitle, { color: colors.foreground }]}>
-                            {exam.title}
-                          </Text>
-                          <Text style={[styles.cardSub, { color: colors.mutedForeground }]}>
-                            {exam.duration || 30} min · Entry ৳{exam.entryFee || 0}
-                          </Text>
-                        </View>
-                        <View style={[styles.pill, { backgroundColor: colors.goldSoft }]}>
-                          <Text style={[styles.pillText, { color: colors.gold }]}>
-                            Open
-                          </Text>
-                        </View>
-                      </View>
-                    </GlassCard>
-                  ))}
-                </View>
-              )}
-            </View>
-
-            <View style={{ marginTop: 22 }}>
-              <SectionHeader title="Model Tests" />
-              {modelTests.length === 0 ? (
-                <GlassCard>
-                  <Text style={[styles.emptyLine, { color: colors.mutedForeground }]}>
-                    এখনো কোনো মডেল টেস্ট যোগ করা হয়নি।
-                  </Text>
-                </GlassCard>
-              ) : (
-                <View style={styles.stack}>
-                  {modelTests.map((test) => (
-                    <GlassCard
-                      key={test.id}
-                      onPress={() =>
-                        router.push('/web/practice' as never)
-                      }
-                    >
-                      <View style={styles.rowBetween}>
-                        <View style={{ flex: 1, marginRight: 10 }}>
-                          <Text style={[styles.cardTitle, { color: colors.foreground }]}>
-                            {test.title}
-                          </Text>
-                          <Text style={[styles.cardSub, { color: colors.mutedForeground }]}>
-                            {test.subject || 'General'} · {test.durationMinutes || test.duration || 30} min
-                          </Text>
-                        </View>
-                        <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
-                      </View>
-                    </GlassCard>
-                  ))}
-                </View>
-              )}
-            </View>
-          </>
-        )}
-      </ScrollView>
-    </View>
+              );
+            })
+          )}
+        </>
+      )}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { paddingHorizontal: 18 },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 24 },
-  subtitle: { fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 3 },
-  subjectGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  subjectCard: { width: '48%', padding: 14, gap: 6 },
-  subjectIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  subjectLabel: { fontFamily: 'Inter_700Bold', fontSize: 14 },
-  subjectSub: { fontFamily: 'Inter_400Regular', fontSize: 11 },
-  loadingBox: { paddingVertical: 32, alignItems: 'center' },
-  stack: { gap: 10 },
-  rowBetween: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  cardTitle: { fontFamily: 'Inter_700Bold', fontSize: 15 },
-  cardSub: { fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 3 },
-  pill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999 },
-  pillText: { fontFamily: 'Inter_700Bold', fontSize: 12 },
-  emptyLine: { fontFamily: 'Inter_400Regular', fontSize: 13, textAlign: 'center' },
+  content: { paddingHorizontal: 18, gap: 12 },
+  title: { fontFamily: 'Inter_700Bold', fontSize: 28 },
+  meta: { fontFamily: 'Inter_400Regular', fontSize: 13 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  dim: { opacity: 0.6 },
+  icon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { fontFamily: 'Inter_600SemiBold', fontSize: 15 },
+  status: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
 });

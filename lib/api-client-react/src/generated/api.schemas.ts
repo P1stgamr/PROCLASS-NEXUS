@@ -5,6 +5,151 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type ExamSummaryKind = typeof ExamSummaryKind[keyof typeof ExamSummaryKind];
+
+
+export const ExamSummaryKind = {
+  practice: 'practice',
+  model: 'model',
+  daily: 'daily',
+  premium: 'premium',
+  mobile: 'mobile',
+} as const;
+
+export interface ExamSummary {
+  kind: ExamSummaryKind;
+  id: string;
+  title: string;
+  subject: string;
+  durationMinutes: number;
+  questionCount: number;
+  startTime: number;
+  endTime: number;
+  entryFee: number;
+  locked: boolean;
+  requiredAds: number;
+  hidden: boolean;
+}
+
+export interface ExamCatalog {
+  isSuperAdmin: boolean;
+  canCreate: boolean;
+  exams: ExamSummary[];
+}
+
+export interface ExamAttemptQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  points: number;
+}
+
+export interface ExamAttempt {
+  attemptId: string;
+  examId: string;
+  title: string;
+  remainingSeconds: number;
+  negativeMarkValue: number;
+  questions: ExamAttemptQuestion[];
+}
+
+export type ExamSubmissionAnswers = {[key: string]: number};
+
+export interface ExamSubmission {
+  answers: ExamSubmissionAnswers;
+}
+
+export interface ExamReviewItem {
+  id: string;
+  question: string;
+  options: string[];
+  selected: number;
+  correct: number;
+  explanation: string;
+}
+
+export interface ExamGrade {
+  score: number;
+  totalPossible: number;
+  correctCount: number;
+  wrongCount: number;
+  unanswered: number;
+  review: ExamReviewItem[];
+}
+
+export interface ExamCreator {
+  uid: string;
+  email: string;
+}
+
+export interface ExamCreatorList {
+  creators: ExamCreator[];
+}
+
+export interface ExamCreatorInput {
+  /**
+     * @minLength 3
+     * @maxLength 254
+     */
+  email: string;
+  allowed: boolean;
+}
+
+export interface ExamControlsInput {
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
+  requiredAds: number;
+  hidden: boolean;
+}
+
+export interface NewExamQuestion {
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  question: string;
+  /**
+     * @minItems 2
+     * @maxItems 4
+     * @items.minLength 1
+     * @items.maxLength 500
+     */
+  options: string[];
+  /**
+     * @minimum 0
+     * @maximum 3
+     */
+  correct: number;
+  /** @maxLength 2000 */
+  explanation?: string;
+}
+
+export interface CreateExamInput {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  subject: string;
+  /**
+     * @minimum 1
+     * @maximum 180
+     */
+  durationMinutes: number;
+  negativeMarking: boolean;
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  questions: NewExamQuestion[];
+}
+
 export interface HealthStatus {
   status: string;
 }

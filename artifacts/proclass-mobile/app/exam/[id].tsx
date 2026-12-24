@@ -1,352 +1,310 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
-import { get, ref, set } from 'firebase/database';
-import { db } from '@/lib/firebase';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { startExamAttempt, submitExamAttempt, type ExamAttempt, type ExamGrade } from '@workspace/api-client-react';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
-import { isMobileStudent } from '@/lib/roles';
-import { EmptyState } from '@/components/UI';
 import { useExamMode } from '@/context/ExamModeContext';
-import { GlassCard, PrimaryButton, triggerHaptic } from '@/components/UI';
+import { apiErrorMessage } from '@/lib/apiError';
+import { EmptyState, GlassCard, PrimaryButton, triggerHaptic } from '@/components/UI';
 
-interface QuizQuestion {
-  id: string;
-  question: string;
-  options: string[];
-  correct: number;
-}
-
-const FALLBACK_QUESTIONS: QuizQuestion[] = [
-  {
-    id: 'q1',
-    question: 'নিউটনের দ্বিতীয় সূত্র অনুযায়ী বল (F) সমান কী?',
-    options: ['m + a', 'm × a', 'm / a', 'a / m'],
-    correct: 1,
-  },
-  {
-    id: 'q2',
-    question: 'Binary সংখ্যা 1010-এর Decimal মান কত?',
-    options: ['8', '10', '12', '14'],
-    correct: 1,
-  },
-  {
-    id: 'q3',
-    question: 'পানির রাসায়নিক সংকেত কোনটি?',
-    options: ['CO2', 'H2O', 'NaCl', 'O2'],
-    correct: 1,
-  },
-];
+const LETTERS = ['ক', 'খ', 'গ', 'ঘ'];
+const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
 export default function ExamRunnerScreen() {
-  const { id = 'practice', subject = 'math', title = 'Timed Quiz' } =
-    useLocalSearchParams<{ id: string; subject?: string; title?: string }>();
+  const { id = '', kind = '' } = useLocalSearchParams<{ id: string; kind?: string }>();
   const colors = useColors();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { currentUser, userProfile } = useAuth();
-  const isStudent = isMobileStudent(userProfile?.role);
-  const isNativePractice =
-    ['math', 'physics', 'chemistry', 'programming'].includes(subject) &&
-    id === `practice-${subject}`;
+  const { currentUser } = useAuth();
   const { startExam, endExam } = useExamMode();
 
-  const [questions, setQuestions] = useState<QuizQuestion[]>(FALLBACK_QUESTIONS);
-  const [currentIdx, setCurrentIdx] = useState(0);
+  const [attempt, setAttempt] = useState<ExamAttempt | null>(null);
+  const [result, setResult] = useState<ExamGrade | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [timeLeft, setTimeLeft] = useState(600);
-  const [submitted, setSubmitted] = useState(false);
-  const [questionsLoading, setQuestionsLoading] = useState(true);
-  const [usingFallback, setUsingFallback] = useState(false);
-  const [questionLoadError, setQuestionLoadError] = useState<string | null>(null);
-  const [resultSaveError, setResultSaveError] = useState<string | null>(null);
+  const [index, setIndex] = useState(0);
+  const [left, setLeft] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState('');
+  const deadline = useRef(0);
+  const answersRef = useRef(answers);
+  const submitting = useRef(false);
+  answersRef.current = answers;
+  const storageKey = attempt ? `proclass:attempt:${attempt.attemptId}` : '';
 
-  useEffect(() => {
-    let active = true;
-    async function loadQuestions() {
-      if (currentUser && isStudent && isNativePractice && subject) {
-        setQuestionsLoading(true);
-        setQuestionLoadError(null);
-        try {
-          const snap = await get(ref(db, `questionBank/${subject}`));
-          if (snap.exists() && active) {
-            const parsed = Object.entries(snap.val())
-              .map(([qid, raw]: [string, any]) => ({
-                id: qid,
-                question: String(raw?.question || raw?.q || ''),
-                options: Array.isArray(raw?.options) ? raw.options : [],
-                correct: Number(raw?.correct ?? raw?.correctAnswer ?? 0),
-              }))
-              .filter((q) => q.question && q.options.length >= 2)
-              .slice(0, 10);
-            if (parsed.length > 0) {
-              setQuestions(parsed);
-              setUsingFallback(false);
-            } else {
-              setUsingFallback(true);
-              setQuestionLoadError('No subject questions are published yet. Showing the offline practice set.');
-            }
-          } else if (active) {
-            setUsingFallback(true);
-            setQuestionLoadError('No subject questions are published yet. Showing the offline practice set.');
-          }
-        } catch (reason: any) {
-          if (active) {
-            setUsingFallback(true);
-            setQuestionLoadError(reason?.message || 'Subject questions could not load. Showing the offline practice set.');
-          }
-        } finally {
-          if (active) setQuestionsLoading(false);
-        }
-      } else {
-        setQuestionsLoading(false);
-      }
-      if (active && currentUser && isStudent && isNativePractice) {
-        await startExam(id, title, 10 * 60 * 1000);
-      }
+  const start = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const next = await startExamAttempt(kind, id);
+      const saved = await AsyncStorage.getItem(`proclass:attempt:${next.attemptId}`).catch(() => null);
+      setAnswers(saved ? JSON.parse(saved) : {});
+      deadline.current = Date.now() + next.remainingSeconds * 1000;
+      setLeft(next.remainingSeconds);
+      setAttempt(next);
+      await startExam(id, next.title, next.remainingSeconds * 1000, kind);
+    } catch (reason) {
+      setError(apiErrorMessage(reason));
+    } finally {
+      setBusy(false);
     }
-    loadQuestions();
-    return () => {
-      active = false;
-    };
-  }, [id, subject, title, currentUser, isStudent, isNativePractice, startExam]);
+  };
+
+  const submit = useCallback(async () => {
+    if (!attempt || submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    setConfirming(false);
+    setError('');
+    try {
+      const graded = await submitExamAttempt(attempt.attemptId, { answers: answersRef.current });
+      setResult(graded);
+      await AsyncStorage.removeItem(`proclass:attempt:${attempt.attemptId}`).catch(() => undefined);
+      await endExam(id);
+    } catch (reason) {
+      setError(apiErrorMessage(reason));
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  }, [attempt, endExam, id]);
 
   useEffect(() => {
-    if (!currentUser || !isStudent || !isNativePractice || questionsLoading || submitted) return;
+    if (!attempt || result) return;
     const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          handleSubmit();
-          return 0;
-        }
-        return prev - 1;
-      });
+      const remaining = Math.max(0, Math.round((deadline.current - Date.now()) / 1000));
+      setLeft(remaining);
+      if (remaining === 0) {
+        clearInterval(timer);
+        submit();
+      }
     }, 1000);
     return () => clearInterval(timer);
-  }, [currentUser, isStudent, isNativePractice, questionsLoading, submitted]);
+  }, [attempt, result, submit]);
 
-  const handleSubmit = async () => {
-    if (submitted) return;
-    setSubmitted(true);
-    await endExam(id);
-    if (currentUser) {
-      const score = questions.reduce(
-        (sum, q) => sum + (answers[q.id] === q.correct ? 1 : 0),
-        0,
-      );
-      try {
-        await set(ref(db, `examResults/${id}/${currentUser.uid}`), {
-          uid: currentUser.uid,
-          name: userProfile?.name || 'Student',
-          score,
-          totalPossible: questions.length,
-          submittedAt: Date.now(),
-        });
-      } catch (reason: any) {
-        setResultSaveError(reason?.message || 'Your score could not be saved.');
-      }
-    }
+  const choose = (questionId: string, option: number) => {
+    if (left === 0) return;
+    triggerHaptic();
+    const next = { ...answersRef.current, [questionId]: option };
+    setAnswers(next);
+    AsyncStorage.setItem(storageKey, JSON.stringify(next)).catch(() => undefined);
   };
 
-  const formatClock = (secs: number) => {
-    const m = Math.floor(secs / 60)
-      .toString()
-      .padStart(2, '0');
-    const s = (secs % 60).toString().padStart(2, '0');
-    return `${m}:${s}`;
-  };
+  const page = { flex: 1, backgroundColor: colors.background };
+  const content = [styles.content, { paddingBottom: insets.bottom + 34 }];
+  const text = { color: colors.foreground };
+  const muted = { color: colors.mutedForeground };
 
-  if (currentUser && !isStudent) {
-    return (
-      <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}>
-        <EmptyState
-          icon="shield"
-          title="Student accounts only"
-          subtitle="Exams and quizzes are not available for this account role."
-          actionLabel="Go back"
-          onAction={() => router.back()}
-        />
-      </View>
-    );
-  }
   if (!currentUser) {
     return (
-      <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}>
-        <EmptyState icon="lock" title="Sign in to take this exam" actionLabel="Sign in" onAction={() => router.push('/auth')} />
+      <View style={[page, styles.center]}>
+        <EmptyState icon="lock" title="পরীক্ষা দিতে sign in করুন" actionLabel="Sign in" onAction={() => router.push('/auth')} />
       </View>
     );
   }
-  if (!isNativePractice) {
+
+  if (!kind) {
     return (
-      <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}>
+      <View style={[page, styles.center]}>
         <EmptyState
-          icon="shield"
-          title="Continue through the exam center"
-          subtitle="Model and paid exams use the website's access checks and payment flow. Open the exam center to continue."
-          actionLabel="Open exam center"
-          onAction={() => router.push('/web/premium-exams' as never)}
+          icon="file-text"
+          title="পরীক্ষার তালিকা থেকে খুলুন"
+          actionLabel="তালিকায় যান"
+          onAction={() => router.replace('/(tabs)/practice')}
         />
       </View>
     );
   }
-  if (questionsLoading) {
-    return <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}><Text style={[styles.progress, { color: colors.mutedForeground }]}>Loading practice questions…</Text></View>;
-  }
 
-  if (submitted) {
-    const correctCount = questions.reduce(
-      (sum, q) => sum + (answers[q.id] === q.correct ? 1 : 0),
-      0,
-    );
+  if (result) {
     return (
-      <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}>
-        <GlassCard style={{ width: '90%', alignItems: 'center', gap: 10 }}>
-          <View style={[styles.resultIcon, { backgroundColor: colors.successSoft }]}>
-            <Feather name="check-circle" size={30} color={colors.success} />
+      <ScrollView style={page} contentContainerStyle={content}>
+        <GlassCard style={styles.summary}>
+          <Text style={[styles.meta, muted]}>আপনার score</Text>
+          <Text style={[styles.score, { color: colors.primary }]}>
+            {result.score} / {result.totalPossible}
+          </Text>
+          <View style={styles.stats}>
+            {[
+              ['সঠিক', result.correctCount, colors.success],
+              ['ভুল', result.wrongCount, colors.destructive],
+              ['বাদ', result.unanswered, colors.gold],
+            ].map(([label, value, color]) => (
+              <View key={label} style={styles.stat}>
+                <Text style={[styles.statValue, { color: String(color) }]}>{value}</Text>
+                <Text style={[styles.meta, muted]}>{label}</Text>
+              </View>
+            ))}
           </View>
-          <Text style={[styles.resultTitle, { color: colors.foreground }]}>
-            পরীক্ষা সম্পন্ন হয়েছে!
-          </Text>
-          <Text style={[styles.resultScore, { color: colors.primary }]}>
-            {correctCount} / {questions.length}
-          </Text>
-          <Text style={[styles.resultSub, { color: colors.mutedForeground }]}>
-            AI Assistant আবার আনলক করা হয়েছে।
-          </Text>
-          {usingFallback || resultSaveError ? (
-            <Text style={[styles.resultSub, { color: colors.gold, textAlign: 'center' }]}>
-              {resultSaveError || questionLoadError}
-            </Text>
-          ) : null}
-          <PrimaryButton
-            title="হোমে ফিরে যান"
-            onPress={() => router.replace('/(tabs)')}
-            style={{ width: '100%', marginTop: 8 }}
-          />
         </GlassCard>
-      </View>
+        <Text style={[styles.heading, text]}>উত্তর পর্যালোচনা</Text>
+        {result.review.map((item, number) => (
+          <GlassCard key={item.id} style={{ gap: 8 }}>
+            <Text style={[styles.option, text]}>
+              {number + 1}. {item.question}
+            </Text>
+            {item.options.map((option, i) => {
+              const right = i === item.correct;
+              const wrong = i === item.selected && !right;
+              return (
+                <View key={i} style={styles.reviewRow}>
+                  <Feather
+                    name={right ? 'check-circle' : wrong ? 'x-circle' : 'circle'}
+                    size={16}
+                    color={right ? colors.success : wrong ? colors.destructive : colors.mutedForeground}
+                  />
+                  <Text style={[styles.meta, right || wrong ? text : muted, { flex: 1 }]}>{option}</Text>
+                </View>
+              );
+            })}
+            {item.explanation ? <Text style={[styles.meta, muted]}>ব্যাখ্যা: {item.explanation}</Text> : null}
+          </GlassCard>
+        ))}
+        <PrimaryButton title="পরীক্ষার তালিকায় ফিরুন" onPress={() => router.back()} />
+      </ScrollView>
     );
   }
 
-  const question = questions[currentIdx];
-  const selectedOption = answers[question.id];
+  if (!attempt) {
+    return (
+      <ScrollView style={page} contentContainerStyle={content}>
+        <GlassCard style={{ gap: 14 }}>
+          <Text style={[styles.heading, text]}>শুরু করার আগে</Text>
+          {[
+            'শুরু করলেই সময় গণনা হবে, app বন্ধ করলেও থামবে না।',
+            'Screen খোলা থাকলে সময় শেষে উত্তর নিজে জমা হবে। সময়ের মধ্যে জমা না দিলে উত্তর গণনা নাও হতে পারে।',
+            'পরীক্ষা চলাকালে AI Assistant বন্ধ থাকবে।',
+          ].map((line) => (
+            <View key={line} style={styles.reviewRow}>
+              <Feather name="info" size={15} color={colors.secondary} />
+              <Text style={[styles.meta, text, { flex: 1, lineHeight: 20 }]}>{line}</Text>
+            </View>
+          ))}
+        </GlassCard>
+        {error ? <Text style={[styles.meta, { color: colors.destructive }]}>{error}</Text> : null}
+        <PrimaryButton testID="btn-start-exam" title="পরীক্ষা শুরু করুন" loading={busy} onPress={start} />
+      </ScrollView>
+    );
+  }
+
+  const question = attempt.questions[index];
+  const total = attempt.questions.length;
+  const answered = Object.keys(answers).length;
 
   return (
-    <ScrollView
-      style={[styles.root, { backgroundColor: colors.background }]}
-      contentContainerStyle={styles.content}
-    >
-      <View style={styles.topRow}>
-        <Text style={[styles.progress, { color: colors.secondary }]}>
-          প্রশ্ন {currentIdx + 1} / {questions.length}
+    <ScrollView style={page} contentContainerStyle={content}>
+      <View style={styles.between}>
+        <Text style={[styles.option, muted]}>
+          প্রশ্ন {index + 1}/{total}
         </Text>
-        <View style={[styles.timerPill, { backgroundColor: colors.goldSoft }]}>
-          <Feather name="clock" size={14} color={colors.gold} />
-          <Text style={[styles.timerText, { color: colors.gold }]}>
-            {formatClock(timeLeft)}
-          </Text>
+        <View style={[styles.timer, { backgroundColor: left < 60 ? colors.destructiveSoft : colors.goldSoft }]}>
+          <Feather name="clock" size={14} color={left < 60 ? colors.destructive : colors.gold} />
+          <Text style={[styles.option, { color: left < 60 ? colors.destructive : colors.gold }]}>{clock(left)}</Text>
         </View>
       </View>
+      <View style={[styles.track, { backgroundColor: colors.muted }]}>
+        <View style={[styles.fill, { backgroundColor: colors.primary, width: `${(answered / total) * 100}%` }]} />
+      </View>
 
-      {usingFallback ? (
-        <View style={[styles.fallbackNotice, { backgroundColor: colors.goldSoft }]}>
-          <Feather name="info" size={15} color={colors.gold} />
-          <Text style={[styles.resultSub, { color: colors.foreground, flex: 1 }]}>{questionLoadError}</Text>
-        </View>
+      <Text style={[styles.question, text]}>{question.question}</Text>
+      {attempt.negativeMarkValue > 0 ? (
+        <Text style={[styles.meta, muted]}>প্রতি ভুল উত্তরে {attempt.negativeMarkValue} নম্বর কাটা যাবে</Text>
       ) : null}
+      {question.options.map((option, i) => {
+        const active = answers[question.id] === i;
+        return (
+          <Pressable
+            key={i}
+            testID={`option-${i}`}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: active }}
+            onPress={() => choose(question.id, i)}
+            style={[
+              styles.choice,
+              {
+                backgroundColor: active ? colors.primarySoft : colors.card,
+                borderColor: active ? colors.primary : colors.borderSubtle,
+              },
+            ]}
+          >
+            <View style={[styles.letter, { backgroundColor: active ? colors.primary : colors.muted }]}>
+              <Text style={[styles.option, text]}>{LETTERS[i] ?? i + 1}</Text>
+            </View>
+            <Text style={[styles.option, text, { flex: 1 }]}>{option}</Text>
+          </Pressable>
+        );
+      })}
 
-      <GlassCard style={{ gap: 14 }}>
-        <Text style={[styles.qText, { color: colors.foreground }]}>
-          {question.question}
-        </Text>
-        <View style={{ gap: 10 }}>
-          {question.options.map((opt, idx) => {
-            const active = selectedOption === idx;
-            return (
-              <Pressable
-                key={`${question.id}-${idx}`}
-                onPress={() => {
-                  triggerHaptic();
-                  setAnswers((prev) => ({ ...prev, [question.id]: idx }));
-                }}
-                style={[
-                  styles.optionBtn,
-                  {
-                    backgroundColor: active ? colors.primarySoft : colors.input,
-                    borderColor: active ? colors.primary : colors.borderSubtle,
-                  },
-                ]}
-              >
-                <Text style={[styles.optionText, { color: colors.foreground }]}>
-                  {opt}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </GlassCard>
-
-      <View style={styles.navRow}>
-        {currentIdx > 0 ? (
-          <PrimaryButton
-            title="আগের প্রশ্ন"
-            onPress={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-            style={{ flex: 1 }}
-          />
-        ) : null}
-        <PrimaryButton
-          title={currentIdx === questions.length - 1 ? 'Submit করুন' : 'পরের প্রশ্ন'}
-          onPress={() => {
-            if (currentIdx === questions.length - 1) {
-              handleSubmit();
-            } else {
-              setCurrentIdx((i) => i + 1);
-            }
-          }}
-          style={{ flex: 1 }}
-        />
+      <View style={styles.between}>
+        <Pressable disabled={index === 0} onPress={() => setIndex(index - 1)} style={[styles.arrow, index === 0 && { opacity: 0.3 }]} accessibilityLabel="আগের প্রশ্ন">
+          <Feather name="arrow-left" size={22} color={colors.foreground} />
+        </Pressable>
+        <Pressable disabled={index === total - 1} onPress={() => setIndex(index + 1)} style={[styles.arrow, index === total - 1 && { opacity: 0.3 }]} accessibilityLabel="পরের প্রশ্ন">
+          <Feather name="arrow-right" size={22} color={colors.foreground} />
+        </Pressable>
       </View>
+
+      <View style={styles.grid}>
+        {attempt.questions.map((item, i) => (
+          <Pressable
+            key={item.id}
+            onPress={() => setIndex(i)}
+            style={[
+              styles.cell,
+              {
+                backgroundColor: answers[item.id] !== undefined ? colors.primary : colors.card,
+                borderColor: i === index ? colors.foreground : colors.borderSubtle,
+              },
+            ]}
+          >
+            <Text style={[styles.meta, text]}>{i + 1}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {error ? <Text style={[styles.meta, { color: colors.destructive }]}>{error}</Text> : null}
+      {confirming ? (
+        <GlassCard style={{ gap: 10 }}>
+          <Text style={[styles.option, text]}>
+            {total - answered > 0 ? `${total - answered}টি প্রশ্ন বাকি আছে। ` : ''}জমা দেবেন?
+          </Text>
+          <PrimaryButton testID="btn-confirm-submit" title="হ্যাঁ, জমা দিন" loading={busy} onPress={submit} />
+          <Pressable onPress={() => setConfirming(false)} style={styles.cancel}>
+            <Text style={[styles.option, muted]}>পরীক্ষায় ফিরুন</Text>
+          </Pressable>
+        </GlassCard>
+      ) : (
+        <PrimaryButton testID="btn-submit-exam" title="উত্তর জমা দিন" loading={busy} onPress={left === 0 ? submit : () => setConfirming(true)} />
+      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  center: { alignItems: 'center', justifyContent: 'center', padding: 18 },
-  content: { padding: 18, gap: 16 },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  progress: { fontFamily: 'Inter_700Bold', fontSize: 14 },
-  timerPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-  },
-  timerText: { fontFamily: 'Inter_700Bold', fontSize: 14 },
-  qText: { fontFamily: 'Inter_700Bold', fontSize: 17, lineHeight: 25 },
-  optionBtn: {
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-  },
-  optionText: { fontFamily: 'Inter_500Medium', fontSize: 14 },
-  navRow: { flexDirection: 'row', gap: 10 },
-  fallbackNotice: { borderRadius: 12, padding: 11, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  resultIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  resultTitle: { fontFamily: 'Inter_700Bold', fontSize: 20 },
-  resultScore: { fontFamily: 'Inter_700Bold', fontSize: 38 },
-  resultSub: { fontFamily: 'Inter_400Regular', fontSize: 13 },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  content: { padding: 18, gap: 14 },
+  summary: { alignItems: 'center', gap: 8 },
+  score: { fontFamily: 'Inter_700Bold', fontSize: 40 },
+  stats: { flexDirection: 'row', alignSelf: 'stretch' },
+  stat: { flex: 1, alignItems: 'center', gap: 2 },
+  statValue: { fontFamily: 'Inter_700Bold', fontSize: 20 },
+  heading: { fontFamily: 'Inter_700Bold', fontSize: 18 },
+  meta: { fontFamily: 'Inter_400Regular', fontSize: 13 },
+  option: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
+  question: { fontFamily: 'Inter_700Bold', fontSize: 19, lineHeight: 28 },
+  reviewRow: { flexDirection: 'row', gap: 9, alignItems: 'flex-start' },
+  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  timer: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
+  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  fill: { height: 6 },
+  choice: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1 },
+  letter: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  arrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  cell: { width: 38, height: 38, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  cancel: { alignItems: 'center', padding: 10 },
 });
