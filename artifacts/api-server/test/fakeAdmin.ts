@@ -15,7 +15,7 @@ export const adminDb: any = {
   ref: (p = "") => ({
     get: async () => {
       const value = structuredClone(get(p));
-      return { val: () => value };
+      return { val: () => value, exists: () => value !== null };
     },
     set: async (value: unknown) => set(p, value),
     remove: async () => set(p, null),

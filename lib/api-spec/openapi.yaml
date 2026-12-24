@@ -24,6 +24,8 @@ tags:
     description: Community course publishing, purchases, and owner revenue
   - name: exam-sessions
     description: Timed exam session state used to restrict AI access
+  - name: programming
+    description: One-time programming practice rewards
 paths:
   /super/overview:
     get:
@@ -564,6 +566,34 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /programming/awards:
+    post:
+      operationId: awardProgrammingXp
+      tags: [programming]
+      summary: Claim a one-time XP reward for a programming practice problem
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgrammingAwardInput"
+      responses:
+        "200":
+          description: XP award status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgrammingAwardResult"
+        "400":
+          description: Invalid request
+        "401":
+          description: Firebase authentication is required
+        "403":
+          description: Only active student accounts can claim XP
+        "404":
+          description: Student profile or problem not found
   /notifications/send:
     post:
       operationId: sendNotification
@@ -1630,4 +1660,32 @@ components:
         revenueSource:
           type: string
           enum: [commission, course]
+    ProgrammingAwardInput:
+      type: object
+      required: [problemId]
+      properties:
+        problemId:
+          type: string
+          minLength: 1
+          maxLength: 32
+    ProgrammingAwardResult:
+      type: object
+      required: [awarded, alreadyAwarded, xpAwarded, totalXp, solvedProblemCount]
+      properties:
+        awarded:
+          type: boolean
+        alreadyAwarded:
+          type: boolean
+        xpAwarded:
+          type: number
+          minimum: 0
+          multipleOf: 1
+        totalXp:
+          type: number
+          minimum: 0
+          multipleOf: 1
+        solvedProblemCount:
+          type: number
+          minimum: 0
+          multipleOf: 1
 

@@ -789,6 +789,25 @@ export interface CommunityWithdrawalResult {
   revenueSource: CommunityWithdrawalResultRevenueSource;
 }
 
+export interface ProgrammingAwardInput {
+  /**
+     * @minLength 1
+     * @maxLength 32
+     */
+  problemId: string;
+}
+
+export interface ProgrammingAwardResult {
+  awarded: boolean;
+  alreadyAwarded: boolean;
+  /** @minimum 0 */
+  xpAwarded: number;
+  /** @minimum 0 */
+  totalXp: number;
+  /** @minimum 0 */
+  solvedProblemCount: number;
+}
+
 export type ListAdminUsersParams = {
 q?: string;
 };

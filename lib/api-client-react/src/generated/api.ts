@@ -68,6 +68,8 @@ import type {
   NotificationSendResult,
   PartnerCourseInput,
   PartnerCourseList,
+  ProgrammingAwardInput,
+  ProgrammingAwardResult,
   PushTokenInput
 } from './api.schemas';
 
@@ -2472,6 +2474,86 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
 
 
+
+export const getAwardProgrammingXpUrl = () => {
+
+
+
+
+  return `/api/programming/awards`
+}
+
+/**
+ * @summary Claim a one-time XP reward for a programming practice problem
+ */
+export const awardProgrammingXp = async (programmingAwardInput: ProgrammingAwardInput, options?: Parameters<typeof customFetch>[1]): Promise<ProgrammingAwardResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ProgrammingAwardResult>(getAwardProgrammingXpUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(programmingAwardInput)
+  }
+);}
+
+
+
+
+
+export const getAwardProgrammingXpMutationKey = () => ['awardProgrammingXp'] as const;
+
+export const getAwardProgrammingXpMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof awardProgrammingXp>>, TError,AwardProgrammingXpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof awardProgrammingXp>>, TError,AwardProgrammingXpMutationVariables, TContext> => {
+
+const mutationKey = getAwardProgrammingXpMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof awardProgrammingXp>>, AwardProgrammingXpMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  awardProgrammingXp(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AwardProgrammingXpMutationResult = NonNullable<Awaited<ReturnType<typeof awardProgrammingXp>>>
+    export type AwardProgrammingXpMutationBody = BodyType<ProgrammingAwardInput>
+    export type AwardProgrammingXpMutationError = ErrorType<void>
+    export type AwardProgrammingXpMutationVariables = {data: BodyType<ProgrammingAwardInput>}
+
+    /**
+ * @summary Claim a one-time XP reward for a programming practice problem
+ */
+export const useAwardProgrammingXp = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof awardProgrammingXp>>, TError,AwardProgrammingXpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof awardProgrammingXp>>,
+        TError,
+        AwardProgrammingXpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAwardProgrammingXpMutationOptions(options));
+    }
 
 export const getSendNotificationUrl = () => {
 

@@ -1,8 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
-import { ref, update } from "firebase/database";
-import { db } from "@/firebase";
+import { useAwardProgrammingXp } from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -80,21 +79,36 @@ const PROBLEMS: Problem[] = [
 
 const SOLVED_KEY = "proclass_solved";
 
+function loadSolvedProblems(storageKey: string | null): Set<string> {
+  if (!storageKey) return new Set();
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    return new Set(Array.isArray(stored) ? stored.filter((id): id is string => typeof id === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
 export default function ProgrammingPage() {
   const { currentUser, userProfile } = useAuth();
   const { toast } = useToast();
+  const awardProgrammingXp = useAwardProgrammingXp();
+  const solvedStorageKey = currentUser ? `${SOLVED_KEY}:${currentUser.uid}` : null;
   const [selectedProblem, setSelectedProblem] = useState<Problem | null>(null);
   const [lang, setLang] = useState(LANGUAGES[0]);
   const [code, setCode] = useState(LANGUAGES[0].starter);
   const [output, setOutput] = useState("");
   const [running, setRunning] = useState(false);
+  const [claimingAward, setClaimingAward] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const [solved, setSolved] = useState<Set<string>>(() => {
-    try { return new Set(JSON.parse(localStorage.getItem(SOLVED_KEY) || "[]")); } catch { return new Set(); }
-  });
+  const [solved, setSolved] = useState<Set<string>>(() => loadSolvedProblems(solvedStorageKey));
   const [filterDiff, setFilterDiff] = useState<string>("all");
   const [showEditor, setShowEditor] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    setSolved(loadSolvedProblems(solvedStorageKey));
+  }, [solvedStorageKey]);
 
   const diffConfig: Record<string, string> = { Easy: "text-green-400 bg-green-500/10", Medium: "text-yellow-400 bg-yellow-500/10", Hard: "text-red-400 bg-red-500/10" };
 
@@ -122,20 +136,20 @@ export default function ProgrammingPage() {
     setRunning(true);
     setOutput("⏳ Running...");
     await new Promise(r => setTimeout(r, 1200));
-    // Simulated output
     const lines = [
       `> Language: ${lang.label}`,
       `> Problem: ${selectedProblem.title}`,
       "",
-      "✅ Code compiled successfully!",
+      "ℹ️ Demo preview only — your code was not executed or graded.",
       "",
-      `Test case 1: ${selectedProblem.examples[0]?.input}`,
-      `Expected: ${selectedProblem.examples[0]?.output}`,
-      "Result: ✅ Passed",
+      `Reference example: ${selectedProblem.examples[0]?.input}`,
+      `Expected example output: ${selectedProblem.examples[0]?.output}`,
       "",
-      selectedProblem.examples[1] ? `Test case 2: ${selectedProblem.examples[1]?.input}\nExpected: ${selectedProblem.examples[1]?.output}\nResult: ✅ Passed` : "",
+      selectedProblem.examples[1]
+        ? `Reference example: ${selectedProblem.examples[1]?.input}\nExpected example output: ${selectedProblem.examples[1]?.output}`
+        : "",
       "",
-      "🎉 All test cases passed!",
+      "Practice preview complete.",
     ].filter(Boolean).join("\n");
     setOutput(lines);
     setRunning(false);
@@ -143,14 +157,37 @@ export default function ProgrammingPage() {
 
   const markSolved = async () => {
     if (!selectedProblem || !currentUser) return;
-    if (solved.has(selectedProblem.id)) return;
-    const newSolved = new Set([...solved, selectedProblem.id]);
-    setSolved(newSolved);
-    localStorage.setItem(SOLVED_KEY, JSON.stringify([...newSolved]));
-    await update(ref(db, `users/${currentUser.uid}`), {
-      xp: (userProfile?.xp || 0) + selectedProblem.xp,
-    });
-    toast({ title: `+${selectedProblem.xp} XP earned! 🎉`, description: `${selectedProblem.title} solved!` });
+    if (solved.has(selectedProblem.id) || claimingAward) return;
+    setClaimingAward(true);
+    try {
+      const result = await awardProgrammingXp.mutateAsync({
+        data: { problemId: selectedProblem.id },
+      });
+      const newSolved = new Set([...solved, selectedProblem.id]);
+      setSolved(newSolved);
+      if (solvedStorageKey) {
+        localStorage.setItem(solvedStorageKey, JSON.stringify([...newSolved]));
+      }
+      if (result.awarded) {
+        toast({
+          title: `+${result.xpAwarded} XP earned! 🎉`,
+          description: "Practice XP saved. This preview does not execute or grade code yet.",
+        });
+      } else {
+        toast({
+          title: "Practice XP already claimed",
+          description: `${selectedProblem.title} was already credited to your account.`,
+        });
+      }
+    } catch {
+      toast({
+        title: "Could not claim XP",
+        description: "Check your connection and try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setClaimingAward(false);
+    }
   };
 
   const copyCode = () => {
@@ -293,19 +330,20 @@ export default function ProgrammingPage() {
           )}
 
           {/* Solve Button */}
-          {output.includes("All test cases") && !solved.has(selectedProblem.id) && (
+          {output.includes("Practice preview complete.") && !solved.has(selectedProblem.id) && (
             <motion.button
               initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
               onClick={markSolved}
+              disabled={claimingAward}
               className="w-full py-4 rounded-2xl gradient-primary text-white font-bold text-base flex items-center justify-center gap-2 glow-purple">
               <CheckCircle2 className="w-5 h-5" />
-              Solved! +{selectedProblem.xp} XP Claim করুন
+              {claimingAward ? "Saving..." : `Practice complete! +${selectedProblem.xp} XP Claim করুন`}
             </motion.button>
           )}
           {solved.has(selectedProblem.id) && (
             <div className="w-full py-4 rounded-2xl bg-green-500/10 border border-green-500/20 text-green-400 font-bold text-sm flex items-center justify-center gap-2">
               <CheckCircle2 className="w-5 h-5" />
-              ✅ Solved! {selectedProblem.xp} XP earned
+              ✅ Practice XP claimed: {selectedProblem.xp} XP
             </div>
           )}
         </div>

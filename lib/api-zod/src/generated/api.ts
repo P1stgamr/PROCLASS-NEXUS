@@ -635,6 +635,37 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * @summary Claim a one-time XP reward for a programming practice problem
+ */
+export const awardProgrammingXpBodyProblemIdMax = 32;
+
+
+
+export const AwardProgrammingXpBody = zod.object({
+  "problemId": zod.string().min(1).max(awardProgrammingXpBodyProblemIdMax)
+})
+
+export const awardProgrammingXpResponseXpAwardedMin = 0;
+export const awardProgrammingXpResponseXpAwardedMultipleOf = 1;
+
+export const awardProgrammingXpResponseTotalXpMin = 0;
+export const awardProgrammingXpResponseTotalXpMultipleOf = 1;
+
+export const awardProgrammingXpResponseSolvedProblemCountMin = 0;
+export const awardProgrammingXpResponseSolvedProblemCountMultipleOf = 1;
+
+
+
+export const AwardProgrammingXpResponse = zod.object({
+  "awarded": zod.boolean(),
+  "alreadyAwarded": zod.boolean(),
+  "xpAwarded": zod.number().min(awardProgrammingXpResponseXpAwardedMin).multipleOf(awardProgrammingXpResponseXpAwardedMultipleOf),
+  "totalXp": zod.number().min(awardProgrammingXpResponseTotalXpMin).multipleOf(awardProgrammingXpResponseTotalXpMultipleOf),
+  "solvedProblemCount": zod.number().min(awardProgrammingXpResponseSolvedProblemCountMin).multipleOf(awardProgrammingXpResponseSolvedProblemCountMultipleOf)
+})
+
+
+/**
  * @summary Save an in-app notification and send push alerts
  */
 export const sendNotificationBodyRecipientsItemMax = 128;

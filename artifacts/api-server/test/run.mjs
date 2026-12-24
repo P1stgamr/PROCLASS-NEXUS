@@ -12,22 +12,29 @@ const out = mkdtempSync(path.join(tmpdir(), "exam-test-"));
 const require = createRequire(import.meta.url);
 const fake = (file) => () => ({ path: path.join(here, file) });
 
-await build({
-  entryPoints: [path.join(here, "exams.test.ts")],
-  bundle: true,
-  platform: "node",
-  format: "cjs",
-  outfile: path.join(out, "exams.test.cjs"),
-  nodePaths: [path.join(here, "../node_modules")],
-  logLevel: "warning",
-  plugins: [{
-    name: "fake-firebase",
-    setup(b) {
-      b.onResolve({ filter: /(lib\/firebaseAdmin|^\.\/fakeAdmin)$/ }, fake("fakeAdmin.ts"));
-      b.onResolve({ filter: /lib\/firebaseAuth$/ }, fake("fakeAuth.ts"));
-    },
-  }],
-});
-const run = spawnSync(process.execPath, ["--test", path.join(out, "exams.test.cjs")], { stdio: "inherit" });
+const testFiles = ["exams.test.ts", "programming.test.ts"];
+for (const file of testFiles) {
+  await build({
+    entryPoints: [path.join(here, file)],
+    bundle: true,
+    platform: "node",
+    format: "cjs",
+    outfile: path.join(out, file.replace(".ts", ".cjs")),
+    nodePaths: [path.join(here, "../node_modules")],
+    logLevel: "warning",
+    plugins: [{
+      name: "fake-firebase",
+      setup(b) {
+        b.onResolve({ filter: /(lib\/firebaseAdmin|^\.\/fakeAdmin)$/ }, fake("fakeAdmin.ts"));
+        b.onResolve({ filter: /lib\/firebaseAuth$/ }, fake("fakeAuth.ts"));
+      },
+    }],
+  });
+}
+const run = spawnSync(
+  process.execPath,
+  ["--test", ...testFiles.map((file) => path.join(out, file.replace(".ts", ".cjs")))],
+  { stdio: "inherit" },
+);
 rmSync(out, { recursive: true, force: true });
 process.exit(run.status ?? 1);

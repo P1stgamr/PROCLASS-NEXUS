@@ -94,4 +94,6 @@ export * from './notificationSendResult';
 export * from './partnerCourse';
 export * from './partnerCourseInput';
 export * from './partnerCourseList';
+export * from './programmingAwardInput';
+export * from './programmingAwardResult';
 export * from './pushTokenInput';
