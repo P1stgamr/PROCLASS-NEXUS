@@ -15,6 +15,7 @@ const ALLOWED_PATHS = new Set([
   'practice',
   'premium-exams',
   'upload',
+  'privacy',
 ]);
 
 const PAGE_COPY: Record<string, string> = {
@@ -26,6 +27,7 @@ const PAGE_COPY: Record<string, string> = {
   practice: 'The full exam center opens in your browser. The website may ask you to sign in again.',
   'premium-exams': 'Paid exam access and results open in your browser. The website may ask you to sign in again.',
   upload: 'The assignment upload form opens in your browser. The website may ask you to sign in again.',
+  privacy: 'Read the PROCLASS NEXUS Privacy Policy in your browser. This page does not require you to sign in.',
 };
 
 export default function WebsiteWorkspaceScreen() {

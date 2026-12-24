@@ -58,7 +58,7 @@ export function FloatingAIButton() {
   const dragRef = useRef<DragState | null>(null);
   const draggedRef = useRef(false);
 
-  const hiddenPaths = ["/", "/login", "/signup", "/onboarding", "/ai"];
+  const hiddenPaths = ["/", "/login", "/signup", "/onboarding", "/privacy", "/ai"];
   const isHidden =
     !currentUser ||
     Boolean(activeExam) ||

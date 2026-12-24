@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { GlowButton } from "@/components/GlowButton";
 import { BookOpen, Trophy, Bot, Crown, ChevronRight, Zap } from "lucide-react";
@@ -144,6 +144,15 @@ export default function OnboardingPage() {
             </button>
           )}
         </div>
+        <footer className="w-full text-center text-xs text-muted-foreground">
+          <Link
+            href="/privacy"
+            data-testid="link-privacy-policy-footer"
+            className="underline underline-offset-4 hover:text-white"
+          >
+            Privacy Policy · গোপনীয়তা নীতি
+          </Link>
+        </footer>
       </div>
     </div>
   );

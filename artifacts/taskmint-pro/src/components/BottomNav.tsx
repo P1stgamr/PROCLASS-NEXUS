@@ -29,7 +29,7 @@ const MORE_ITEMS = [
   { href: "/community", label: "Community", icon: Building2 },
 ] as const;
 
-const HIDDEN_PATHS = ["/", "/login", "/signup", "/onboarding", "/admin", "/forgot-password"];
+const HIDDEN_PATHS = ["/", "/login", "/signup", "/onboarding", "/privacy", "/admin", "/forgot-password"];
 
 export function BottomNav() {
   const { currentUser, userProfile } = useAuth();

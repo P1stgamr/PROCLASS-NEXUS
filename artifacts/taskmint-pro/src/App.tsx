@@ -8,6 +8,7 @@ import { BottomNav } from "@/components/BottomNav";
 
 import SplashPage from "@/pages/SplashPage";
 import OnboardingPage from "@/pages/OnboardingPage";
+import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import LoginPage from "@/pages/LoginPage";
 import SignupPage from "@/pages/SignupPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
@@ -74,6 +75,7 @@ function Router() {
     <>
       <NotificationPushListener />
       <Switch>
+        <Route path="/privacy" component={PrivacyPolicyPage} />
         <Route path="/" component={SplashPage} />
         <Route path="/onboarding" component={OnboardingPage} />
         <Route path="/login" component={LoginPage} />

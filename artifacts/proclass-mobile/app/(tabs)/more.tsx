@@ -26,6 +26,7 @@ const DESTINATIONS: Destination[] = [
   { title: 'Membership plans', detail: 'Compare plans and request an upgrade', icon: 'star', route: '/membership', roles: ['student'] },
   { title: 'Gifts', detail: 'View coins gifted to your account', icon: 'gift', route: '/gifts', roles: ['student'] },
   { title: 'Notifications', detail: 'Read account and contest updates', icon: 'bell', route: '/notifications' },
+  { title: 'Privacy Policy', detail: 'Review how account and learning data are handled', icon: 'shield', route: '/web/privacy' },
   { title: 'Community workspace', detail: 'Teacher applications and community tools', icon: 'users', route: '/community' },
   { title: 'Admin management', detail: 'Role-restricted administration', icon: 'shield', route: '/admin', roles: ['admin', 'super_admin', 'owner'] },
   { title: 'Website profile & security', detail: 'Edit profile details and password', icon: 'settings', route: '/web/settings' },
