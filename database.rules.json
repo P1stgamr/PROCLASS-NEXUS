@@ -141,6 +141,27 @@
     "adViewCounts": { ".read": false, ".write": false },
     "adProgress": { ".read": false, ".write": false },
     "campaignProgress": { ".read": false, ".write": false },
+    "publicProfiles": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "role",
+        "username",
+        "userNo"
+      ],
+      "$uid": {
+        ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'super_admin' || root.child('users').child(auth.uid).child('role').val() == 'owner')",
+        "communityId": {
+          ".write": "auth != null && root.child('communities').child(newData.val()).child('ownerUid').val() == auth.uid"
+        },
+        "communityName": {
+          ".write": "auth != null && root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid"
+        },
+        "communityLogo": {
+          ".write": "auth != null && root.child('communities').child(newData.parent().child('communityId').val()).child('ownerUid').val() == auth.uid"
+        }
+      }
+    },
+    "partnerCourses": { ".read": false, ".write": false },
     "mobileExams": { ".read": false, ".write": false },
     "examControls": { ".read": false, ".write": false },
     "examAttempts": { ".read": false, ".write": false },

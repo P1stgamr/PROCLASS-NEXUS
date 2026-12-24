@@ -12,7 +12,12 @@ import {
 import { get, off, onValue, ref, set, update } from 'firebase/database';
 import { auth, db } from '@/lib/firebase';
 
+export type SignupRole = 'student' | 'teacher';
+
 export interface UserProfile {
+  username?: string;
+  schoolName?: string;
+  studentId?: string;
   uid: string;
   name?: string;
   email?: string;
@@ -38,18 +43,30 @@ interface AuthContextValue {
   userProfile: UserProfile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signInWithGoogle: (idToken: string) => Promise<void>;
-  signInWithGooglePopup: () => Promise<void>;
+  /** Both resolve to true when the sign-in created a new account. */
+  signInWithGoogle: (idToken: string, role: SignupRole) => Promise<boolean>;
+  signInWithGooglePopup: (role: SignupRole) => Promise<boolean>;
   signUp: (params: {
     name: string;
     email: string;
     password: string;
-    grade: string;
+    role: SignupRole;
   }) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+/** The rules only create students; a teacher is switched while the profile is still open. */
+async function becomeTeacher(uid: string): Promise<boolean> {
+  try {
+    await update(ref(db, `users/${uid}`), { role: 'teacher', grade: null, profileComplete: true });
+    return true;
+  } catch (error) {
+    console.warn('Could not set the teacher role:', error);
+    return false;
+  }
+}
 
 function generateStudentNo(): string {
   const part = Math.floor(100000 + Math.random() * 900000);
@@ -109,7 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await signInWithEmailAndPassword(auth, email.trim(), password);
   };
 
-  const completeGoogleSignIn = useCallback(async (user: User) => {
+  const completeGoogleSignIn = useCallback(async (user: User, role: SignupRole) => {
     const userRef = ref(db, `users/${user.uid}`);
     const userSnapshot = await get(userRef);
     const now = Date.now();
@@ -123,17 +140,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email: user.email || '',
         photoURL: user.photoURL || null,
         role: 'student',
-        grade: 'SSC',
         coins: 0,
         totalEarnedCoins: 0,
         xp: 0,
         streak: 1,
         motivationUnlocked: false,
-        profileComplete: true,
+        profileComplete: role !== 'teacher',
         createdAt: now,
         lastLogin: now,
       };
       await set(userRef, profile);
+      if (role === 'teacher' && (await becomeTeacher(user.uid))) {
+        profile = { ...profile, role: 'teacher', profileComplete: true };
+      }
     } else {
       const existingProfile = userSnapshot.val() || {};
       const updates: Record<string, unknown> = { lastLogin: now };
@@ -146,7 +165,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       uid: user.uid,
       name: profile.name || user.displayName || user.email?.split('@')[0] || 'Student',
       role: profile.role || 'student',
-      grade: profile.grade || 'SSC',
+      ...(profile.grade ? { grade: profile.grade } : {}),
       userNo: profile.userNo || generateStudentNo(),
       xp: Number(profile.xp || 0),
       coins: Number(profile.coins || 0),
@@ -160,33 +179,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       console.warn('Could not sync Google public profile:', error);
     }
+    return !userSnapshot.exists();
   }, []);
 
-  const signInWithGoogle = async (idToken: string) => {
+  const signInWithGoogle = async (idToken: string, role: SignupRole) => {
     const credential = await signInWithCredential(
       auth,
       GoogleAuthProvider.credential(idToken),
     );
-    await completeGoogleSignIn(credential.user);
+    return completeGoogleSignIn(credential.user, role);
   };
 
-  const signInWithGooglePopup = async () => {
+  const signInWithGooglePopup = async (role: SignupRole) => {
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: 'select_account' });
     const credential = await signInWithPopup(auth, googleProvider);
-    await completeGoogleSignIn(credential.user);
+    return completeGoogleSignIn(credential.user, role);
   };
 
   const signUp = async ({
     name,
     email,
     password,
-    grade,
+    role,
   }: {
     name: string;
     email: string;
     password: string;
-    grade: string;
+    role: SignupRole;
   }) => {
     const credential = await createUserWithEmailAndPassword(
       auth,
@@ -199,27 +219,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       name: name.trim(),
       email: email.trim().toLowerCase(),
       role: 'student',
-      grade: grade.trim() || 'SSC',
       userNo: generateStudentNo(),
       coins: 0,
       totalEarnedCoins: 0,
       xp: 0,
       streak: 1,
       motivationUnlocked: false,
-      profileComplete: true,
+      profileComplete: role !== 'teacher',
       createdAt: Date.now(),
     };
     await set(ref(db, `users/${uid}`), profile);
+    const isTeacher = role === 'teacher' && (await becomeTeacher(uid));
     const publicProfile = {
       uid: profile.uid,
       name: profile.name,
-      role: profile.role,
-      grade: profile.grade,
+      role: isTeacher ? 'teacher' : profile.role,
       userNo: profile.userNo,
       xp: profile.xp,
       coins: profile.coins,
       streak: profile.streak,
-      profileComplete: profile.profileComplete,
+      profileComplete: isTeacher || profile.profileComplete,
       createdAt: profile.createdAt,
     };
     try {

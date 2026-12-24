@@ -32,7 +32,7 @@ const policy: Record<Language, PolicyCopy> = {
       {
         title: "১. আমরা কী তথ্য পাই",
         paragraphs: [
-          "অ্যাকাউন্ট তৈরি ও ব্যবহার করলে আপনার নাম, email address, account identifier, user number, profile photo এবং account role সংরক্ষিত হতে পারে। Profile setup-এ দেওয়া school, class/grade, phone number এবং profile completion-সংক্রান্ত তথ্যও ব্যবহৃত হয়।",
+          "অ্যাকাউন্ট তৈরি ও ব্যবহার করলে আপনার নাম, email address, account identifier, user number, profile photo এবং account role সংরক্ষিত হতে পারে। Profile setup-এ দেওয়া username, school, school Student ID, class/grade, phone number এবং profile completion-সংক্রান্ত তথ্যও ব্যবহৃত হয়।",
           "আপনি profile-এ দিলে bio, username, GitHub বা LinkedIn link এবং bKash number-ও সংরক্ষিত হতে পারে। এগুলো সব ব্যবহারকারীর জন্য বাধ্যতামূলক নয়।",
           "পড়াশোনা ও app ব্যবহার করতে গিয়ে quiz/exam-এর উত্তর ও ফলাফল, course বা contest activity, progress, XP, coins এবং streak-এর মতো তথ্য তৈরি হতে পারে।",
           "Community ব্যবহার করলে message, account identifier, display name, profile photo ও timestamp; community application বা course payment করলে সংশ্লিষ্ট application, transaction ID বা bKash number; withdrawal চাইলে নাম, amount ও bKash number সংরক্ষিত হতে পারে।",
@@ -99,7 +99,7 @@ const policy: Record<Language, PolicyCopy> = {
       {
         title: "1. Information we receive",
         paragraphs: [
-          "When you create and use an account, the app may store your name, email address, account identifier, user number, profile photo, and account role. Information entered during profile setup, such as school, class/grade, phone number, and profile-completion status, may also be used.",
+          "When you create and use an account, the app may store your name, email address, account identifier, user number, profile photo, and account role. Information entered during profile setup, such as username, school, school Student ID, class/grade, phone number, and profile-completion status, may also be used.",
           "If you add them to your profile, a bio, username, GitHub or LinkedIn link, and bKash number may also be stored. These fields are not all required for every user.",
           "Using learning features can create quiz or exam answers and results, course or contest activity, progress, XP, coins, and streak information.",
           "Community use can create messages with your account identifier, display name, profile photo, and timestamp. Community applications or course payments may include application details, a transaction ID, or bKash number. Withdrawal requests may include your name, amount, and bKash number.",

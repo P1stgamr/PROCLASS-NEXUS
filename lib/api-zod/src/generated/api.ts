@@ -9,6 +9,62 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary List other academies' course links
+ */
+export const listPartnerCoursesResponseCoursesItemTitleMax = 160;
+
+export const listPartnerCoursesResponseCoursesItemAcademyMax = 80;
+
+export const listPartnerCoursesResponseCoursesItemImageUrlMax = 1000;
+
+export const listPartnerCoursesResponseCoursesItemLinkUrlMax = 1000;
+
+
+
+export const ListPartnerCoursesResponse = zod.object({
+  "canManage": zod.boolean(),
+  "courses": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string().min(1).max(listPartnerCoursesResponseCoursesItemTitleMax),
+  "academy": zod.string().min(1).max(listPartnerCoursesResponseCoursesItemAcademyMax),
+  "imageUrl": zod.string().max(listPartnerCoursesResponseCoursesItemImageUrlMax),
+  "linkUrl": zod.string().max(listPartnerCoursesResponseCoursesItemLinkUrlMax),
+  "active": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Add or change a course link (Super Admin)
+ */
+export const SavePartnerCourseParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const savePartnerCourseBodyTitleMax = 160;
+
+export const savePartnerCourseBodyAcademyMax = 80;
+
+export const savePartnerCourseBodyImageUrlMax = 1000;
+
+export const savePartnerCourseBodyLinkUrlMax = 1000;
+
+
+
+export const SavePartnerCourseBody = zod.object({
+  "title": zod.string().min(1).max(savePartnerCourseBodyTitleMax),
+  "academy": zod.string().min(1).max(savePartnerCourseBodyAcademyMax),
+  "imageUrl": zod.string().max(savePartnerCourseBodyImageUrlMax),
+  "linkUrl": zod.string().max(savePartnerCourseBodyLinkUrlMax),
+  "active": zod.boolean()
+})
+
+export const SavePartnerCourseResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
  * @summary getAdGate
  */
 export const GetAdGateQueryParams = zod.object({

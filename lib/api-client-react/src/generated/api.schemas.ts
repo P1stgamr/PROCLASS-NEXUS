@@ -285,6 +285,48 @@ export interface AdAdmin {
   campaigns: AdCampaignItem[];
 }
 
+export interface PartnerCourseInput {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  academy: string;
+  /** @maxLength 1000 */
+  imageUrl: string;
+  /** @maxLength 1000 */
+  linkUrl: string;
+  active: boolean;
+}
+
+export interface PartnerCourse {
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  academy: string;
+  /** @maxLength 1000 */
+  imageUrl: string;
+  /** @maxLength 1000 */
+  linkUrl: string;
+  active: boolean;
+}
+
+export interface PartnerCourseList {
+  canManage: boolean;
+  courses: PartnerCourse[];
+}
+
 export interface HealthStatus {
   status: string;
 }

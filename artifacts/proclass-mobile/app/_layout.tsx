@@ -57,6 +57,8 @@ function RootLayoutNav() {
         />
         <Stack.Screen name="course/[id]" options={{ title: 'Course Details' }} />
         <Stack.Screen name="exam/[id]" options={{ title: 'পরীক্ষা' }} />
+        <Stack.Screen name="edit-profile" options={{ title: 'Profile' }} />
+        <Stack.Screen name="partner-courses" options={{ title: 'অন্য Academy-র course' }} />
         <Stack.Screen name="campaigns" options={{ title: 'Campaign ও পুরস্কার' }} />
         <Stack.Screen name="ad-manage" options={{ title: 'Ad ও Campaign নিয়ন্ত্রণ' }} />
         <Stack.Screen name="exam-manage" options={{ title: 'Exam পরিচালনা' }} />

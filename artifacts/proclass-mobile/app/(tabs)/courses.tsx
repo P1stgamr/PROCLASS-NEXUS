@@ -20,6 +20,7 @@ import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
 import { Chip, EmptyState, GlassCard } from '@/components/UI';
 import { AdGate } from '@/components/Ads';
+import { PartnerCourses } from '@/components/PartnerCourses';
 
 const FILTERS = [
   { id: 'all', label: 'সব' },
@@ -157,7 +158,6 @@ function CoursesScreenContent() {
         <FlatList
           data={filtered}
           keyExtractor={(item) => item.id}
-          scrollEnabled={filtered.length > 0}
           contentContainerStyle={styles.listContent}
           refreshControl={
             <RefreshControl
@@ -169,6 +169,7 @@ function CoursesScreenContent() {
               }}
             />
           }
+          ListHeaderComponent={<PartnerCourses />}
           ListEmptyComponent={
             <EmptyState
               icon="book-open"

@@ -56,6 +56,8 @@ import type {
   NotificationActionResult,
   NotificationSendInput,
   NotificationSendResult,
+  PartnerCourseInput,
+  PartnerCourseList,
   PushTokenInput
 } from './api.schemas';
 
@@ -85,6 +87,164 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListPartnerCoursesUrl = () => {
+
+
+
+
+  return `/api/partner-courses`
+}
+
+/**
+ * @summary List other academies' course links
+ */
+export const listPartnerCourses = async ( options?: Parameters<typeof customFetch>[1]): Promise<PartnerCourseList> => {
+
+  return customFetch<PartnerCourseList>(getListPartnerCoursesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPartnerCoursesQueryKey = () => {
+    return [
+    `/api/partner-courses`
+    ] as const;
+    }
+
+
+export const getListPartnerCoursesQueryOptions = <TData = Awaited<ReturnType<typeof listPartnerCourses>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPartnerCourses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPartnerCoursesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPartnerCourses>>> = ({ signal }) => listPartnerCourses({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPartnerCourses>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPartnerCoursesQueryResult = NonNullable<Awaited<ReturnType<typeof listPartnerCourses>>>
+export type ListPartnerCoursesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List other academies' course links
+ */
+
+export function useListPartnerCourses<TData = Awaited<ReturnType<typeof listPartnerCourses>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPartnerCourses>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPartnerCoursesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSavePartnerCourseUrl = (id: string,) => {
+
+
+
+
+  return `/api/partner-courses/${id}`
+}
+
+/**
+ * @summary Add or change a course link (Super Admin)
+ */
+export const savePartnerCourse = async (id: string,
+    partnerCourseInput: PartnerCourseInput, options?: Parameters<typeof customFetch>[1]): Promise<ExamSessionResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ExamSessionResult>(getSavePartnerCourseUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(partnerCourseInput)
+  }
+);}
+
+
+
+
+
+export const getSavePartnerCourseMutationKey = () => ['savePartnerCourse'] as const;
+
+export const getSavePartnerCourseMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePartnerCourse>>, TError,SavePartnerCourseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof savePartnerCourse>>, TError,SavePartnerCourseMutationVariables, TContext> => {
+
+const mutationKey = getSavePartnerCourseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof savePartnerCourse>>, SavePartnerCourseMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  savePartnerCourse(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SavePartnerCourseMutationResult = NonNullable<Awaited<ReturnType<typeof savePartnerCourse>>>
+    export type SavePartnerCourseMutationBody = BodyType<PartnerCourseInput>
+    export type SavePartnerCourseMutationError = ErrorType<unknown>
+    export type SavePartnerCourseMutationVariables = {id: string;data: BodyType<PartnerCourseInput>}
+
+    /**
+ * @summary Add or change a course link (Super Admin)
+ */
+export const useSavePartnerCourse = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePartnerCourse>>, TError,SavePartnerCourseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof savePartnerCourse>>,
+        TError,
+        SavePartnerCourseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSavePartnerCourseMutationOptions(options));
+    }
 
 export const getGetAdGateUrl = (params: GetAdGateParams,) => {
   const normalizedParams = new URLSearchParams();

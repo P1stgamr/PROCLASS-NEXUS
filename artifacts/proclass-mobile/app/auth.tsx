@@ -6,10 +6,9 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Google from 'expo-auth-session/providers/google';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { useColors } from '@/hooks/useColors';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth, type SignupRole } from '@/context/AuthContext';
 import { Chip, GlassCard, PrimaryButton } from '@/components/UI';
 
-const GRADES = ['8', '9', '10', 'SSC', 'HSC'];
 const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
 const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID?.trim();
 const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
@@ -171,34 +170,52 @@ export default function AuthScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [grade, setGrade] = useState('SSC');
+  const [role, setRole] = useState<SignupRole>('student');
+  // Set while this screen is signing in, so it can choose where to go next.
+  const signingIn = useRef(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [googleError, setGoogleError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (currentUser) {
+    if (currentUser && !signingIn.current) {
       router.replace('/(tabs)');
     }
   }, [currentUser, router]);
+
+  const goNext = useCallback(
+    (isNewAccount: boolean) => {
+      router.replace('/(tabs)');
+      // New accounts get the profile form; it can be skipped.
+      if (isNewAccount) router.push('/edit-profile' as never);
+    },
+    [router],
+  );
 
   const handleGoogleSignIn = useCallback(async (idToken: string) => {
     setError(null);
     setGoogleError(null);
     try {
-      await signInWithGoogle(idToken);
-      router.replace('/(tabs)');
+      signingIn.current = true;
+      goNext(await signInWithGoogle(idToken, role));
     } catch (err) {
+      signingIn.current = false;
       setGoogleError(err instanceof Error ? err.message : 'Google দিয়ে সাইন-ইন করা যায়নি।');
       throw err;
     }
-  }, [router, signInWithGoogle]);
+  }, [goNext, role, signInWithGoogle]);
 
   const handleGooglePopupSignIn = useCallback(async () => {
     setError(null);
     setGoogleError(null);
-    await signInWithGooglePopup();
-  }, [signInWithGooglePopup]);
+    signingIn.current = true;
+    try {
+      goNext(await signInWithGooglePopup(role));
+    } catch (err) {
+      signingIn.current = false;
+      throw err;
+    }
+  }, [goNext, role, signInWithGooglePopup]);
 
   const handleGoogleError = useCallback((message: string) => {
     setGoogleError(message);
@@ -215,14 +232,16 @@ export default function AuthScreen() {
     }
     setLoading(true);
     setError(null);
+    signingIn.current = true;
     try {
       if (mode === 'login') {
         await signIn(email, password);
       } else {
-        await signUp({ name, email, password, grade });
+        await signUp({ name, email, password, role });
       }
-      router.replace('/(tabs)');
+      goNext(mode === 'signup');
     } catch (err: any) {
+      signingIn.current = false;
       setError(err?.message || 'Authentication failed.');
     } finally {
       setLoading(false);
@@ -247,11 +266,19 @@ export default function AuthScreen() {
           TaskMint Pro
         </Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          {mode === 'login' ? 'আপনার অ্যাকাউন্টে সাইন ইন করুন' : 'নতুন স্টুডেন্ট অ্যাকাউন্ট খুলুন'}
+          {mode === 'login' ? 'আপনার অ্যাকাউন্টে সাইন ইন করুন' : 'নতুন অ্যাকাউন্ট খুলুন'}
         </Text>
       </View>
 
       <GlassCard style={{ gap: 12 }}>
+        <Text style={[styles.roleHint, { color: colors.mutedForeground }]}>
+          আপনি কে? (নতুন অ্যাকাউন্টের জন্য)
+        </Text>
+        <View style={styles.roleRow}>
+          <Chip label="Student" active={role === 'student'} onPress={() => setRole('student')} />
+          <Chip label="Teacher" active={role === 'teacher'} onPress={() => setRole('teacher')} />
+        </View>
+
         {Platform.OS === 'web' ? (
           <WebGoogleSignInButton
             onPopupSignIn={handleGooglePopupSignIn}
@@ -344,19 +371,6 @@ export default function AuthScreen() {
           ]}
         />
 
-        {mode === 'signup' ? (
-          <View style={styles.gradeRow}>
-            {GRADES.map((g) => (
-              <Chip
-                key={g}
-                label={g === 'SSC' || g === 'HSC' ? g : `Class ${g}`}
-                active={grade === g}
-                onPress={() => setGrade(g)}
-              />
-            ))}
-          </View>
-        ) : null}
-
         {error ? (
           <Text style={[styles.errorText, { color: colors.destructive }]}>
             {error}
@@ -409,7 +423,8 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
   },
-  gradeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  roleRow: { flexDirection: 'row', gap: 8 },
+  roleHint: { fontFamily: 'Inter_500Medium', fontSize: 12 },
   errorText: { fontFamily: 'Inter_500Medium', fontSize: 12 },
   switchBtn: { alignItems: 'center', paddingVertical: 8 },
   switchText: { fontFamily: 'Inter_600SemiBold', fontSize: 13 },

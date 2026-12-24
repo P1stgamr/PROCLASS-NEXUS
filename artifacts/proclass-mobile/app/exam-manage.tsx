@@ -151,7 +151,10 @@ export default function ExamManageScreen() {
       ) : null}
 
       {isSuper ? (
-        <PrimaryButton title="Ad ও Campaign নিয়ন্ত্রণ" icon="gift" onPress={() => router.push('/ad-manage' as never)} />
+        <>
+          <PrimaryButton title="Ad ও Campaign নিয়ন্ত্রণ" icon="gift" onPress={() => router.push('/ad-manage' as never)} />
+          <PrimaryButton title="অন্য Academy-র course যোগ করুন" icon="link" onPress={() => router.push('/partner-courses' as never)} />
+        </>
       ) : null}
 
       {isSuper ? (

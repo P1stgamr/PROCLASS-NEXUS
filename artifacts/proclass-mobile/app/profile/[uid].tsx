@@ -22,6 +22,7 @@ type PublicProfile = {
   bio?: string;
   userNo?: string;
   username?: string;
+  schoolName?: string;
   photoURL?: string;
 };
 
@@ -80,7 +81,8 @@ export default function PublicProfileScreen() {
         <Text style={[styles.name, { color: colors.foreground }]}>{profile.name || 'Student'}</Text>
         {profile.username ? <Text style={[styles.username, { color: colors.primary }]}>@{profile.username}</Text> : null}
         <Text style={[styles.meta, { color: colors.mutedForeground }]}>
-          {profile.grade ? `Class ${profile.grade}` : profile.role || 'Student'}
+          {profile.role === 'teacher' ? 'Teacher' : profile.grade ? `Class ${profile.grade}` : profile.role || 'Student'}
+          {profile.schoolName ? ` · ${profile.schoolName}` : ''}
           {profile.userNo ? ` · ${profile.userNo}` : ''}
         </Text>
         <View style={styles.badges}>

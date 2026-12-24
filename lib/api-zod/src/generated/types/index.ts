@@ -72,4 +72,7 @@ export * from './notificationActionResult';
 export * from './notificationSendInput';
 export * from './notificationSendInputType';
 export * from './notificationSendResult';
+export * from './partnerCourse';
+export * from './partnerCourseInput';
+export * from './partnerCourseList';
 export * from './pushTokenInput';

@@ -3,6 +3,7 @@ import { after, before, test } from "node:test";
 import express from "express";
 import router from "../src/routes/exams";
 import adsRouter from "../src/routes/ads";
+import partnerRouter from "../src/routes/partnerCourses";
 import { EXAM_SUPER_ADMIN_UID as SUPER } from "../src/lib/examLogic";
 import { store } from "./fakeAdmin";
 
@@ -17,6 +18,7 @@ const app = express();
 app.use(express.json());
 app.use(router);
 app.use(adsRouter);
+app.use(partnerRouter);
 let server: any;
 let base = "";
 before(() => new Promise<void>((done) => {
@@ -134,4 +136,15 @@ test("a campaign reward is paid once, after the target", async () => {
   const results = await Promise.all([claim(), claim()]);
   assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
   assert.equal(store.users.s2.coins, 15);
+});
+
+test("only the Super Admin adds course links; students see the active ones", async () => {
+  const course = { title: "C", academy: "A", imageUrl: "", linkUrl: "https://example.com/c", active: true };
+  const save = (uid: string, body: unknown) => call(uid, "PUT", "/partner-courses/new", body);
+  assert.equal((await save("adm", course)).status, 403);
+  assert.equal((await save(SUPER, { ...course, linkUrl: "javascript:alert(1)" })).status, 400);
+  assert.equal((await save(SUPER, course)).status, 200);
+  assert.equal((await save(SUPER, { ...course, active: false })).status, 200);
+  assert.equal((await call("s1", "GET", "/partner-courses")).data.courses.length, 1);
+  assert.equal((await call(SUPER, "GET", "/partner-courses")).data.courses.length, 2);
 });
