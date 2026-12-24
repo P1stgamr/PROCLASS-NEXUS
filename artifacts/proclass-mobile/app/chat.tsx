@@ -9,7 +9,7 @@ import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
 import { isMobileStudent } from '@/lib/roles';
-import { EmptyState } from '@/components/UI';
+import { EmptyState, StackHeader } from '@/components/UI';
 
 const CHANNELS = [
   { id: 'general', label: 'General', detail: 'Open conversation' },
@@ -95,15 +95,7 @@ export default function CommunityChatScreen() {
 
   return (
     <KeyboardAvoidingView style={[styles.root, { backgroundColor: colors.background }]} behavior="padding" keyboardVerticalOffset={0}>
-      <View style={[styles.header, { borderBottomColor: colors.borderSubtle, paddingTop: (Platform.OS === 'web' ? 67 : insets.top) + 8 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
-          <Feather name="arrow-left" size={20} color={colors.foreground} />
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: colors.foreground }]}>Community Chat</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{channel.detail}</Text>
-        </View>
-      </View>
+      <StackHeader title="Community Chat" subtitle={channel.detail} onBack={() => router.back()} />
       <FlatList
         accessibilityLabel={`${channel.label} conversation`}
         data={messages}
@@ -161,24 +153,20 @@ export default function CommunityChatScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
-  header: { minHeight: 82, paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1 },
-  back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 18 },
-  subtitle: { fontFamily: 'Inter_400Regular', fontSize: 11, marginTop: 2 },
   messages: { flexGrow: 1, paddingHorizontal: 16, paddingVertical: 18, gap: 10, justifyContent: 'flex-end' },
   messageRow: { flexDirection: 'row', justifyContent: 'flex-start' },
   messageMine: { justifyContent: 'flex-end' },
   bubble: { maxWidth: '84%', borderRadius: 18, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 11, gap: 5 },
-  sender: { fontFamily: 'Inter_600SemiBold', fontSize: 10 },
-  messageText: { fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 18 },
-  time: { fontFamily: 'Inter_400Regular', fontSize: 9, alignSelf: 'flex-end' },
-  empty: { fontFamily: 'Inter_400Regular', fontSize: 13, textAlign: 'center', marginTop: 28 },
-  error: { paddingHorizontal: 14, paddingVertical: 5, fontFamily: 'Inter_500Medium', fontSize: 11 },
+  sender: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 14, lineHeight: 21 },
+  messageText: { fontFamily: 'HindSiliguri_400Regular', fontSize: 16, lineHeight: 25 },
+  time: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21, alignSelf: 'flex-end' },
+  empty: { fontFamily: 'HindSiliguri_400Regular', fontSize: 16, lineHeight: 25, textAlign: 'center', marginTop: 28 },
+  error: { paddingHorizontal: 14, paddingVertical: 5, fontFamily: 'HindSiliguri_500Medium', fontSize: 14, lineHeight: 21 },
   composer: { borderTopWidth: 1, paddingHorizontal: 14, paddingTop: 11, gap: 9 },
   channelRow: { flexDirection: 'row', gap: 7 },
   channelChip: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, paddingHorizontal: 5, borderRadius: 999, borderWidth: 1 },
-  channelText: { fontFamily: 'Inter_600SemiBold', fontSize: 10 },
+  channelText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 14, lineHeight: 21 },
   inputRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  input: { flex: 1, minHeight: 44, borderWidth: 1, borderRadius: 14, paddingHorizontal: 13, fontFamily: 'Inter_400Regular', fontSize: 13 },
+  input: { flex: 1, minHeight: 44, borderWidth: 1, borderRadius: 14, paddingHorizontal: 13, fontFamily: 'HindSiliguri_400Regular', fontSize: 14 },
   send: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 });

@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "@expo-google-fonts/inter": "^0.4.0",
+    "@expo-google-fonts/anek-bangla": "^0.4.1",
+    "@expo-google-fonts/hind-siliguri": "^0.4.1",
     "@stardazed/streams-text-encoding": "^1.0.2",
     "@tanstack/react-query": "catalog:",
     "@types/react": "~19.3.0",

@@ -1,61 +1,73 @@
+/**
+ * "Nakshi night": river-teal cloth, marigold thread, cream paper.
+ * Every surface keeps the teal undertone so nothing falls back to grey.
+ */
 const darkPalette = {
   // Legacy aliases
-  text: '#f8fafc',
-  tint: '#7c3aed',
+  text: '#FBF3E1',
+  tint: '#FFBF3F',
 
-  // Core surfaces matched to the PROCLASS NEXUS app brand
-  background: '#080809',
-  foreground: '#f8fafc',
+  // Cloth
+  background: '#0A2125',
+  foreground: '#FBF3E1',
 
-  // Cards / elevated surfaces
-  card: '#0f0f11',
-  cardElevated: '#17171a',
-  cardForeground: '#f8fafc',
+  // Raised cloth
+  card: '#12333A',
+  cardElevated: '#1A434B',
+  cardForeground: '#FBF3E1',
 
-  // Primary & Secondary brand colors
-  primary: '#7c3aed',
-  primarySoft: 'rgba(124, 58, 237, 0.16)',
-  primaryBorder: 'rgba(124, 58, 237, 0.34)',
-  primaryForeground: '#f8fafc',
+  // Marigold thread: the one loud colour
+  primary: '#FFBF3F',
+  primaryEdge: '#D08F1B',
+  primarySoft: 'rgba(255, 191, 63, 0.15)',
+  primaryBorder: 'rgba(255, 191, 63, 0.5)',
+  primaryForeground: '#1B2414',
 
-  secondary: '#3b82f6',
-  secondarySoft: 'rgba(59, 130, 246, 0.16)',
-  secondaryForeground: '#f8fafc',
+  // Jade thread: links and secondary information
+  secondary: '#86DFC6',
+  secondarySoft: 'rgba(134, 223, 198, 0.15)',
+  secondaryForeground: '#0A2125',
 
   // Muted / subdued elements
-  muted: '#1f1f23',
-  mutedForeground: '#77777f',
+  muted: '#1D444B',
+  mutedForeground: '#B1C6C2',
 
-  // Accent highlights
-  accent: '#4f46e5',
-  accentForeground: '#f8fafc',
+  // Coral thread
+  accent: '#FF9770',
+  accentSoft: 'rgba(255, 151, 112, 0.16)',
+  accentForeground: '#2B130A',
+
+  // Cream paper: selected states and covers
+  paper: '#F8EACB',
+  paperForeground: '#0F2A2E',
 
   // Semantic accents
-  gold: '#f59e0b',
-  goldSoft: 'rgba(245, 158, 11, 0.16)',
-  goldBorder: 'rgba(245, 158, 11, 0.3)',
-  success: '#22c55e',
-  successSoft: 'rgba(34, 197, 94, 0.16)',
-  successBorder: 'rgba(34, 197, 94, 0.3)',
-  streak: '#f97316',
-  streakSoft: 'rgba(249, 115, 22, 0.16)',
+  gold: '#FFD98A',
+  goldSoft: 'rgba(255, 217, 138, 0.14)',
+  goldBorder: 'rgba(255, 217, 138, 0.42)',
+  success: '#7FE0A4',
+  successSoft: 'rgba(127, 224, 164, 0.15)',
+  successBorder: 'rgba(127, 224, 164, 0.4)',
+  streak: '#FF9770',
+  streakSoft: 'rgba(255, 151, 112, 0.16)',
 
   // Destructive actions
-  destructive: '#ef4444',
-  destructiveSoft: 'rgba(239, 68, 68, 0.16)',
-  destructiveForeground: '#f8fafc',
+  destructive: '#FF8585',
+  destructiveSoft: 'rgba(255, 133, 133, 0.15)',
+  destructiveForeground: '#2B0A0E',
 
-  // Borders and inputs
-  border: '#1f1f23',
-  borderSubtle: 'rgba(255, 255, 255, 0.08)',
-  input: '#1f1f23',
-  surfaceGlass: 'rgba(255, 255, 255, 0.045)',
+  // Borders, stitches and inputs
+  border: '#28535B',
+  borderSubtle: 'rgba(251, 243, 225, 0.17)',
+  stitch: 'rgba(251, 243, 225, 0.34)',
+  input: '#0C292E',
+  surfaceGlass: 'rgba(251, 243, 225, 0.07)',
 };
 
 const colors = {
   light: darkPalette,
   dark: darkPalette,
-  radius: 14,
+  radius: 16,
 };
 
 export default colors;

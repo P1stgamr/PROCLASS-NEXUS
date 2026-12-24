@@ -15,6 +15,8 @@ import { db, DEFAULT_COIN_TO_TAKA_RATE } from '@/lib/firebase';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
+import { ArtPatch } from '@/components/Kantha';
+import { art } from '@/constants/art';
 import { EmptyState, GlassCard, ListRow, PrimaryButton, ScreenHeader, SectionHeader } from '@/components/UI';
 
 const WITHDRAW_STATUS: Record<string, string> = {
@@ -127,6 +129,7 @@ export default function ProfileWalletScreen() {
         {!currentUser ? (
           <EmptyState
             icon="user"
+            image={art.wallet}
             title="ওয়ালেট দেখতে sign in করুন"
             subtitle="আপনার coin, প্রোফাইল ও withdrawal এক জায়গায়।"
             actionLabel="Sign in"
@@ -142,10 +145,10 @@ export default function ProfileWalletScreen() {
         ) : (
           <View style={styles.stack}>
             {/* Profile Card */}
-            <GlassCard>
+            <View style={styles.identity}>
               <View style={styles.profileRow}>
-                <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
-                  <Text style={[styles.avatarText, { color: colors.primary }]}>
+                <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
+                  <Text style={[styles.avatarText, { color: colors.accentForeground }]}>
                     {(userProfile?.name || 'S').charAt(0).toUpperCase()}
                   </Text>
                 </View>
@@ -162,20 +165,23 @@ export default function ProfileWalletScreen() {
                   </Text>
                 </View>
               </View>
-            </GlassCard>
+            </View>
 
             {/* Wallet Summary */}
-            <GlassCard style={{ borderColor: colors.primaryBorder }}>
-              <Text style={[styles.walletLabel, { color: colors.mutedForeground }]}>
-                বর্তমান balance
-              </Text>
-              <Text style={[styles.walletValue, { color: colors.foreground }]}>
-                {coins.toLocaleString()} coin
-              </Text>
-              <Text style={[styles.walletSub, { color: colors.success }]}>
-                ≈ ৳{(coins / coinToTakaRate).toFixed(2)} ({coinToTakaRate} coin = ৳1) · মোট আয়: {totalEarned.toLocaleString()}
-              </Text>
-            </GlassCard>
+            <ArtPatch source={art.wallet} style={styles.wallet}>
+              <View style={styles.walletCopy}>
+                <Text style={[styles.walletLabel, { color: colors.foreground }]}>বর্তমান balance</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.walletValue, { color: colors.primary }]}>
+                  {coins.toLocaleString()}
+                </Text>
+                <Text style={[styles.walletTaka, { color: colors.foreground }]}>
+                  coin ≈ ৳{(coins / coinToTakaRate).toFixed(2)}
+                </Text>
+                <Text style={[styles.walletSub, { color: colors.foreground }]}>
+                  {coinToTakaRate} coin = ৳1{'\n'}মোট আয়: {totalEarned.toLocaleString()}
+                </Text>
+              </View>
+            </ArtPatch>
 
             {/* bKash Withdrawal Form */}
             <SectionHeader title="বিকাশে withdrawal" />
@@ -284,24 +290,28 @@ export default function ProfileWalletScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { paddingHorizontal: 18, gap: 18 },
-  stack: { gap: 12 },
+  stack: { gap: 14 },
+  identity: { paddingVertical: 4 },
+  wallet: { marginBottom: 14 },
+  walletCopy: { width: '56%' },
+  walletTaka: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 17, lineHeight: 26 },
   profileRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  avatar: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontFamily: 'Inter_700Bold', fontSize: 24 },
-  name: { fontFamily: 'Inter_700Bold', fontSize: 18 },
-  email: { fontFamily: 'Inter_400Regular', fontSize: 13, marginTop: 2 },
-  meta: { fontFamily: 'Inter_600SemiBold', fontSize: 12, marginTop: 4 },
-  walletLabel: { fontFamily: 'Inter_400Regular', fontSize: 13 },
-  walletValue: { fontFamily: 'Inter_700Bold', fontSize: 32, marginTop: 4 },
-  walletSub: { fontFamily: 'Inter_500Medium', fontSize: 12, marginTop: 4, lineHeight: 18 },
+  avatar: { width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontFamily: 'AnekBangla_800ExtraBold', fontSize: 30, lineHeight: 42 },
+  name: { fontFamily: 'AnekBangla_700Bold', fontSize: 23, lineHeight: 34 },
+  email: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21, marginTop: 2 },
+  meta: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 13, lineHeight: 20, marginTop: 4 },
+  walletLabel: { fontFamily: 'HindSiliguri_500Medium', fontSize: 15, lineHeight: 23 },
+  walletValue: { fontFamily: 'AnekBangla_800ExtraBold', fontSize: 46, lineHeight: 64 },
+  walletSub: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 22, marginTop: 8 },
   input: {
     minHeight: 48,
     borderRadius: 14,
     borderWidth: 1,
     paddingHorizontal: 14,
-    fontFamily: 'Inter_400Regular',
-    fontSize: 14,
+    fontFamily: 'HindSiliguri_400Regular',
+    fontSize: 15,
   },
-  rateHint: { fontFamily: 'Inter_500Medium', fontSize: 12 },
-  statusText: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
+  rateHint: { fontFamily: 'HindSiliguri_500Medium', fontSize: 13, lineHeight: 20 },
+  statusText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 13, lineHeight: 20 },
 });

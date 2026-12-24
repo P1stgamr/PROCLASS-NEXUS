@@ -157,9 +157,9 @@ export default function EditProfileScreen() {
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   content: { padding: 18, gap: 12 },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 22 },
-  label: { fontFamily: 'Inter_500Medium', fontSize: 12 },
-  input: { height: 48, borderRadius: 12, paddingHorizontal: 13, fontFamily: 'Inter_400Regular', fontSize: 14 },
+  title: { fontFamily: 'AnekBangla_700Bold', fontSize: 22, lineHeight: 31 },
+  label: { fontFamily: 'HindSiliguri_500Medium', fontSize: 13, lineHeight: 20 },
+  input: { height: 48, borderRadius: 12, paddingHorizontal: 13, fontFamily: 'HindSiliguri_400Regular', fontSize: 15 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  skip: { fontFamily: 'Inter_600SemiBold', fontSize: 14, textAlign: 'center', padding: 10 },
+  skip: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 15, lineHeight: 23, textAlign: 'center', padding: 10 },
 });

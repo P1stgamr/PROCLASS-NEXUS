@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Platform,
   RefreshControl,
@@ -10,7 +9,6 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Image } from 'expo-image';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { off, onValue, ref } from 'firebase/database';
@@ -18,7 +16,8 @@ import { db } from '@/lib/firebase';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
-import { Chip, EmptyState, GlassCard } from '@/components/UI';
+import { Chip, EmptyState, GlassCard, ScreenHeader, SkeletonList } from '@/components/UI';
+import { CourseCover } from '@/components/Kantha';
 import { AdGate } from '@/components/Ads';
 import { PartnerCourses } from '@/components/PartnerCourses';
 
@@ -98,21 +97,13 @@ function CoursesScreenContent() {
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View
-        style={[
-          styles.header,
-          {
-            paddingTop: topInset + 12,
-            borderBottomColor: colors.borderSubtle,
-          },
-        ]}
+        style={[styles.header, { paddingTop: topInset + 12 }]}
       >
-        <Text style={[styles.title, { color: colors.foreground }]}>Courses</Text>
-        <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          {courses.length} courses available
-        </Text>
+        <ScreenHeader title="কোর্স" subtitle={courses.length > 0 ? `${courses.length} courses available` : 'SSC, HSC, Programming ও Olympiad কোর্স'} />
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
+          style={styles.filters}
           contentContainerStyle={styles.filterRow}
         >
           {FILTERS.map((f) => (
@@ -151,8 +142,8 @@ function CoursesScreenContent() {
           onAction={() => setRefreshKey((key) => key + 1)}
         />
       ) : loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+        <View style={styles.listContent}>
+          <SkeletonList rows={4} height={132} />
         </View>
       ) : (
         <FlatList
@@ -193,77 +184,30 @@ function CoursesScreenContent() {
                   })
                 }
               >
-                <View style={styles.courseRow}>
-                  {item.thumbnail ? (
-                    <Image
-                      source={{ uri: item.thumbnail }}
-                      style={styles.thumb}
-                      contentFit="cover"
+                <CourseCover id={item.id} title={item.title} thumbnail={item.thumbnail} style={styles.cover} />
+                <View style={styles.courseMeta}>
+                  <Text numberOfLines={2} style={[styles.courseTitle, { color: colors.foreground }]}>
+                    {item.title}
+                  </Text>
+                  <Text numberOfLines={2} style={[styles.courseDesc, { color: colors.mutedForeground }]}>
+                    {item.desc || item.description || 'Structured course lessons'}
+                  </Text>
+                  <View style={styles.authorRow}>
+                    <Feather
+                      name={isCommunity ? 'users' : 'shield'}
+                      size={14}
+                      color={isCommunity ? colors.secondary : colors.primary}
                     />
-                  ) : (
-                    <View
-                      style={[
-                        styles.thumbPlaceholder,
-                        { backgroundColor: colors.primarySoft },
-                      ]}
-                    >
-                      <Feather name="book-open" size={22} color={colors.primary} />
-                    </View>
-                  )}
-
-                  <View style={styles.courseMeta}>
-                    <View style={styles.titleRow}>
-                      <Text
-                        numberOfLines={1}
-                        style={[styles.courseTitle, { color: colors.foreground }]}
-                      >
-                        {item.title}
-                      </Text>
-                      <View
-                        style={[
-                          styles.badge,
-                          {
-                            backgroundColor: isFree
-                              ? colors.successSoft
-                              : colors.goldSoft,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.badgeText,
-                            { color: isFree ? colors.success : colors.gold },
-                          ]}
-                        >
-                          {isFree ? 'Free' : `৳${item.price}`}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <Text
-                      numberOfLines={2}
-                      style={[styles.courseDesc, { color: colors.mutedForeground }]}
-                    >
-                      {item.desc || item.description || 'Structured course lessons'}
+                    <Text numberOfLines={1} style={[styles.authorText, { color: colors.mutedForeground }]}>
+                      {isCommunity
+                        ? item.communityName || item.instructor || 'Academy course'
+                        : 'Platform course'}
+                      {item.lessons ? ` · ${item.lessons} lessons` : ''}
                     </Text>
-
-                    <View style={styles.authorRow}>
-                      <Feather
-                        name={isCommunity ? 'users' : 'shield'}
-                        size={12}
-                        color={isCommunity ? colors.secondary : colors.primary}
-                      />
-                      <Text
-                        numberOfLines={1}
-                        style={[styles.authorText, { color: colors.mutedForeground }]}
-                      >
-                        {isCommunity
-                          ? item.communityName || item.instructor || 'Academy course'
-                          : 'Platform course'}
-                        {item.lessons ? ` · ${item.lessons} lessons` : ''}
-                      </Text>
-                    </View>
                   </View>
+                  <Text style={[styles.price, { color: isFree ? colors.success : colors.gold }]}>
+                    {isFree ? 'Free' : `৳${item.price}`}
+                  </Text>
                 </View>
               </GlassCard>
             );
@@ -276,39 +220,18 @@ function CoursesScreenContent() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: {
-    paddingHorizontal: 18,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-  },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 24 },
-  subtitle: { fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 },
-  filterRow: { gap: 8, paddingTop: 12, paddingBottom: 2 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  listContent: { padding: 18, gap: 12, paddingBottom: 112 },
-  courseCard: { padding: 14 },
-  courseRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  thumb: { width: 68, height: 68, borderRadius: 14 },
-  thumbPlaceholder: {
-    width: 68,
-    height: 68,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  courseMeta: { flex: 1, gap: 4 },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  courseTitle: { fontFamily: 'Inter_700Bold', fontSize: 15, flex: 1 },
-  badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
-  badgeText: { fontFamily: 'Inter_700Bold', fontSize: 11 },
-  courseDesc: { fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 17 },
-  authorRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
-  authorText: { fontFamily: 'Inter_500Medium', fontSize: 11, flex: 1 },
+  header: { paddingHorizontal: 18, paddingBottom: 6 },
+  filters: { marginHorizontal: -18 },
+  filterRow: { gap: 8, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 8 },
+  listContent: { padding: 18, paddingTop: 10, gap: 12, paddingBottom: 112 },
+  courseCard: { flexDirection: 'row', gap: 16, padding: 12 },
+  cover: { width: 104, minHeight: 132 },
+  courseMeta: { flex: 1, gap: 3, paddingVertical: 4 },
+  courseTitle: { fontFamily: 'AnekBangla_700Bold', fontSize: 18, lineHeight: 26 },
+  courseDesc: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21 },
+  authorRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  authorText: { flex: 1, fontFamily: 'HindSiliguri_500Medium', fontSize: 13, lineHeight: 20 },
+  price: { fontFamily: 'AnekBangla_700Bold', fontSize: 18, lineHeight: 27 },
 });
 
 export default function CoursesScreen() {

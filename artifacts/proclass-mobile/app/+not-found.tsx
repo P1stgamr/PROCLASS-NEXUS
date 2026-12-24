@@ -31,14 +31,14 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: 20, lineHeight: 30,
+    fontFamily: 'AnekBangla_700Bold',
   },
   link: {
     marginTop: 15,
     paddingVertical: 15,
   },
   linkText: {
-    fontSize: 14,
+    fontFamily: 'HindSiliguri_600SemiBold', fontSize: 16, lineHeight: 25,
   },
 });

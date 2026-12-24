@@ -185,7 +185,7 @@ export default function ExamRunnerScreen() {
           ].map((line) => (
             <View key={line} style={styles.reviewRow}>
               <Feather name="info" size={15} color={colors.secondary} />
-              <Text style={[styles.meta, text, { flex: 1, lineHeight: 20 }]}>{line}</Text>
+              <Text style={[styles.meta, text, { flex: 1 }]}>{line}</Text>
             </View>
           ))}
         </GlassCard>
@@ -243,9 +243,9 @@ export default function ExamRunnerScreen() {
             ]}
           >
             <View style={[styles.letter, { backgroundColor: active ? colors.primary : colors.muted }]}>
-              <Text style={[styles.option, text]}>{LETTERS[i] ?? i + 1}</Text>
+              <Text style={[styles.option, { color: active ? colors.primaryForeground : colors.foreground }]}>{LETTERS[i] ?? i + 1}</Text>
             </View>
-            <Text style={[styles.option, text, { flex: 1 }]}>{option}</Text>
+            <Text style={[styles.choiceText, text, { flex: 1 }]}>{option}</Text>
           </Pressable>
         );
       })}
@@ -272,7 +272,7 @@ export default function ExamRunnerScreen() {
               },
             ]}
           >
-            <Text style={[styles.meta, text]}>{i + 1}</Text>
+            <Text style={[styles.meta, { color: answers[item.id] !== undefined ? colors.primaryForeground : colors.foreground }]}>{i + 1}</Text>
           </Pressable>
         ))}
       </View>
@@ -299,14 +299,15 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   content: { padding: 18, gap: 14 },
   summary: { alignItems: 'center', gap: 8 },
-  score: { fontFamily: 'Inter_700Bold', fontSize: 40 },
+  score: { fontFamily: 'AnekBangla_700Bold', fontSize: 40, lineHeight: 56 },
   stats: { flexDirection: 'row', alignSelf: 'stretch' },
   stat: { flex: 1, alignItems: 'center', gap: 2 },
-  statValue: { fontFamily: 'Inter_700Bold', fontSize: 20 },
-  heading: { fontFamily: 'Inter_700Bold', fontSize: 18 },
-  meta: { fontFamily: 'Inter_400Regular', fontSize: 13 },
-  option: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
-  question: { fontFamily: 'Inter_700Bold', fontSize: 19, lineHeight: 28 },
+  statValue: { fontFamily: 'AnekBangla_700Bold', fontSize: 20, lineHeight: 30 },
+  heading: { fontFamily: 'AnekBangla_700Bold', fontSize: 18, lineHeight: 27 },
+  meta: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21 },
+  option: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 15, lineHeight: 23 },
+  question: { fontFamily: 'AnekBangla_700Bold', fontSize: 22, lineHeight: 33 },
+  choiceText: { fontFamily: 'HindSiliguri_500Medium', fontSize: 17, lineHeight: 26 },
   reviewRow: { flexDirection: 'row', gap: 9, alignItems: 'flex-start' },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   timer: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },

@@ -223,8 +223,8 @@ const styles = StyleSheet.create({
   stack: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  input: { minHeight: 46, borderRadius: 12, paddingHorizontal: 13, fontFamily: 'Inter_400Regular', fontSize: 14 },
-  label: { fontFamily: 'Inter_600SemiBold', fontSize: 13 },
-  meta: { fontFamily: 'Inter_400Regular', fontSize: 12 },
+  input: { minHeight: 46, borderRadius: 12, paddingHorizontal: 13, fontFamily: 'HindSiliguri_400Regular', fontSize: 15 },
+  label: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 14, lineHeight: 21 },
+  meta: { fontFamily: 'HindSiliguri_400Regular', fontSize: 13, lineHeight: 20 },
   iconButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 });

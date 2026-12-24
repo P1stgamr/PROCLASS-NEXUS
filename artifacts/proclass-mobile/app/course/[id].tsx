@@ -25,6 +25,7 @@ import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
 import { EmptyState, GlassCard, PrimaryButton, SectionHeader } from '@/components/UI';
+import { CourseCover, StitchedEdge } from '@/components/Kantha';
 import { AdGate } from '@/components/Ads';
 
 function CourseDetailScreenContent() {
@@ -204,9 +205,13 @@ function CourseDetailScreenContent() {
           style={styles.heroImage}
           contentFit="cover"
         />
-      ) : null}
+      ) : (
+        <CourseCover id={course.id} style={styles.heroImage} title={
+          isCommunity ? course.communityName || 'Academy Course' : 'PROCLASS NEXUS'
+        } />
+      )}
 
-      <GlassCard style={{ gap: 10 }}>
+      <View style={{ gap: 12 }}>
         <View style={styles.rowBetween}>
           <View
             style={[
@@ -240,7 +245,7 @@ function CourseDetailScreenContent() {
         {communityPending ? (
           <View style={[styles.pendingBox, { backgroundColor: colors.goldSoft }]}>
             <Feather name="clock" size={16} color={colors.gold} />
-            <Text style={[styles.statusText, { color: colors.foreground }]}>This community course is waiting for approval and is not open for enrollment yet.</Text>
+            <Text style={[styles.statusText, { color: colors.foreground, flex: 1 }]}>This community course is waiting for approval and is not open for enrollment yet.</Text>
           </View>
         ) : isCommunity && !enrolled ? (
           isFree ? (
@@ -251,7 +256,8 @@ function CourseDetailScreenContent() {
               onPress={handleFreeEnroll}
             />
           ) : (
-            <View style={{ gap: 10, marginTop: 6 }}>
+            <View style={[styles.payCard, { backgroundColor: colors.card }]}>
+              <StitchedEdge radius={16} />
               <Text style={[styles.payHint, { color: colors.foreground }]}>
                 bKash নম্বর {BKASH_NUMBER}-এ ৳{price} পাঠিয়ে নিচে তথ্য দিন:
               </Text>
@@ -295,9 +301,11 @@ function CourseDetailScreenContent() {
         ) : null}
 
         {!isCommunity && course.type === 'premium' && !membershipActive ? (
-          <View style={[styles.pendingBox, { backgroundColor: colors.goldSoft }]}>
-            <Feather name="lock" size={16} color={colors.gold} />
-            <Text style={[styles.statusText, { color: colors.foreground, flex: 1 }]}>A current membership is required to access this platform course.</Text>
+          <View style={[styles.lockBox, { backgroundColor: colors.card }]}>
+            <View style={styles.modHead}>
+              <Feather name="lock" size={20} color={colors.gold} />
+              <Text style={[styles.statusText, { color: colors.foreground, flex: 1 }]}>A current membership is required to access this platform course.</Text>
+            </View>
             <PrimaryButton title="View plans" onPress={() => router.push('/membership' as never)} />
           </View>
         ) : null}
@@ -307,10 +315,10 @@ function CourseDetailScreenContent() {
             {statusMessage}
           </Text>
         ) : null}
-      </GlassCard>
+      </View>
 
       {isCommunity && enrolled ? (
-        <View style={{ marginTop: 18 }}>
+        <View style={{ marginTop: 30 }}>
           <SectionHeader title="Course Modules" />
           {contentQuery.isLoading ? (
             <ActivityIndicator color={colors.primary} />
@@ -324,9 +332,12 @@ function CourseDetailScreenContent() {
             <View style={{ gap: 12 }}>
               {modules.map((mod, mIdx) => (
                 <GlassCard key={`${mod.title}-${mIdx}`} style={{ gap: 10 }}>
-                  <Text style={[styles.modTitle, { color: colors.foreground }]}>
-                    {mIdx + 1}. {mod.title}
-                  </Text>
+                  <View style={styles.modHead}>
+                    <View style={[styles.modNumber, { backgroundColor: colors.primary }]}>
+                      <Text style={[styles.modNumberText, { color: colors.primaryForeground }]}>{mIdx + 1}</Text>
+                    </View>
+                    <Text style={[styles.modTitle, { color: colors.foreground }]}>{mod.title}</Text>
+                  </View>
                   {mod.lessons.map((lesson, lIdx) => (
                     <View
                       key={`${lesson.title}-${lIdx}`}
@@ -353,6 +364,7 @@ function CourseDetailScreenContent() {
                       ) : null}
                       {lesson.pdfUrl ? (
                         <PrimaryButton
+                          variant="quiet"
                           title="Open PDF"
                           icon="file-text"
                           onPress={() => WebBrowser.openBrowserAsync(lesson.pdfUrl!)}
@@ -374,33 +386,27 @@ function CourseDetailScreenContent() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
-  content: { padding: 18, paddingBottom: 60 },
-  heroImage: { width: '100%', height: 190, borderRadius: 20, marginBottom: 14 },
-  rowBetween: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  badgeText: { fontFamily: 'Inter_700Bold', fontSize: 12 },
-  meta: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 21, lineHeight: 28 },
-  desc: { fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 20 },
-  payHint: { fontFamily: 'Inter_500Medium', fontSize: 13 },
-  input: {
-    height: 46,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    fontFamily: 'Inter_400Regular',
-    fontSize: 14,
-  },
-  statusText: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
-  pendingBox: { borderRadius: 13, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  modTitle: { fontFamily: 'Inter_700Bold', fontSize: 15 },
-  lessonItem: { borderTopWidth: 1, paddingTop: 10, gap: 4 },
-  lessonTitle: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
-  lessonBody: { fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 18 },
+  content: { padding: 18, paddingTop: 8, paddingBottom: 60 },
+  heroImage: { width: '100%', height: 210, borderRadius: 24, marginBottom: 20 },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  badge: { paddingHorizontal: 14, paddingVertical: 4, borderRadius: 999 },
+  badgeText: { fontFamily: 'AnekBangla_700Bold', fontSize: 17, lineHeight: 26 },
+  meta: { flexShrink: 1, fontFamily: 'HindSiliguri_600SemiBold', fontSize: 14, lineHeight: 21, textAlign: 'right' },
+  title: { fontFamily: 'AnekBangla_800ExtraBold', fontSize: 28, lineHeight: 40 },
+  desc: { fontFamily: 'HindSiliguri_400Regular', fontSize: 16, lineHeight: 26 },
+  payCard: { gap: 12, marginTop: 6, borderRadius: 22, padding: 22 },
+  payHint: { fontFamily: 'HindSiliguri_500Medium', fontSize: 16, lineHeight: 25 },
+  input: { minHeight: 52, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, fontFamily: 'HindSiliguri_400Regular', fontSize: 16 },
+  statusText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 15, lineHeight: 23 },
+  pendingBox: { borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  lockBox: { borderRadius: 20, padding: 18, gap: 14 },
+  modHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  modNumber: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  modNumberText: { fontFamily: 'AnekBangla_700Bold', fontSize: 16, lineHeight: 24 },
+  modTitle: { flex: 1, fontFamily: 'AnekBangla_700Bold', fontSize: 18, lineHeight: 27 },
+  lessonItem: { borderTopWidth: 1, paddingTop: 12, gap: 4 },
+  lessonTitle: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 16, lineHeight: 25 },
+  lessonBody: { fontFamily: 'HindSiliguri_400Regular', fontSize: 15, lineHeight: 24 },
 });
 
 export default function CourseDetailScreen() {

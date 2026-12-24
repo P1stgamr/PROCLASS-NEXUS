@@ -115,9 +115,9 @@ const styles = StyleSheet.create({
   root: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
   panel: { width: '100%', maxWidth: 430, alignItems: 'center', paddingHorizontal: 24, paddingVertical: 28, borderRadius: 24, borderWidth: 1, gap: 12 },
   mark: { width: 56, height: 56, borderRadius: 19, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  eyebrow: { fontFamily: 'Inter_700Bold', fontSize: 10, letterSpacing: 1.6 },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 20, textAlign: 'center', letterSpacing: -0.3 },
-  detail: { fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 20, textAlign: 'center', maxWidth: 330 },
+  eyebrow: { fontFamily: 'AnekBangla_700Bold', fontSize: 12, lineHeight: 18, letterSpacing: 1.6 },
+  title: { fontFamily: 'AnekBangla_700Bold', fontSize: 20, lineHeight: 30, textAlign: 'center', },
+  detail: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21, textAlign: 'center', maxWidth: 330 },
   button: { minHeight: 48, width: '100%', paddingHorizontal: 18, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 6 },
-  buttonText: { fontFamily: 'Inter_600SemiBold', fontSize: 13 },
+  buttonText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 14, lineHeight: 21 },
 });

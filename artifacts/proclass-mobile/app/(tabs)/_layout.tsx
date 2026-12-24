@@ -1,16 +1,43 @@
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
-import { Feather } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Tabs } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import palette from '@/constants/colors';
+import { Stitch } from '@/components/Kantha';
+
+function TabIcon({
+  focused,
+  symbol,
+  icon,
+}: {
+  focused: boolean;
+  symbol: SymbolViewProps['name'];
+  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+}) {
+  const colors = useColors();
+  const tint = focused ? colors.primaryForeground : colors.mutedForeground;
+  return (
+    <View style={[styles.tabIcon, focused && { backgroundColor: colors.primary }]}>
+      {Platform.OS === 'ios' ? (
+        <SymbolView name={symbol} tintColor={tint} size={20} />
+      ) : (
+        <MaterialCommunityIcons name={icon} size={21} color={tint} />
+      )}
+    </View>
+  );
+}
 
 function NativeTabLayout() {
   return (
-    <NativeTabs>
+    <NativeTabs
+      tintColor={palette.dark.primary}
+      labelStyle={{ fontFamily: 'HindSiliguri_600SemiBold', fontSize: 11 }}
+    >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon
           sf={{ default: 'house', selected: 'house.fill' }}
@@ -58,83 +85,46 @@ function ClassicTabLayout() {
         headerShown: false,
         tabBarStyle: {
           position: 'absolute',
-          backgroundColor: isIOS ? 'transparent' : colors.background,
-          borderTopWidth: 1,
-          borderTopColor: colors.borderSubtle,
+          backgroundColor: isIOS ? 'transparent' : colors.input,
+          borderTopWidth: 0,
           elevation: 0,
           ...(isWeb ? { height: 84 } : {}),
         },
-        tabBarBackground: () =>
-          isIOS ? (
-            <BlurView
-              intensity={95}
-              tint="dark"
-              style={StyleSheet.absoluteFill}
-            />
-          ) : isWeb ? (
-            <View
-              style={[
-                StyleSheet.absoluteFill,
-                { backgroundColor: colors.background },
-              ]}
-            />
-          ) : null,
+        tabBarLabelStyle: styles.tabLabel,
+        tabBarBackground: () => (
+          <View style={[StyleSheet.absoluteFill, !isIOS && { backgroundColor: colors.input }]}>
+            {isIOS ? <BlurView intensity={95} tint="dark" style={StyleSheet.absoluteFill} /> : null}
+            <Stitch />
+          </View>
+        ),
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'হোম',
-          tabBarIcon: ({ focused }) => {
-            const tint = focused ? colors.primary : colors.mutedForeground;
-            return isIOS ? (
-              <SymbolView name="house" tintColor={tint} size={22} />
-            ) : (
-              <Feather name="home" size={21} color={tint} />
-            );
-          },
+          tabBarIcon: ({ focused }) => <TabIcon focused={focused} symbol="house" icon="home-variant" />,
         }}
       />
       <Tabs.Screen
         name="courses"
         options={{
           title: 'কোর্স',
-          tabBarIcon: ({ focused }) => {
-            const tint = focused ? colors.primary : colors.mutedForeground;
-            return isIOS ? (
-              <SymbolView name="book" tintColor={tint} size={22} />
-            ) : (
-              <Feather name="book-open" size={21} color={tint} />
-            );
-          },
+          tabBarIcon: ({ focused }) => <TabIcon focused={focused} symbol="book" icon="book-open-page-variant" />,
         }}
       />
       <Tabs.Screen
         name="practice"
         options={{
           title: 'পরীক্ষা',
-          tabBarIcon: ({ focused }) => {
-            const tint = focused ? colors.primary : colors.mutedForeground;
-            return isIOS ? (
-              <SymbolView name="trophy" tintColor={tint} size={22} />
-            ) : (
-              <Feather name="award" size={21} color={tint} />
-            );
-          },
+          tabBarIcon: ({ focused }) => <TabIcon focused={focused} symbol="trophy" icon="timer-outline" />,
         }}
       />
       <Tabs.Screen
         name="ai"
         options={{
           title: 'AI',
-          tabBarIcon: ({ focused }) => {
-            const tint = focused ? colors.primary : colors.mutedForeground;
-            return isIOS ? (
-              <SymbolView name="sparkles" tintColor={tint} size={22} />
-            ) : (
-              <Feather name="cpu" size={21} color={tint} />
-            );
-          },
+          tabBarIcon: ({ focused }) => <TabIcon focused={focused} symbol="sparkles" icon="creation" />,
         }}
       />
       <Tabs.Screen
@@ -142,33 +132,24 @@ function ClassicTabLayout() {
         options={{
           title: 'Account',
           href: null,
-          tabBarIcon: ({ focused }) => {
-            const tint = focused ? colors.primary : colors.mutedForeground;
-            return isIOS ? (
-              <SymbolView name="person" tintColor={tint} size={22} />
-            ) : (
-              <Feather name="user" size={21} color={tint} />
-            );
-          },
+          tabBarIcon: ({ focused }) => <TabIcon focused={focused} symbol="person" icon="account" />,
         }}
       />
       <Tabs.Screen
         name="more"
         options={{
           title: 'আরও',
-          tabBarIcon: ({ focused }) => {
-            const tint = focused ? colors.primary : colors.mutedForeground;
-            return isIOS ? (
-              <SymbolView name="square.grid.2x2" tintColor={tint} size={22} />
-            ) : (
-              <Feather name="grid" size={21} color={tint} />
-            );
-          },
+          tabBarIcon: ({ focused }) => <TabIcon focused={focused} symbol="square.grid.2x2" icon="view-grid" />,
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  tabIcon: { width: 52, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  tabLabel: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 12, lineHeight: 18 },
+});
 
 export default function TabLayout() {
   if (isLiquidGlassAvailable()) {

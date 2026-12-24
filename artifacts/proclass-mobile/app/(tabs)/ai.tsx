@@ -19,6 +19,8 @@ import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
 import { useExamMode } from '@/context/ExamModeContext';
 import { EmptyState, GlassCard, PrimaryButton, triggerHaptic } from '@/components/UI';
+import { ArtPatch, NexusMark } from '@/components/Kantha';
+import { art } from '@/constants/art';
 import { AdGate } from '@/components/Ads';
 
 interface ChatMessage {
@@ -156,18 +158,22 @@ function AITutorScreenContent() {
       <View
         style={[
           styles.header,
-          { paddingTop: topInset + 12, borderBottomColor: colors.borderSubtle },
+          { paddingTop: topInset + 12 },
         ]}
       >
-        <Text style={[styles.title, { color: colors.foreground }]}>PROCLASS AI</Text>
-        <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          SSC, HSC ও Programming স্টাডি পার্টনার
-        </Text>
+        <NexusMark size={42} />
+        <View style={{ flex: 1 }}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>PROCLASS AI</Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
+            SSC, HSC ও Programming স্টাডি পার্টনার
+          </Text>
+        </View>
       </View>
 
       {!currentUser ? (
         <EmptyState
           icon="cpu"
+          image={art.ai}
           title="Sign in to use AI Tutor"
           subtitle="যেকোনো বিষয়ের প্রশ্ন ও ধাপে ধাপে সমাধান পেতে সাইন ইন করুন।"
           actionLabel="Sign In"
@@ -181,7 +187,7 @@ function AITutorScreenContent() {
             keyExtractor={(item) => item.id}
             keyboardDismissMode="interactive"
             keyboardShouldPersistTaps="handled"
-            scrollEnabled={messages.length > 0}
+            scrollEnabled
             contentContainerStyle={styles.chatList}
             ListHeaderComponent={
               sending ? (
@@ -192,16 +198,18 @@ function AITutorScreenContent() {
             }
             ListEmptyComponent={
               <View style={styles.promptWrap}>
-                <Text style={[styles.promptHeading, { color: colors.foreground }]}>
-                  আজ কী শিখতে চান?
-                </Text>
+                <ArtPatch source={art.ai} position={{ right: -44, top: '55%' }}>
+                  <Text style={[styles.promptHeading, { color: colors.foreground }]}>
+                    আজ কী শিখতে চান?
+                  </Text>
+                </ArtPatch>
                 {PROMPTS.map((p) => (
                   <Pressable
                     key={p}
                     onPress={() => sendMessage(p)}
                     style={[
                       styles.promptCard,
-                      { backgroundColor: colors.card, borderColor: colors.borderSubtle },
+                      { backgroundColor: colors.card, borderColor: colors.card },
                     ]}
                   >
                     <Text style={[styles.promptText, { color: colors.foreground }]}>
@@ -303,9 +311,9 @@ function AITutorScreenContent() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   centered: { alignItems: 'center', justifyContent: 'center', padding: 18 },
-  header: { paddingHorizontal: 18, paddingBottom: 12, borderBottomWidth: 1 },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 22 },
-  subtitle: { fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingBottom: 12 },
+  title: { fontFamily: 'AnekBangla_800ExtraBold', fontSize: 24, lineHeight: 34 },
+  subtitle: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21 },
   lockCircle: {
     width: 60,
     height: 60,
@@ -313,15 +321,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  lockTitle: { fontFamily: 'Inter_700Bold', fontSize: 16, textAlign: 'center' },
-  lockSub: { fontFamily: 'Inter_400Regular', fontSize: 13, textAlign: 'center' },
+  lockTitle: { fontFamily: 'AnekBangla_700Bold', fontSize: 17, lineHeight: 26, textAlign: 'center' },
+  lockSub: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21, textAlign: 'center' },
   chatList: { padding: 16, gap: 10 },
   bubble: { maxWidth: '84%', padding: 13, borderRadius: 18 },
   userBubble: { alignSelf: 'flex-end', borderBottomRightRadius: 5 },
   aiBubble: { alignSelf: 'flex-start', borderBottomLeftRadius: 5 },
-  bubbleText: { fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 21 },
+  bubbleText: { fontFamily: 'HindSiliguri_400Regular', fontSize: 16, lineHeight: 26 },
   promptWrap: { gap: 10, paddingVertical: 20 },
-  promptHeading: { fontFamily: 'Inter_700Bold', fontSize: 18, marginBottom: 4 },
+  promptHeading: { width: '48%', minHeight: 126, textAlignVertical: 'center', paddingTop: 14, fontFamily: 'AnekBangla_800ExtraBold', fontSize: 28, lineHeight: 40 },
   promptCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -331,10 +339,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
   },
-  promptText: { fontFamily: 'Inter_500Medium', fontSize: 13, flex: 1 },
+  promptText: { flex: 1, fontFamily: 'HindSiliguri_500Medium', fontSize: 16, lineHeight: 25 },
   errorBanner: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 12,
+    fontFamily: 'HindSiliguri_500Medium',
+    fontSize: 13, lineHeight: 20,
     paddingHorizontal: 18,
     paddingVertical: 6,
   },
@@ -348,19 +356,19 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    minHeight: 44,
-    maxHeight: 110,
-    borderRadius: 14,
+    minHeight: 48,
+    maxHeight: 120,
+    borderRadius: 24,
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontFamily: 'Inter_400Regular',
-    fontSize: 14,
+    fontFamily: 'HindSiliguri_400Regular',
+    fontSize: 16,
   },
   sendBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },

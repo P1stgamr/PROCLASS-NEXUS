@@ -9,7 +9,8 @@ import { db, BKASH_NUMBER } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
 import { isMobileStudent } from '@/lib/roles';
-import { EmptyState } from '@/components/UI';
+import { EmptyState, StackHeader } from '@/components/UI';
+import { StitchedEdge } from '@/components/Kantha';
 
 const PLANS = [
   { id: 'free', name: 'Free', price: 0, summary: 'Free courses, study resources, and leaderboard.' },
@@ -92,14 +93,7 @@ export default function MembershipScreen() {
       keyboardShouldPersistTaps="handled"
       bottomOffset={64}
     >
-      <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}><Feather name="arrow-left" size={20} color={colors.foreground} /></Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: colors.foreground }]}>Membership</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Current plan: {userProfile?.membership || 'free'}</Text>
-        </View>
-        <View style={[styles.crown, { backgroundColor: colors.goldSoft }]}><Feather name="star" size={18} color={colors.gold} /></View>
-      </View>
+      <StackHeader inset={false} title="Membership" subtitle={`Current plan: ${userProfile?.membership || 'free'}`} onBack={() => router.back()} />
 
       {loading ? <ActivityIndicator color={colors.primary} style={{ marginVertical: 26 }} /> : null}
       {request?.status === 'pending' ? (
@@ -126,16 +120,17 @@ export default function MembershipScreen() {
               onPress={() => setSelectedPlanId(plan.id)}
               accessibilityRole="radio"
               accessibilityState={{ selected: isSelected }}
-              style={[styles.plan, { backgroundColor: colors.card, borderColor: isSelected ? colors.primary : colors.borderSubtle }]}
+              style={[styles.plan, { backgroundColor: isSelected ? colors.paper : colors.card }]}
             >
+              {isSelected ? <StitchedEdge radius={17} color={colors.paperForeground} /> : null}
               <View style={styles.planTop}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.planName, { color: colors.foreground }]}>{plan.name}{isCurrent ? ' · Current' : ''}</Text>
-                  <Text style={[styles.price, { color: colors.primary }]}>{plan.price ? `৳${plan.price}/month` : 'Free'}</Text>
-                </View>
-                <Feather name={isSelected ? 'check-circle' : 'circle'} size={20} color={isSelected ? colors.primary : colors.mutedForeground} />
+                  <Text style={[styles.planName, { color: isSelected ? colors.paperForeground : colors.foreground }]}>{plan.name}{isCurrent ? ' · Current' : ''}</Text>
+                  </View>
+                <Text style={[styles.price, { color: isSelected ? colors.paperForeground : colors.primary }]}>{plan.price ? `৳${plan.price}/month` : 'Free'}</Text>
+                <Feather name={isSelected ? 'check-circle' : 'circle'} size={22} color={isSelected ? colors.paperForeground : colors.mutedForeground} />
               </View>
-              <Text style={[styles.planDescription, { color: colors.mutedForeground }]}>{plan.summary}</Text>
+              <Text style={[styles.planDescription, { color: isSelected ? colors.paperForeground : colors.mutedForeground }]}>{plan.summary}</Text>
             </Pressable>
           );
         })}
@@ -160,24 +155,19 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   content: { paddingHorizontal: 18, gap: 12 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8, minHeight: 54 },
-  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 24, letterSpacing: -0.4 },
-  subtitle: { fontFamily: 'Inter_400Regular', fontSize: 11, marginTop: 3, textTransform: 'capitalize' },
-  crown: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 9, padding: 12, borderRadius: 14, borderWidth: 1 },
-  noticeText: { flex: 1, fontFamily: 'Inter_500Medium', fontSize: 12, lineHeight: 17 },
+  noticeText: { flex: 1, fontFamily: 'HindSiliguri_500Medium', fontSize: 15, lineHeight: 23 },
   planList: { gap: 10 },
-  plan: { padding: 16, borderRadius: 18, borderWidth: 1.5, gap: 9, minHeight: 106 },
+  plan: { padding: 20, borderRadius: 23, gap: 6, minHeight: 106 },
   planTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  planName: { fontFamily: 'Inter_700Bold', fontSize: 15, textTransform: 'capitalize' },
-  price: { fontFamily: 'Inter_700Bold', fontSize: 13, marginTop: 3 },
-  planDescription: { fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 18 },
+  planName: { fontFamily: 'AnekBangla_800ExtraBold', fontSize: 22, lineHeight: 31, textTransform: 'capitalize' },
+  price: { fontFamily: 'AnekBangla_700Bold', fontSize: 18, lineHeight: 27 },
+  planDescription: { fontFamily: 'HindSiliguri_400Regular', fontSize: 15, lineHeight: 23 },
   paymentBox: { padding: 15, borderRadius: 17, borderWidth: 1, gap: 10, marginTop: 4 },
-  paymentTitle: { fontFamily: 'Inter_700Bold', fontSize: 15 },
-  instructions: { fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 18 },
-  input: { minHeight: 48, borderRadius: 13, borderWidth: 1, paddingHorizontal: 14, fontFamily: 'Inter_400Regular', fontSize: 14 },
-  error: { fontFamily: 'Inter_500Medium', fontSize: 11, lineHeight: 16 },
+  paymentTitle: { fontFamily: 'AnekBangla_700Bold', fontSize: 16, lineHeight: 24 },
+  instructions: { fontFamily: 'HindSiliguri_400Regular', fontSize: 15, lineHeight: 23 },
+  input: { minHeight: 48, borderRadius: 13, borderWidth: 1, paddingHorizontal: 14, fontFamily: 'HindSiliguri_400Regular', fontSize: 15 },
+  error: { fontFamily: 'HindSiliguri_500Medium', fontSize: 14, lineHeight: 21 },
   submit: { minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  submitText: { fontFamily: 'Inter_600SemiBold', fontSize: 13 },
+  submitText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 16, lineHeight: 25 },
 });

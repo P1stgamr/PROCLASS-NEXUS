@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,7 +8,9 @@ import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
 import { apiErrorMessage } from '@/lib/apiError';
-import { Chip, EmptyState, GlassCard } from '@/components/UI';
+import { EmptyState, GlassCard, ListGroup, ListRow, Segments, SkeletonList } from '@/components/UI';
+import { ArtPatch } from '@/components/Kantha';
+import { art } from '@/constants/art';
 
 const FILTERS = [
   { id: 'practice', label: 'বিষয়ভিত্তিক', kinds: ['practice'] },
@@ -66,19 +68,15 @@ export default function PracticeScreen() {
         <RefreshControl refreshing={catalog.isRefetching} onRefresh={() => void refetch()} tintColor={colors.primary} />
       }
     >
-      <View>
-        <Text style={[styles.title, { color: colors.foreground }]}>পরীক্ষা</Text>
-        <Text style={[styles.meta, { color: colors.mutedForeground }]}>অনুশীলন করুন, নিজের প্রস্তুতি যাচাই করুন</Text>
-      </View>
+      <ArtPatch source={art.exam}>
+        <View style={styles.bannerCopy}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.foreground }]}>পরীক্ষা</Text>
+          <Text style={[styles.lead, { color: colors.foreground }]}>অনুশীলন করুন, নিজের প্রস্তুতি যাচাই করুন</Text>
+        </View>
+      </ArtPatch>
 
       {catalog.data?.canCreate ? (
-        <GlassCard testID="btn-manage-exams" style={styles.row} onPress={() => router.push('/exam-manage' as never)}>
-          <View style={[styles.icon, { backgroundColor: colors.goldSoft }]}>
-            <Feather name="sliders" size={18} color={colors.gold} />
-          </View>
-          <Text style={[styles.cardTitle, { color: colors.foreground, flex: 1 }]}>Exam পরিচালনা</Text>
-          <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
-        </GlassCard>
+        <ListRow testID="btn-manage-exams" icon="sliders" title="Exam পরিচালনা" onPress={() => router.push('/exam-manage' as never)} />
       ) : null}
 
       {!currentUser ? (
@@ -87,20 +85,17 @@ export default function PracticeScreen() {
         <EmptyState icon="shield" title="পরীক্ষা শুধু student account-এর জন্য" />
       ) : (
         <>
-          <GlassCard testID="btn-campaigns" style={styles.row} onPress={() => router.push('/campaigns' as never)}>
-            <View style={[styles.icon, { backgroundColor: colors.successSoft }]}>
-              <Feather name="gift" size={18} color={colors.success} />
-            </View>
-            <Text style={[styles.cardTitle, { color: colors.foreground, flex: 1 }]}>Campaign ও পুরস্কার</Text>
-            <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
-          </GlassCard>
-          <View style={styles.chips}>
-            {FILTERS.map((item) => (
-              <Chip key={item.id} label={item.label} active={filter === item.id} onPress={() => setFilter(item.id)} />
-            ))}
-          </View>
+          <ListGroup>
+            <ListRow testID="btn-campaigns" icon="gift" tone="coral" title="Campaign ও পুরস্কার" onPress={() => router.push('/campaigns' as never)} />
+          </ListGroup>
+          <Segments
+            options={FILTERS.map((item) => ({ value: item.id, label: item.label }))}
+            value={filter}
+            onChange={setFilter}
+            style={styles.segments}
+          />
           {catalog.isLoading ? (
-            <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />
+            <SkeletonList rows={4} height={96} />
           ) : catalog.isError ? (
             <EmptyState
               icon="wifi-off"
@@ -121,18 +116,20 @@ export default function PracticeScreen() {
                   style={[styles.row, !status.open && styles.dim]}
                   onPress={status.open ? () => open(exam) : undefined}
                 >
-                  <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}>
-                    <Feather name={exam.locked ? 'lock' : 'file-text'} size={18} color={colors.primary} />
+                  <View style={[styles.duration, { borderRightColor: colors.stitch }]}>
+                    <Text style={[styles.minutes, { color: colors.primary }]}>{exam.durationMinutes}</Text>
+                    <Text style={[styles.unit, { color: colors.mutedForeground }]}>মিনিট</Text>
                   </View>
-                  <View style={{ flex: 1, gap: 4 }}>
+                  <View style={{ flex: 1, gap: 2 }}>
                     <Text style={[styles.cardTitle, { color: colors.foreground }]}>{exam.title}</Text>
-                    <Text style={[styles.meta, { color: colors.mutedForeground }]}>
-                      {exam.questionCount} প্রশ্ন · {exam.durationMinutes} মিনিট
-                    </Text>
+                    <View style={styles.examFoot}>
+                      <Text style={[styles.meta, { color: colors.mutedForeground, flex: 1 }]}>{exam.questionCount} প্রশ্ন</Text>
+                      {exam.locked ? <Feather name="lock" size={14} color={colors.gold} /> : null}
+                      <Text style={[styles.status, { color: status.open ? colors.secondary : colors.gold }]}>
+                        {status.label}
+                      </Text>
+                    </View>
                   </View>
-                  <Text style={[styles.status, { color: status.open ? colors.secondary : colors.gold }]}>
-                    {status.label}
-                  </Text>
                 </GlassCard>
               );
             })
@@ -146,12 +143,17 @@ export default function PracticeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { paddingHorizontal: 18, gap: 12 },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 28 },
-  meta: { fontFamily: 'Inter_400Regular', fontSize: 13 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  dim: { opacity: 0.6 },
-  icon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { fontFamily: 'Inter_600SemiBold', fontSize: 15 },
-  status: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
+  bannerCopy: { width: '58%', minHeight: 122, justifyContent: 'center' },
+  title: { fontFamily: 'AnekBangla_800ExtraBold', fontSize: 36, lineHeight: 51 },
+  lead: { fontFamily: 'HindSiliguri_400Regular', fontSize: 15, lineHeight: 23 },
+  meta: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21 },
+  segments: { marginVertical: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingLeft: 8 },
+  dim: { opacity: 0.62 },
+  duration: { width: 68, alignItems: 'center', borderRightWidth: 1 },
+  minutes: { fontFamily: 'AnekBangla_800ExtraBold', fontSize: 28, lineHeight: 40 },
+  unit: { fontFamily: 'HindSiliguri_400Regular', fontSize: 13, lineHeight: 20 },
+  examFoot: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  cardTitle: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 17, lineHeight: 26 },
+  status: { fontFamily: 'HindSiliguri_700Bold', fontSize: 14, lineHeight: 21 },
 });

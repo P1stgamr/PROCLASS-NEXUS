@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { equalTo, off, onValue, orderByChild, query, ref } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { isMobileStudent } from '@/lib/roles';
-import { EmptyState, GlassCard } from '@/components/UI';
+import { EmptyState, GlassCard, Segments, SkeletonList } from '@/components/UI';
+import { art } from '@/constants/art';
 import { AdGate } from '@/components/Ads';
 
 function LeaderboardScreenContent() {
@@ -80,6 +81,7 @@ function LeaderboardScreenContent() {
       <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}>
         <EmptyState
           icon={!currentUser ? 'lock' : 'shield'}
+          image={!currentUser ? art.trophy : undefined}
           title={!currentUser ? 'Sign in to view rankings' : 'Student accounts only'}
           actionLabel={!currentUser ? 'Sign in' : undefined}
           onAction={!currentUser ? () => router.push('/auth') : undefined}
@@ -89,8 +91,8 @@ function LeaderboardScreenContent() {
   }
   if (loading) {
     return (
-      <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={[styles.root, styles.list, { backgroundColor: colors.background }]}>
+        <SkeletonList rows={7} height={78} />
       </View>
     );
   }
@@ -111,13 +113,15 @@ function LeaderboardScreenContent() {
         scrollEnabled={rows.length > 0}
         contentContainerStyle={styles.list}
         ListHeaderComponent={
-          <View style={styles.tabs}>
-            {(['students', 'communities'] as const).map((value) => (
-              <Pressable key={value} onPress={() => setScope(value)} style={[styles.tab, { backgroundColor: scope === value ? colors.primarySoft : colors.card, borderColor: scope === value ? colors.primaryBorder : colors.borderSubtle }]}>
-                <Text style={[styles.tabText, { color: scope === value ? colors.primary : colors.mutedForeground }]}>{value === 'students' ? 'Students' : 'Communities'}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <Segments
+            options={[
+              { value: 'students', label: 'Students' },
+              { value: 'communities', label: 'Communities' },
+            ]}
+            value={scope}
+            onChange={setScope}
+            style={styles.tabs}
+          />
         }
         ListEmptyComponent={
           <EmptyState
@@ -127,22 +131,24 @@ function LeaderboardScreenContent() {
         }
         renderItem={({ item, index }) => (
           <GlassCard
-            style={styles.rowCard}
+            style={[styles.rowCard, index === 0 && { backgroundColor: colors.primary, borderColor: colors.primary, paddingVertical: 20 }]}
             onPress={scope === 'students' ? () => router.push({ pathname: '/profile/[uid]', params: { uid: item.uid } } as never) : undefined}
           >
             <View style={styles.row}>
-              <Text style={[styles.rank, { color: index < 3 ? colors.gold : colors.mutedForeground }]}>
-                #{index + 1}
-              </Text>
+              <View style={[styles.medal, { backgroundColor: index === 0 ? colors.primaryForeground : index === 1 ? colors.paper : index === 2 ? colors.accent : colors.muted }]}>
+                <Text style={[styles.rank, { color: index === 0 ? colors.primary : index < 3 ? colors.paperForeground : colors.foreground }]}>
+                  {index + 1}
+                </Text>
+              </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.name, { color: colors.foreground }]}>
+                <Text style={[styles.name, { color: index === 0 ? colors.primaryForeground : colors.foreground }]}>
                   {item.name || (scope === 'students' ? 'Student' : 'Community')}
                 </Text>
-                <Text style={[styles.sub, { color: colors.mutedForeground }]}>
+                <Text style={[styles.sub, { color: index === 0 ? colors.primaryForeground : colors.mutedForeground }]}>
                   {scope === 'students' ? (item.grade ? `Class ${item.grade}` : 'Student') : `${Number(item.studentCount || 0)} students · ${Number(item.totalCoins || 0).toLocaleString()} coins`}
                 </Text>
               </View>
-              <Text style={[styles.xp, { color: colors.primary }]}>
+              <Text style={[styles.xp, { color: index === 0 ? colors.primaryForeground : colors.primary }]}>
                 {Number(scope === 'students' ? item.xp || 0 : item.totalXp || 0).toLocaleString()} XP
               </Text>
             </View>
@@ -159,16 +165,15 @@ const styles = StyleSheet.create({
   list: { padding: 18, gap: 10, paddingBottom: 40 },
   rowCard: { padding: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rank: { fontFamily: 'Inter_700Bold', fontSize: 16, width: 32 },
-  name: { fontFamily: 'Inter_600SemiBold', fontSize: 15 },
-  sub: { fontFamily: 'Inter_400Regular', fontSize: 12 },
-  xp: { fontFamily: 'Inter_700Bold', fontSize: 14 },
-  tabs: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  tab: { flex: 1, minHeight: 38, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  tabText: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
+  medal: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  rank: { fontFamily: 'AnekBangla_800ExtraBold', fontSize: 18, lineHeight: 27 },
+  name: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 17, lineHeight: 26 },
+  sub: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21 },
+  xp: { fontFamily: 'AnekBangla_700Bold', fontSize: 18, lineHeight: 27 },
+  tabs: { marginBottom: 8 },
   errorBox: { margin: 12, padding: 11, borderRadius: 12, gap: 5 },
-  errorText: { fontFamily: 'Inter_500Medium', fontSize: 11, lineHeight: 16 },
-  retry: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
+  errorText: { fontFamily: 'HindSiliguri_500Medium', fontSize: 12, lineHeight: 18 },
+  retry: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 13, lineHeight: 20 },
 });
 
 export default function LeaderboardScreen() {

@@ -47,6 +47,6 @@ const styles = StyleSheet.create({
   card: { gap: 10 },
   image: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  title: { fontFamily: 'Inter_600SemiBold', fontSize: 15 },
-  meta: { fontFamily: 'Inter_400Regular', fontSize: 12 },
+  title: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 16, lineHeight: 24 },
+  meta: { fontFamily: 'HindSiliguri_400Regular', fontSize: 13, lineHeight: 20 },
 });

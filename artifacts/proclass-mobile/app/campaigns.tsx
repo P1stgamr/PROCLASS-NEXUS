@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -10,7 +10,9 @@ import {
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { apiErrorMessage } from '@/lib/apiError';
-import { EmptyState, GlassCard, PrimaryButton } from '@/components/UI';
+import { EmptyState, GlassCard, PrimaryButton, SkeletonList } from '@/components/UI';
+import { ArtPatch } from '@/components/Kantha';
+import { art } from '@/constants/art';
 import { WatchAdButton } from '@/components/Ads';
 
 export default function CampaignsScreen() {
@@ -44,11 +46,14 @@ export default function CampaignsScreen() {
       style={{ flex: 1, backgroundColor: colors.background }}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 34 }]}
     >
+      <ArtPatch source={art.trophy}>
+        <Text style={[styles.banner, { color: colors.foreground }]}>লক্ষ্য পূরণ করুন, coin জিতুন</Text>
+      </ArtPatch>
       {message ? <Text style={[styles.meta, { color: colors.gold }]}>{message}</Text> : null}
       {!currentUser ? (
         <EmptyState icon="lock" title="Campaign দেখতে sign in করুন" actionLabel="Sign in" onAction={() => router.push('/auth')} />
       ) : query.isLoading ? (
-        <ActivityIndicator color={colors.primary} />
+        <SkeletonList rows={3} height={150} />
       ) : query.isError ? (
         <EmptyState icon="wifi-off" title={apiErrorMessage(query.error)} actionLabel="আবার চেষ্টা" onAction={() => query.refetch()} />
       ) : campaigns.length === 0 ? (
@@ -66,7 +71,7 @@ export default function CampaignsScreen() {
               <View style={[styles.track, { backgroundColor: colors.muted }]}>
                 <View style={{ height: 8, width: `${(item.progress / item.goal) * 100}%`, backgroundColor: colors.success }} />
               </View>
-              <Text style={[styles.meta, { color: colors.foreground }]}>
+              <Text style={[styles.progress, { color: colors.foreground }]}>
                 {item.progress}/{item.goal}
               </Text>
               {item.claimed ? (
@@ -88,8 +93,10 @@ export default function CampaignsScreen() {
 
 const styles = StyleSheet.create({
   content: { padding: 18, gap: 12 },
+  banner: { width: '54%', minHeight: 126, paddingTop: 20, fontFamily: 'AnekBangla_800ExtraBold', fontSize: 25, lineHeight: 36 },
+  progress: { fontFamily: 'AnekBangla_700Bold', fontSize: 18, lineHeight: 27 },
   card: { gap: 10 },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 17 },
-  meta: { fontFamily: 'Inter_400Regular', fontSize: 13 },
+  title: { fontFamily: 'AnekBangla_700Bold', fontSize: 17, lineHeight: 26 },
+  meta: { fontFamily: 'HindSiliguri_400Regular', fontSize: 16, lineHeight: 25 },
   track: { height: 8, borderRadius: 4, overflow: 'hidden' },
 });

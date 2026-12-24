@@ -7,9 +7,10 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Feather, Ionicons } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { off, onValue, ref } from 'firebase/database';
 import { db } from '@/lib/firebase';
@@ -17,7 +18,9 @@ import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { useExamMode } from '@/context/ExamModeContext';
 import { isMobileAdmin, isMobileStudent } from '@/lib/roles';
-import { GlassCard, ListRow, PrimaryButton, SectionHeader, triggerHaptic } from '@/components/UI';
+import { GlassCard, ListGroup, ListRow, PrimaryButton, SectionHeader, triggerHaptic, type Tone } from '@/components/UI';
+import { BigTile, HomeScene, LevelCard, SmallAction, ThreadMap } from '@/components/Home';
+import { CourseCover, NexusMark, Wordmark } from '@/components/Kantha';
 
 export default function HomeScreen() {
   const colors = useColors();
@@ -98,29 +101,33 @@ export default function HomeScreen() {
   const coins = Number(userProfile?.coins || 0);
   const streak = Number(userProfile?.streak || 1);
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
+  const { width } = useWindowDimensions();
+  // Leaves room for the scene below the header, whatever the phone width.
+  const sceneHeight = Math.max(240, Math.min(width, 520) - 60);
 
   const quickActions: {
     label: string;
-    icon: React.ComponentProps<typeof Feather>['name'];
+    icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+    tone: Tone;
     onPress: () => void;
   }[] = [
     ...(isStudent ? [
-      { label: 'কোর্স', icon: 'book-open' as const, onPress: () => router.push('/(tabs)/courses') },
-      { label: 'পরীক্ষা', icon: 'file-text' as const, onPress: () => router.push('/(tabs)/practice') },
+      { label: 'কোর্স', icon: 'book-open-page-variant' as const, tone: 'marigold' as const, onPress: () => router.push('/(tabs)/courses') },
+      { label: 'পরীক্ষা', icon: 'timer-outline' as const, tone: 'coral' as const, onPress: () => router.push('/(tabs)/practice') },
     ] : []),
     ...(isStudent && !activeExam
-      ? [{ label: 'AI Tutor', icon: 'cpu' as const, onPress: () => router.push('/(tabs)/ai') }]
+      ? [{ label: 'AI Tutor', icon: 'creation' as const, tone: 'marigold' as const, onPress: () => router.push('/(tabs)/ai') }]
       : []),
     ...(isStudent ? [
-      { label: 'Ranking', icon: 'bar-chart-2' as const, onPress: () => router.push('/leaderboard') },
+      { label: 'Ranking', icon: 'podium-gold' as const, tone: 'cream' as const, onPress: () => router.push('/leaderboard') },
     ] : []),
-    { label: 'কমিউনিটি', icon: 'users' as const, onPress: () => router.push('/community' as never) },
+    { label: 'কমিউনিটি', icon: 'account-group' as const, tone: 'jade' as const, onPress: () => router.push('/community' as never) },
     ...(isStudent ? [
-      { label: 'চ্যাট', icon: 'message-circle' as const, onPress: () => router.push('/chat' as never) },
-      { label: 'প্রতিযোগিতা', icon: 'award' as const, onPress: () => router.push('/competitions' as never) },
+      { label: 'চ্যাট', icon: 'chat-processing' as const, tone: 'cream' as const, onPress: () => router.push('/chat' as never) },
+      { label: 'প্রতিযোগিতা', icon: 'trophy-variant' as const, tone: 'coral' as const, onPress: () => router.push('/competitions' as never) },
     ] : []),
     ...(isAdmin ? [
-      { label: 'Admin', icon: 'shield' as const, onPress: () => router.push('/admin' as never) },
+      { label: 'Admin', icon: 'shield-crown' as const, tone: 'marigold' as const, onPress: () => router.push('/admin' as never) },
     ] : []),
   ];
 
@@ -138,7 +145,7 @@ export default function HomeScreen() {
         triggerHaptic();
         onPress();
       }}
-      style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}
+      style={[styles.iconAction, { backgroundColor: colors.card }]}
     >
       <Feather name={icon} size={18} color={colors.foreground} />
     </Pressable>
@@ -146,16 +153,9 @@ export default function HomeScreen() {
 
   const header = (
     <View style={styles.headerRow}>
-      <View style={styles.brandRow}>
-        <View style={[styles.logoMark, { backgroundColor: colors.primary }]}>
-          <Ionicons name="flash" size={20} color={colors.primaryForeground} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.brandName, { color: colors.foreground }]}>PROCLASS NEXUS</Text>
-          <Text numberOfLines={1} style={[styles.meta, { color: colors.mutedForeground }]}>
-            {currentUser ? `স্বাগতম, ${userProfile?.name || 'বন্ধু'}` : 'শিখুন, অনুশীলন করুন, এগিয়ে যান'}
-          </Text>
-        </View>
+      <NexusMark size={44} />
+      <View style={{ flex: 1 }}>
+        <Wordmark size={21} />
       </View>
       {iconButton('btn-home-notifications', 'নোটিফিকেশন', 'bell', () =>
         router.push(currentUser ? '/notifications' as never : '/auth'),
@@ -166,47 +166,117 @@ export default function HomeScreen() {
     </View>
   );
 
-  const quickGrid = quickActions.length === 1 ? (
-    <ListRow icon={quickActions[0].icon} title={quickActions[0].label} onPress={quickActions[0].onPress} />
-  ) : (
-    <View style={styles.quickGrid}>
-      {quickActions.map((item) => (
-        <View key={item.label} style={styles.quickCell}>
-          <GlassCard
-            style={styles.quickTile}
-            onPress={item.onPress}
-          >
-            <View style={[styles.quickIcon, { backgroundColor: colors.primarySoft }]}>
-              <Feather name={item.icon} size={18} color={colors.primary} />
-            </View>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.quickLabel, { color: colors.foreground }]}>
-              {item.label}
-            </Text>
-          </GlassCard>
-        </View>
-      ))}
+  const greeting = (
+    <View style={styles.greeting}>
+      <Text style={[styles.lead, { color: colors.mutedForeground }]}>স্বাগতম,</Text>
+      <Text numberOfLines={3} style={[styles.name, { color: colors.foreground }]}>
+        {userProfile?.name || 'বন্ধু'}
+      </Text>
     </View>
   );
 
-  const contentStyle = [styles.content, { paddingTop: topInset + 16, paddingBottom: 116 }];
+  const contentStyle = [styles.content, { paddingTop: topInset + 12, paddingBottom: 116 }];
 
   if (currentUser && !isStudent) {
     return (
       <ScrollView style={[styles.root, { backgroundColor: colors.background }]} contentContainerStyle={contentStyle}>
+        <HomeScene top={topInset + 46} compact />
         {header}
-        <GlassCard style={{ gap: 6 }}>
+        {greeting}
+        <View>
           <Text style={[styles.heading, { color: colors.foreground }]}>
             {isAdmin ? 'পরিচালনা ও কমিউনিটি' : 'আপনার কমিউনিটি'}
           </Text>
-          <Text style={[styles.meta, { color: colors.mutedForeground }]}>
+          <Text style={[styles.body, { color: colors.mutedForeground }]}>
             {isAdmin
               ? 'Management panel খুলুন বা কমিউনিটি দেখুন।'
               : 'কমিউনিটি পরিচালনা করুন, শিক্ষার্থীদের দেখুন ও যোগাযোগ রাখুন।'}
           </Text>
-        </GlassCard>
+        </View>
         <View>
           <SectionHeader title="আপনার tools" />
-          {quickGrid}
+          {quickActions.length > 1 ? (
+            <View style={styles.tiles}>
+              {quickActions.map((item, index) => (
+                <BigTile
+                  key={item.label}
+                  label={item.label}
+                  icon={item.icon}
+                  tone={index % 2 ? 'coral' : 'marigold'}
+                  onPress={item.onPress}
+                />
+              ))}
+            </View>
+          ) : (
+            quickActions.map((item) => (
+              <ListRow key={item.label} icon="users" tone={item.tone} title={item.label} onPress={item.onPress} />
+            ))
+          )}
+        </View>
+      </ScrollView>
+    );
+  }
+
+  const examNotice = activeExam ? (
+    <GlassCard
+      style={[styles.row, { backgroundColor: colors.paper, borderColor: colors.paper }]}
+      onPress={() =>
+        router.push({
+          pathname: '/exam/[id]',
+          params: { id: activeExam.examId, kind: activeExam.kind ?? '' },
+        })
+      }
+    >
+      <MaterialCommunityIcons name="timer-sand" size={28} color={colors.paperForeground} />
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.strong, { color: colors.paperForeground }]}>পরীক্ষা চলছে, AI বন্ধ আছে</Text>
+        <Text style={[styles.meta, { color: colors.paperForeground }]}>
+          {activeExam.title} · ফিরে যেতে ট্যাপ করুন
+        </Text>
+      </View>
+      <Feather name="arrow-right" size={22} color={colors.paperForeground} />
+    </GlassCard>
+  ) : null;
+
+  if (!currentUser) {
+    return (
+      <ScrollView
+        style={[styles.root, { backgroundColor: colors.background }]}
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={contentStyle}
+      >
+        <HomeScene top={topInset + 44} />
+        {header}
+        {examNotice}
+        <View style={{ height: sceneHeight }}>
+          <Text accessibilityRole="header" style={[styles.headline, { color: colors.foreground }]}>
+            আপনার পড়ার জগৎ, <Text style={{ color: colors.primary }}>এক সুতোয় গাঁথা</Text>
+          </Text>
+        </View>
+        <View style={{ gap: 16 }}>
+          <Text style={[styles.body, { color: colors.foreground }]}>
+            কোর্স, Model Test, প্রতিযোগিতা, AI Tutor ও Coin ওয়ালেট। পড়াশোনার সবকিছু এক অ্যাপে।
+          </Text>
+          <PrimaryButton
+            testID="btn-home-signin"
+            title="Sign in / Account খুলুন"
+            icon="log-in"
+            onPress={() => router.push('/auth')}
+          />
+        </View>
+
+        <View style={{ marginTop: 14 }}>
+          <SectionHeader title="শিখুন, অনুশীলন করুন, এগিয়ে যান" />
+          <ThreadMap
+            stops={[
+              { title: 'কোর্স', detail: 'SSC, HSC, Programming ও Olympiad কোর্স', icon: 'book-open-page-variant', tone: 'marigold', onPress: () => router.push('/(tabs)/courses') },
+              { title: 'Model Test ও অনুশীলন', detail: 'সময় ধরে পরীক্ষা দিয়ে প্রস্তুতি যাচাই করুন', icon: 'timer-outline', tone: 'coral', onPress: () => router.push('/(tabs)/practice') },
+              { title: 'AI Tutor', detail: 'যেকোনো বিষয়ের প্রশ্ন ও ধাপে ধাপে সমাধান', icon: 'creation', tone: 'jade', onPress: () => router.push('/(tabs)/ai') },
+              { title: 'প্রতিযোগিতা', detail: 'চলমান ও আসন্ন আয়োজনে যোগ দিন', icon: 'trophy-variant', tone: 'cream', onPress: () => router.push('/competitions' as never) },
+              { title: 'কমিউনিটি', detail: 'একসাথে পড়ুন, একসাথে এগিয়ে যান', icon: 'account-group', tone: 'coral', onPress: () => router.push('/community' as never) },
+              { title: 'Coin ওয়ালেট', detail: 'আপনার coin, প্রোফাইল ও withdrawal এক জায়গায়', icon: 'wallet', tone: 'marigold', onPress: () => router.push('/account' as never) },
+            ]}
+          />
         </View>
       </ScrollView>
     );
@@ -228,83 +298,48 @@ export default function HomeScreen() {
         />
       }
     >
+      <HomeScene top={topInset + 46} compact />
       {header}
-
-      {activeExam ? (
-        <GlassCard
-          style={[styles.row, { backgroundColor: colors.goldSoft, borderColor: colors.goldBorder }]}
-          onPress={() =>
-            router.push({
-              pathname: '/exam/[id]',
-              params: { id: activeExam.examId, kind: activeExam.kind ?? '' },
-            })
-          }
-        >
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.strong, { color: colors.gold }]}>পরীক্ষা চলছে — AI বন্ধ আছে</Text>
-            <Text style={[styles.meta, { color: colors.foreground }]}>
-              {activeExam.title} · ফিরে যেতে ট্যাপ করুন
-            </Text>
-          </View>
-          <Feather name="arrow-right-circle" size={22} color={colors.gold} />
-        </GlassCard>
-      ) : null}
+      {greeting}
+      {examNotice}
 
       {homeError ? (
-        <GlassCard style={[styles.row, { borderColor: colors.destructiveSoft }]}>
+        <GlassCard style={[styles.row, { borderColor: colors.destructive }]}>
           <Text style={[styles.meta, { color: colors.destructive, flex: 1 }]}>{homeError}</Text>
           <Pressable accessibilityRole="button" hitSlop={10} onPress={() => setRefreshKey((key) => key + 1)}>
-            <Text style={[styles.strong, { color: colors.secondary }]}>আবার চেষ্টা</Text>
+            <Text style={[styles.strong, { color: colors.primary }]}>আবার চেষ্টা</Text>
           </Pressable>
         </GlassCard>
       ) : null}
 
-      {currentUser ? (
-        <GlassCard style={{ gap: 14 }}>
-          <View style={styles.row}>
-            {[
-              ['Coin', coins.toLocaleString()],
-              ['XP', xp.toLocaleString()],
-              ['Streak', `${streak} দিন`],
-            ].map(([label, value]) => (
-              <View key={label} style={styles.stat}>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.statValue, { color: colors.foreground }]}>
-                  {value}
-                </Text>
-                <Text style={[styles.meta, { color: colors.mutedForeground }]}>{label}</Text>
-              </View>
-            ))}
-          </View>
-          <View style={{ gap: 6 }}>
-            <View style={styles.between}>
-              <Text style={[styles.meta, { color: colors.foreground }]}>Level {level}</Text>
-              <Text style={[styles.meta, { color: colors.mutedForeground }]}>{xpInLevel} / 1000 XP</Text>
-            </View>
-            <View style={[styles.track, { backgroundColor: colors.muted }]}>
-              <View style={[styles.fill, { backgroundColor: colors.primary, width: `${xpPercent}%` }]} />
-            </View>
-          </View>
-        </GlassCard>
-      ) : (
-        <GlassCard style={{ gap: 12 }}>
-          <Text style={[styles.heading, { color: colors.foreground }]}>
-            পড়াশোনার সবকিছু এক অ্যাপে
-          </Text>
-          <Text style={[styles.meta, { color: colors.mutedForeground }]}>
-            কোর্স, Model Test, প্রতিযোগিতা, AI Tutor ও Coin ওয়ালেট।
-          </Text>
-          <PrimaryButton
-            testID="btn-home-signin"
-            title="Sign in / Account খুলুন"
-            icon="log-in"
-            onPress={() => router.push('/auth')}
-          />
-        </GlassCard>
-      )}
+      <LevelCard
+        level={level}
+        xpInLevel={xpInLevel}
+        percent={xpPercent}
+        stats={[
+          { label: 'Coin', value: coins.toLocaleString(), icon: 'hand-coin', tone: 'marigold' },
+          { label: 'XP', value: xp.toLocaleString(), icon: 'star-four-points', tone: 'cream' },
+          { label: 'Streak', value: `${streak} দিন`, icon: 'fire', tone: 'coral' },
+        ]}
+      />
 
-      <View>
-        <SectionHeader title="দ্রুত যান" />
-        {quickGrid}
+      <View style={{ gap: 18 }}>
+        <View style={styles.tiles}>
+          {quickActions.slice(0, 2).map((item, index) => (
+            <BigTile
+              key={item.label}
+              label={item.label}
+              icon={item.icon}
+              tone={index ? 'coral' : 'marigold'}
+              onPress={item.onPress}
+            />
+          ))}
+        </View>
+        <View style={styles.smallRow}>
+          {quickActions.slice(2).map((item) => (
+            <SmallAction key={item.label} label={item.label} icon={item.icon} tone={item.tone} onPress={item.onPress} />
+          ))}
+        </View>
       </View>
 
       <View>
@@ -313,34 +348,45 @@ export default function HomeScreen() {
           actionLabel="সব দেখুন"
           onAction={() => router.push('/(tabs)/courses')}
         />
-        <View style={styles.stack}>
-          {featuredCourses.length > 0 ? (
-            featuredCourses.map((course) => {
+        {featuredCourses.length > 0 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.shelf}
+            contentContainerStyle={styles.shelfContent}
+          >
+            {featuredCourses.map((course) => {
               const isFree = course.type === 'free' || Number(course.price || 0) <= 0;
               return (
-                <ListRow
+                <Pressable
                   key={course.id}
-                  icon="book-open"
-                  title={course.title}
-                  subtitle={course.communityName || course.instructor || 'PROCLASS NEXUS'}
-                  trailing={
-                    <Text style={[styles.strong, { color: isFree ? colors.success : colors.gold }]}>
-                      {isFree ? 'ফ্রি' : `৳${course.price}`}
-                    </Text>
-                  }
-                  onPress={() => router.push({ pathname: '/course/[id]', params: { id: course.id } })}
-                />
+                  accessibilityRole="button"
+                  onPress={() => {
+                    triggerHaptic();
+                    router.push({ pathname: '/course/[id]', params: { id: course.id } });
+                  }}
+                  style={({ pressed }) => [styles.book, { opacity: pressed ? 0.8 : 1 }]}
+                >
+                  <CourseCover id={course.id} title={course.title} thumbnail={course.thumbnail} style={styles.bookCover} />
+                  <Text numberOfLines={2} style={[styles.strong, { color: colors.foreground }]}>{course.title}</Text>
+                  <Text numberOfLines={1} style={[styles.meta, { color: colors.mutedForeground }]}>
+                    {course.communityName || course.instructor || 'PROCLASS NEXUS'}
+                  </Text>
+                  <Text style={[styles.strong, { color: isFree ? colors.success : colors.gold }]}>
+                    {isFree ? 'ফ্রি' : `৳${course.price}`}
+                  </Text>
+                </Pressable>
               );
-            })
-          ) : (
-            <ListRow
-              icon="book-open"
-              title={currentUser ? 'কোর্স দেখুন' : 'কোর্স দেখতে sign in করুন'}
-              subtitle="SSC, HSC, Programming ও Olympiad কোর্স"
-              onPress={() => router.push(currentUser ? '/(tabs)/courses' : '/auth')}
-            />
-          )}
-        </View>
+            })}
+          </ScrollView>
+        ) : (
+          <ListRow
+            icon="book-open"
+            title="কোর্স দেখুন"
+            subtitle="SSC, HSC, Programming ও Olympiad কোর্স"
+            onPress={() => router.push('/(tabs)/courses')}
+          />
+        )}
       </View>
 
       <View>
@@ -349,12 +395,13 @@ export default function HomeScreen() {
           actionLabel="সব দেখুন"
           onAction={() => router.push('/(tabs)/practice')}
         />
-        <View style={styles.stack}>
+        <ListGroup>
           {liveExams.length > 0 ? (
             liveExams.map((exam) => (
               <ListRow
                 key={exam.id}
-                icon="file-text"
+                icon="clock"
+                tone="coral"
                 title={exam.title}
                 subtitle={`${exam.duration || 30} মিনিট · Entry fee ৳${exam.entryFee || 0}`}
                 onPress={() => router.push({ pathname: '/(tabs)/practice', params: { filter: 'premium' } })}
@@ -362,13 +409,14 @@ export default function HomeScreen() {
             ))
           ) : (
             <ListRow
-              icon="file-text"
+              icon="clock"
+              tone="coral"
               title="Model Test ও অনুশীলন"
               subtitle="সময় ধরে পরীক্ষা দিয়ে প্রস্তুতি যাচাই করুন"
               onPress={() => router.push('/(tabs)/practice')}
             />
           )}
-        </View>
+        </ListGroup>
       </View>
     </ScrollView>
   );
@@ -376,32 +424,22 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { paddingHorizontal: 18, gap: 18 },
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  brandRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  logoMark: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  brandName: { fontFamily: 'Inter_700Bold', fontSize: 20 },
-  iconAction: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  content: { paddingHorizontal: 18, gap: 24 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  iconAction: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  headline: { width: '58%', fontFamily: 'AnekBangla_800ExtraBold', fontSize: 36, lineHeight: 50 },
+  greeting: { width: '56%', minHeight: 168, justifyContent: 'center' },
+  lead: { fontFamily: 'HindSiliguri_400Regular', fontSize: 17, lineHeight: 26 },
+  name: { fontFamily: 'AnekBangla_800ExtraBold', fontSize: 30, lineHeight: 43 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  heading: { fontFamily: 'Inter_700Bold', fontSize: 18, lineHeight: 26 },
-  strong: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
-  meta: { fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19 },
-  stat: { flex: 1, alignItems: 'center', gap: 2 },
-  statValue: { fontFamily: 'Inter_700Bold', fontSize: 22 },
-  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  fill: { height: 6 },
-  quickGrid: { flexDirection: 'row', flexWrap: 'wrap', margin: -4 },
-  quickCell: { width: '25%', padding: 4 },
-  quickTile: { alignItems: 'center', gap: 8, paddingHorizontal: 4, paddingVertical: 12 },
-  quickIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  quickLabel: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
-  stack: { gap: 10 },
+  heading: { fontFamily: 'AnekBangla_700Bold', fontSize: 24, lineHeight: 35 },
+  strong: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 15, lineHeight: 23 },
+  body: { fontFamily: 'HindSiliguri_400Regular', fontSize: 17, lineHeight: 27 },
+  meta: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21 },
+  tiles: { flexDirection: 'row', gap: 12 },
+  smallRow: { flexDirection: 'row', gap: 6 },
+  shelf: { marginHorizontal: -18 },
+  shelfContent: { paddingHorizontal: 18, gap: 14 },
+  book: { width: 148 },
+  bookCover: { width: 148, height: 176, marginBottom: 9 },
 });

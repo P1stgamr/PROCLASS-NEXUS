@@ -1,20 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { off, onValue, ref, update } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
-import { EmptyState, GlassCard } from '@/components/UI';
+import { EmptyState, GlassCard, SkeletonList, StackHeader } from '@/components/UI';
 
 type Notice = { id: string; type?: string; message?: string; timestamp?: number; read?: boolean };
 
 export default function NotificationsScreen() {
   const colors = useColors();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { currentUser } = useAuth();
   const [items, setItems] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
@@ -88,25 +86,20 @@ export default function NotificationsScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { borderBottomColor: colors.borderSubtle, paddingTop: (Platform.OS === 'web' ? 67 : insets.top) + 8 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}>
-          <Feather name="arrow-left" size={20} color={colors.foreground} />
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: colors.foreground }]}>Notifications</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{unreadCount} unread</Text>
-        </View>
-        {unreadCount > 0 ? (
+      <StackHeader
+        title="Notifications"
+        subtitle={`${unreadCount} unread`}
+        onBack={() => router.back()}
+        trailing={unreadCount > 0 ? (
           <Pressable testID="btn-notifications-mark-all" onPress={markAllRead} disabled={saving} accessibilityRole="button" accessibilityLabel="Mark all notifications as read" style={styles.markAllButton}>
-            <Text style={[styles.markAll, { color: colors.secondary }]}>{saving ? 'Saving…' : 'Mark all read'}</Text>
+            <Text style={[styles.markAll, { color: colors.primary }]}>{saving ? 'Saving…' : 'Mark all read'}</Text>
           </Pressable>
         ) : null}
-      </View>
+      />
 
       {loading ? (
-        <View style={styles.center}>
-          <View style={[styles.loadingMark, { backgroundColor: colors.primarySoft }]}><ActivityIndicator color={colors.primary} /></View>
-          <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>Gathering your updates</Text>
+        <View style={styles.list}>
+          <SkeletonList rows={5} height={84} />
         </View>
       ) : error ? (
         <EmptyState
@@ -127,7 +120,7 @@ export default function NotificationsScreen() {
               key={item.id}
               testID={`notification-${item.id}`}
               onPress={() => !item.read && markRead(item.id)}
-              style={[styles.notice, !item.read && { borderColor: colors.primaryBorder }]}
+              style={[styles.notice, item.read ? { backgroundColor: 'transparent', borderColor: colors.card } : { backgroundColor: colors.cardElevated, borderColor: colors.cardElevated }]}
             >
               <View style={[styles.noticeIcon, { backgroundColor: item.read ? colors.muted : colors.primarySoft }]}>
                 <Feather name={item.type === 'gift' ? 'gift' : item.type === 'contest' ? 'award' : 'bell'} size={17} color={item.read ? colors.mutedForeground : colors.primary} />
@@ -147,19 +140,15 @@ export default function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { minHeight: 72, paddingHorizontal: 18, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1 },
-  back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 19 },
-  subtitle: { fontFamily: 'Inter_400Regular', fontSize: 11, marginTop: 2 },
   markAllButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
-  markAll: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
+  markAll: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 15, lineHeight: 23 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
   loadingMark: { width: 46, height: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  loadingText: { fontFamily: 'Inter_500Medium', fontSize: 12 },
+  loadingText: { fontFamily: 'HindSiliguri_500Medium', fontSize: 15, lineHeight: 23 },
   list: { padding: 16, gap: 11, paddingBottom: 40 },
   notice: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 15, borderRadius: 18 },
   noticeIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  message: { fontFamily: 'Inter_500Medium', fontSize: 13, lineHeight: 19 },
-  timestamp: { fontFamily: 'Inter_400Regular', fontSize: 11 },
+  message: { fontFamily: 'HindSiliguri_500Medium', fontSize: 16, lineHeight: 25 },
+  timestamp: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21 },
   unreadDot: { width: 8, height: 8, borderRadius: 9, marginTop: 6 },
 });

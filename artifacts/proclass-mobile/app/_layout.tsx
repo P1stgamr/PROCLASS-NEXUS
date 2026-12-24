@@ -10,13 +10,13 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { AuthProvider } from '@/context/AuthContext';
 import { ExamModeProvider } from '@/context/ExamModeContext';
 import colors from '@/constants/colors';
-import {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  useFonts,
-} from '@expo-google-fonts/inter';
+import { useFonts } from 'expo-font';
+import { AnekBangla_700Bold } from '@expo-google-fonts/anek-bangla/700Bold';
+import { AnekBangla_800ExtraBold } from '@expo-google-fonts/anek-bangla/800ExtraBold';
+import { HindSiliguri_400Regular } from '@expo-google-fonts/hind-siliguri/400Regular';
+import { HindSiliguri_500Medium } from '@expo-google-fonts/hind-siliguri/500Medium';
+import { HindSiliguri_600SemiBold } from '@expo-google-fonts/hind-siliguri/600SemiBold';
+import { HindSiliguri_700Bold } from '@expo-google-fonts/hind-siliguri/700Bold';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 
@@ -41,9 +41,11 @@ function RootLayoutNav() {
         screenOptions={{
           headerBackTitle: 'Back',
           headerStyle: { backgroundColor: palette.background },
-          headerTintColor: palette.foreground,
+          headerShadowVisible: false,
+          headerTintColor: palette.primary,
           headerTitleStyle: {
-            fontFamily: 'Inter_700Bold',
+            fontFamily: 'AnekBangla_700Bold',
+            fontSize: 20,
             color: palette.foreground,
           },
           contentStyle: { backgroundColor: palette.background },
@@ -79,10 +81,12 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
+    AnekBangla_700Bold,
+    AnekBangla_800ExtraBold,
+    HindSiliguri_400Regular,
+    HindSiliguri_500Medium,
+    HindSiliguri_600SemiBold,
+    HindSiliguri_700Bold,
   });
 
   useEffect(() => {

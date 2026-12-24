@@ -514,9 +514,12 @@ importers:
         specifier: 0.13.3
         version: 0.13.3(@babel/core@7.29.0)(react-native@0.88.2(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
     devDependencies:
-      '@expo-google-fonts/inter':
-        specifier: ^0.4.0
-        version: 0.4.3
+      '@expo-google-fonts/anek-bangla':
+        specifier: ^0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/hind-siliguri':
+        specifier: ^0.4.1
+        version: 0.4.1
       '@stardazed/streams-text-encoding':
         specifier: ^1.0.2
         version: 1.0.2
@@ -1269,8 +1272,11 @@ packages:
     cpu: [x64]
     os: [linux]
 
-  '@expo-google-fonts/inter@0.4.3':
-    resolution: {integrity: sha512-wXmsU0xo/mE4B6MblYXLa0QAXbSnkHXqqaX31sXVbI2ZH9A+dMX7zukR+a0UeU3s46GdUt9ehZtsqKsJoDoptw==}
+  '@expo-google-fonts/anek-bangla@0.4.1':
+    resolution: {integrity: sha512-/ntb/auqswMkSCakQtqtfmX15J4E0UWoJuY9A9yndZ1C5mOIqaHFfr12Eguunc6SIzjQbTFFwvWfnP+5mvvqpA==}
+
+  '@expo-google-fonts/hind-siliguri@0.4.1':
+    resolution: {integrity: sha512-x6OODAk3r/pYCzrOp+wrnKbnbjl+MCdjR8B8JkZc1KFCoo6blzz4pvRLkj6zKq+rfi2NpwF+2pfT9L2uZVNdrw==}
 
   '@expo-google-fonts/material-symbols@0.4.57':
     resolution: {integrity: sha512-LMvHJBq8WUwSUOTJsO8Q18gJHnnY/IYwMgcNxMPZc6p3z2EhGOPKM1fBjwdz38Y6ce+Wgr6ZBLfTPGkqb5/sGw==}
@@ -7031,7 +7037,9 @@ snapshots:
   '@esbuild/linux-x64@0.27.3':
     optional: true
 
-  '@expo-google-fonts/inter@0.4.3': {}
+  '@expo-google-fonts/anek-bangla@0.4.1': {}
+
+  '@expo-google-fonts/hind-siliguri@0.4.1': {}
 
   '@expo-google-fonts/material-symbols@0.4.57': {}
 

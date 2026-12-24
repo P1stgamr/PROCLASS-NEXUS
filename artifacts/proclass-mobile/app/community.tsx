@@ -8,7 +8,7 @@ import { equalTo, off, onValue, orderByChild, push, query, ref } from 'firebase/
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
-import { EmptyState, GlassCard, SectionHeader } from '@/components/UI';
+import { EmptyState, GlassCard, SectionHeader, SkeletonList, StackHeader } from '@/components/UI';
 
 type Community = { id: string; ownerUid?: string; name?: string; description?: string; logo?: string; status?: string; commissionRate?: number };
 type CommunityRequest = { id?: string; name?: string; status?: string; createdAt?: number; description?: string };
@@ -114,13 +114,7 @@ export default function CommunityScreen() {
       keyboardShouldPersistTaps="handled"
       bottomOffset={56}
     >
-      <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}><Feather name="arrow-left" size={20} color={colors.foreground} /></Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: colors.foreground }]}>Community</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Study together and grow your academy.</Text>
-        </View>
-      </View>
+      <StackHeader inset={false} title="Community" subtitle="Study together and grow your academy." onBack={() => router.back()} />
 
       {error ? (
           <View accessibilityRole="alert" style={[styles.errorBox, { backgroundColor: colors.destructiveSoft }]}>
@@ -128,7 +122,7 @@ export default function CommunityScreen() {
           <Pressable onPress={() => setRefreshKey((key) => key + 1)}><Text style={[styles.retry, { color: colors.primary }]}>Retry</Text></Pressable>
         </View>
       ) : null}
-      {loading ? <ActivityIndicator color={colors.primary} style={{ marginVertical: 24 }} /> : null}
+      {loading ? <SkeletonList rows={3} height={84} /> : null}
 
       {owner ? (
         <>
@@ -198,34 +192,30 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   content: { paddingHorizontal: 18, gap: 12 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 23 },
-  subtitle: { fontFamily: 'Inter_400Regular', fontSize: 11, marginTop: 3 },
   errorBox: { padding: 12, borderRadius: 13, gap: 8 },
-  errorText: { fontFamily: 'Inter_500Medium', fontSize: 11, lineHeight: 16 },
-  retry: { fontFamily: 'Inter_600SemiBold', fontSize: 12, alignSelf: 'flex-start' },
+  errorText: { fontFamily: 'HindSiliguri_500Medium', fontSize: 14, lineHeight: 21 },
+  retry: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 15, lineHeight: 23, alignSelf: 'flex-start' },
   ownerCard: { gap: 15, borderRadius: 19 },
   ownerHeading: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   communityIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  communityName: { fontFamily: 'Inter_700Bold', fontSize: 15 },
-  detail: { fontFamily: 'Inter_400Regular', fontSize: 11, lineHeight: 16, marginTop: 3 },
+  communityName: { fontFamily: 'AnekBangla_700Bold', fontSize: 16, lineHeight: 24 },
+  detail: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21, marginTop: 3 },
   statsRow: { flexDirection: 'row', gap: 10 },
   stat: { flex: 1, borderRadius: 14, padding: 12 },
-  statValue: { fontFamily: 'Inter_700Bold', fontSize: 18 },
-  statLabel: { fontFamily: 'Inter_400Regular', fontSize: 10, marginTop: 2 },
+  statValue: { fontFamily: 'AnekBangla_700Bold', fontSize: 18, lineHeight: 27 },
+  statLabel: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21, marginTop: 2 },
   primaryButton: { minHeight: 48, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12 },
-  buttonText: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
+  buttonText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 15, lineHeight: 23 },
   student: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
   studentAvatar: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  avatarLetter: { fontFamily: 'Inter_700Bold', fontSize: 15 },
-  studentName: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
-  studentXP: { fontFamily: 'Inter_700Bold', fontSize: 11 },
-  emptyLine: { fontFamily: 'Inter_400Regular', fontSize: 12, textAlign: 'center', paddingVertical: 12 },
+  avatarLetter: { fontFamily: 'AnekBangla_700Bold', fontSize: 16, lineHeight: 24 },
+  studentName: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 15, lineHeight: 23 },
+  studentXP: { fontFamily: 'AnekBangla_700Bold', fontSize: 14, lineHeight: 21 },
+  emptyLine: { fontFamily: 'HindSiliguri_400Regular', fontSize: 15, lineHeight: 23, textAlign: 'center', paddingVertical: 12 },
   requestCard: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   form: { gap: 10 },
-  formTitle: { fontFamily: 'Inter_700Bold', fontSize: 15 },
-  input: { minHeight: 48, borderRadius: 13, borderWidth: 1, paddingHorizontal: 13, fontFamily: 'Inter_400Regular', fontSize: 14 },
+  formTitle: { fontFamily: 'AnekBangla_700Bold', fontSize: 16, lineHeight: 24 },
+  input: { minHeight: 48, borderRadius: 13, borderWidth: 1, paddingHorizontal: 13, fontFamily: 'HindSiliguri_400Regular', fontSize: 15 },
   multiline: { minHeight: 74, textAlignVertical: 'top', paddingTop: 11 },
   communityCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
 });

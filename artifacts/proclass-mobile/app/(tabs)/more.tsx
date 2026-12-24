@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
-import { ListRow, ScreenHeader, SectionHeader } from '@/components/UI';
+import { ListGroup, ListRow, ScreenHeader, SectionHeader, type Tone } from '@/components/UI';
 
 type Destination = {
   title: string;
@@ -49,6 +49,8 @@ const SECTIONS: { title: string; items: Destination[] }[] = [
   },
 ];
 
+const SECTION_TONES: Tone[] = ['marigold', 'coral', 'jade'];
+
 const ROLE_LABELS: Record<string, string> = {
   student: 'শিক্ষার্থী',
   teacher: 'শিক্ষক',
@@ -80,9 +82,9 @@ export default function MoreScreen() {
     >
       <ScreenHeader title="আরও" subtitle="পড়াশোনা, কমিউনিটি ও account-এর সব tools" />
       {userProfile ? (
-        <View style={[styles.rolePill, { backgroundColor: colors.primarySoft }]}>
-          <Feather name="user-check" size={13} color={colors.secondary} />
-          <Text style={[styles.roleText, { color: colors.secondary }]}>
+        <View style={[styles.rolePill, { backgroundColor: colors.paper }]}>
+          <Feather name="user-check" size={15} color={colors.paperForeground} />
+          <Text style={[styles.roleText, { color: colors.paperForeground }]}>
             {ROLE_LABELS[role] ?? role.replaceAll('_', ' ')}
           </Text>
         </View>
@@ -91,18 +93,19 @@ export default function MoreScreen() {
       {sections.map((section) => (
         <View key={section.title}>
           <SectionHeader title={section.title} />
-          <View style={styles.list}>
+          <ListGroup>
             {section.items.map((item) => (
               <ListRow
                 key={item.route}
                 testID={`more-${item.route.replaceAll('/', '-')}`}
                 icon={item.icon}
+                tone={SECTION_TONES[SECTIONS.findIndex((entry) => entry.title === section.title)]}
                 title={item.title}
                 subtitle={item.detail}
                 onPress={() => router.push(item.route as never)}
               />
             ))}
-          </View>
+          </ListGroup>
         </View>
       ))}
     </ScrollView>
@@ -111,8 +114,7 @@ export default function MoreScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { paddingHorizontal: 18, gap: 18 },
-  rolePill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999 },
-  roleText: { fontFamily: 'Inter_600SemiBold', fontSize: 12, textTransform: 'capitalize' },
-  list: { gap: 10 },
+  content: { paddingHorizontal: 18, gap: 26 },
+  rolePill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999 },
+  roleText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 13, lineHeight: 20, textTransform: 'capitalize' },
 });

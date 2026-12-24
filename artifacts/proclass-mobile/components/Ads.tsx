@@ -153,8 +153,8 @@ export function AdGate({ section, children }: { section: string; children: React
 const styles = StyleSheet.create({
   full: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
   stretch: { alignSelf: 'stretch', gap: 8 },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 19, textAlign: 'center' },
-  meta: { fontFamily: 'Inter_400Regular', fontSize: 13, textAlign: 'center' },
+  title: { fontFamily: 'AnekBangla_700Bold', fontSize: 19, lineHeight: 29, textAlign: 'center' },
+  meta: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21, textAlign: 'center' },
   image: { alignSelf: 'stretch', height: 320 },
-  close: { fontFamily: 'Inter_600SemiBold', fontSize: 14, padding: 10 },
+  close: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 15, lineHeight: 23, padding: 10 },
 });

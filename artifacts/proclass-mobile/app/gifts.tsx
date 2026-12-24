@@ -1,22 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Feather } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { off, onValue, ref } from 'firebase/database';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
 import { isMobileStudent } from '@/lib/roles';
-import { EmptyState, GlassCard } from '@/components/UI';
+import { EmptyState, GlassCard, SkeletonList, StackHeader } from '@/components/UI';
 
 type GiftItem = { id: string; coins?: number; message?: string; sentAt?: number; claimed?: boolean };
 
 export default function GiftsScreen() {
   const colors = useColors();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { currentUser, userProfile } = useAuth();
   const [gifts, setGifts] = useState<GiftItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,15 +70,12 @@ export default function GiftsScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { borderBottomColor: colors.borderSubtle, paddingTop: (Platform.OS === 'web' ? 67 : insets.top) + 8 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.back}><Feather name="arrow-left" size={20} color={colors.foreground} /></Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: colors.foreground }]}>My Gifts</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{gifts.filter((gift) => !gift.claimed).length} unclaimed</Text>
-        </View>
-        <View style={[styles.giftIcon, { backgroundColor: colors.primarySoft }]}><Feather name="gift" size={18} color={colors.primary} /></View>
-      </View>
-      {loading ? <View style={styles.center}><View style={[styles.loadingMark, { backgroundColor: colors.primarySoft }]}><ActivityIndicator color={colors.primary} /></View><Text style={[styles.loadingText, { color: colors.mutedForeground }]}>Checking your gifts</Text></View> : error ? (
+      <StackHeader
+        title="My Gifts"
+        subtitle={`${gifts.filter((gift) => !gift.claimed).length} unclaimed`}
+        onBack={() => router.back()}
+      />
+      {loading ? <View style={styles.list}><SkeletonList rows={3} height={110} /></View> : error ? (
         <EmptyState icon="alert-circle" title="Gifts could not load" subtitle={error} />
       ) : gifts.length === 0 ? (
         <EmptyState icon="gift" title="No gifts yet" subtitle="Any gifts sent to your account will appear here." />
@@ -96,7 +91,10 @@ export default function GiftsScreen() {
                   <Text style={[styles.message, { color: colors.foreground }]}>{gift.message || 'A gift from PROCLASS NEXUS'}</Text>
                   <Text style={[styles.date, { color: colors.mutedForeground }]}>{gift.sentAt ? new Date(gift.sentAt).toLocaleDateString() : 'Recently sent'}</Text>
                 </View>
-                <Text style={[styles.coins, { color: colors.gold }]}>{Number(gift.coins || 0).toLocaleString()} coins</Text>
+                <View style={styles.coinCount}>
+                  <Text style={[styles.coins, { color: gift.claimed ? colors.mutedForeground : colors.primary }]}>{Number(gift.coins || 0).toLocaleString()}</Text>
+                  <Text style={[styles.date, { color: colors.mutedForeground }]}>coins</Text>
+                </View>
               </View>
               {gift.claimed ? (
                 <Text style={[styles.claimedText, { color: colors.success }]}>Already claimed</Text>
@@ -120,22 +118,18 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
   loadingMark: { width: 46, height: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  loadingText: { fontFamily: 'Inter_500Medium', fontSize: 12 },
-  header: { minHeight: 82, paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1 },
-  back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 19 },
-  subtitle: { fontFamily: 'Inter_400Regular', fontSize: 11, marginTop: 2 },
-  giftIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  loadingText: { fontFamily: 'HindSiliguri_500Medium', fontSize: 15, lineHeight: 23 },
   list: { padding: 16, gap: 12, paddingBottom: 44 },
   card: { gap: 13, borderRadius: 19 },
   giftRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   coinIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  message: { fontFamily: 'Inter_600SemiBold', fontSize: 13 },
-  date: { fontFamily: 'Inter_400Regular', fontSize: 10, marginTop: 3 },
-  coins: { fontFamily: 'Inter_700Bold', fontSize: 12 },
-  claimedText: { fontFamily: 'Inter_600SemiBold', fontSize: 11, alignSelf: 'flex-end' },
+  message: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 16, lineHeight: 25 },
+  date: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21 },
+  coinCount: { alignItems: 'flex-end' },
+  coins: { fontFamily: 'AnekBangla_800ExtraBold', fontSize: 25, lineHeight: 35 },
+  claimedText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 14, lineHeight: 21, alignSelf: 'flex-end' },
   claimNote: { borderRadius: 13, padding: 11, gap: 9 },
-  noteText: { fontFamily: 'Inter_400Regular', fontSize: 11, lineHeight: 16 },
+  noteText: { fontFamily: 'HindSiliguri_400Regular', fontSize: 14, lineHeight: 21 },
   claimButton: { minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  claimText: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
+  claimText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 15, lineHeight: 23 },
 });

@@ -1,13 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Google from 'expo-auth-session/providers/google';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { useColors } from '@/hooks/useColors';
 import { useAuth, type SignupRole } from '@/context/AuthContext';
-import { Chip, GlassCard, PrimaryButton } from '@/components/UI';
+import { PrimaryButton, Segments } from '@/components/UI';
+import { Wordmark } from '@/components/Kantha';
+import { art } from '@/constants/art';
 
 const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
 const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID?.trim();
@@ -67,14 +70,14 @@ function WebGoogleSignInButton({
       style={({ pressed }) => [
         styles.googleButton,
         {
-          backgroundColor: colors.card,
-          borderColor: colors.borderSubtle,
+          backgroundColor: colors.paper,
+          borderColor: colors.paper,
           opacity: busy ? 0.65 : pressed ? 0.8 : 1,
         },
       ]}
     >
-      <Ionicons name="logo-google" size={19} color={colors.foreground} />
-      <Text style={[styles.googleButtonText, { color: colors.foreground }]}>
+      <Ionicons name="logo-google" size={20} color={colors.paperForeground} />
+      <Text style={[styles.googleButtonText, { color: colors.paperForeground }]}>
         {busy ? 'Google দিয়ে সাইন-ইন হচ্ছে…' : 'Continue with Google'}
       </Text>
     </Pressable>
@@ -148,14 +151,14 @@ function NativeGoogleSignInButton({
       style={({ pressed }) => [
         styles.googleButton,
         {
-          backgroundColor: colors.card,
-          borderColor: colors.borderSubtle,
+          backgroundColor: colors.paper,
+          borderColor: colors.paper,
           opacity: busy ? 0.65 : pressed ? 0.8 : 1,
         },
       ]}
     >
-      <Ionicons name="logo-google" size={19} color={colors.foreground} />
-      <Text style={[styles.googleButtonText, { color: colors.foreground }]}>
+      <Ionicons name="logo-google" size={20} color={colors.paperForeground} />
+      <Text style={[styles.googleButtonText, { color: colors.paperForeground }]}>
         {busy ? 'Google দিয়ে সাইন-ইন হচ্ছে…' : 'Continue with Google'}
       </Text>
     </Pressable>
@@ -255,29 +258,33 @@ export default function AuthScreen() {
       bottomOffset={30}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={styles.brandCenter}>
+      <View style={styles.scene}>
+        <Image source={art.auth} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" accessible={false} />
         <LinearGradient
-          colors={[colors.primary, colors.secondary]}
-          style={styles.logo}
-        >
-          <Ionicons name="flash" size={28} color={colors.primaryForeground} />
-        </LinearGradient>
-        <Text style={[styles.title, { color: colors.foreground }]}>
-          PROCLASS NEXUS
-        </Text>
+          colors={['rgba(10,33,37,0)', 'rgba(10,33,37,0)', 'rgba(10,33,37,1)']}
+          locations={[0, 0.72, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+      </View>
+      <View style={styles.brandCenter}>
+        <Wordmark size={31} />
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
           {mode === 'login' ? 'আপনার অ্যাকাউন্টে সাইন ইন করুন' : 'নতুন অ্যাকাউন্ট খুলুন'}
         </Text>
       </View>
 
-      <GlassCard style={{ gap: 12 }}>
-        <Text style={[styles.roleHint, { color: colors.mutedForeground }]}>
+      <View style={styles.form}>
+        <Text style={[styles.roleHint, { color: colors.foreground }]}>
           আপনি কে? (নতুন অ্যাকাউন্টের জন্য)
         </Text>
-        <View style={styles.roleRow}>
-          <Chip label="Student" active={role === 'student'} onPress={() => setRole('student')} />
-          <Chip label="Teacher" active={role === 'teacher'} onPress={() => setRole('teacher')} />
-        </View>
+        <Segments
+          options={[
+            { value: 'student', label: 'Student' },
+            { value: 'teacher', label: 'Teacher' },
+          ]}
+          value={role}
+          onChange={setRole}
+        />
 
         {Platform.OS === 'web' ? (
           <WebGoogleSignInButton
@@ -391,66 +398,59 @@ export default function AuthScreen() {
           }}
           style={styles.switchBtn}
         >
-          <Text style={[styles.switchText, { color: colors.secondary }]}>
+          <Text style={[styles.switchText, { color: colors.primary }]}>
             {mode === 'login'
               ? 'নতুন অ্যাকাউন্ট তৈরি করতে চান? Sign Up'
               : 'আগে থেকেই অ্যাকাউন্ট আছে? Sign In'}
           </Text>
         </Pressable>
-      </GlassCard>
+      </View>
     </KeyboardAwareScrollViewCompat>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { padding: 20, paddingTop: 32, gap: 24 },
-  brandCenter: { alignItems: 'center', gap: 8 },
-  logo: {
-    width: 60,
-    height: 60,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 22 },
-  subtitle: { fontFamily: 'Inter_400Regular', fontSize: 13 },
+  content: { paddingBottom: 40 },
+  scene: { width: '100%', maxWidth: 520, height: 330, alignSelf: 'center', overflow: 'hidden' },
+  form: { gap: 14, paddingHorizontal: 20, paddingTop: 24 },
+  brandCenter: { alignItems: 'center', paddingHorizontal: 20, marginTop: -8 },
+  subtitle: { fontFamily: 'HindSiliguri_400Regular', fontSize: 16, lineHeight: 25 },
   input: {
-    height: 48,
-    borderRadius: 12,
+    height: 54,
+    borderRadius: 16,
     borderWidth: 1,
     paddingHorizontal: 14,
-    fontFamily: 'Inter_400Regular',
-    fontSize: 14,
+    fontFamily: 'HindSiliguri_400Regular',
+    fontSize: 16,
   },
-  roleRow: { flexDirection: 'row', gap: 8 },
-  roleHint: { fontFamily: 'Inter_500Medium', fontSize: 12 },
-  errorText: { fontFamily: 'Inter_500Medium', fontSize: 12 },
+  roleHint: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 15, lineHeight: 23 },
+  errorText: { fontFamily: 'HindSiliguri_500Medium', fontSize: 14, lineHeight: 21 },
   switchBtn: { alignItems: 'center', paddingVertical: 8 },
-  switchText: { fontFamily: 'Inter_600SemiBold', fontSize: 13 },
+  switchText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 14, lineHeight: 21 },
   googleButton: {
-    minHeight: 48,
+    minHeight: 54,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: 10,
     paddingHorizontal: 14,
   },
-  googleButtonText: { fontFamily: 'Inter_600SemiBold', fontSize: 14 },
+  googleButtonText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 15, lineHeight: 23 },
   googleSetupNotice: {
-    minHeight: 48,
+    minHeight: 54,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: 10,
     paddingHorizontal: 14,
   },
-  googleSetupText: { fontFamily: 'Inter_500Medium', fontSize: 12, flexShrink: 1 },
+  googleSetupText: { fontFamily: 'HindSiliguri_500Medium', fontSize: 13, lineHeight: 20, flexShrink: 1 },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 2 },
   divider: { height: 1, flex: 1 },
-  dividerText: { fontFamily: 'Inter_400Regular', fontSize: 11 },
+  dividerText: { fontFamily: 'HindSiliguri_400Regular', fontSize: 12, lineHeight: 18 },
 });
