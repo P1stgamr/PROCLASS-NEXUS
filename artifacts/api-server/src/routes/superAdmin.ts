@@ -59,7 +59,15 @@ router.get("/super/overview", ...superOnly, async (_req, res) => {
 
 router.get("/super/users", ...superOnly, async (req, res) => {
   const q = String(req.query.q || "").trim().toLowerCase();
-  const all = Object.entries<any>((await read("users")) || {});
+  const [userData, configuredRate] = await Promise.all([
+    read("users"),
+    read("settings/coinToTakaRate"),
+  ]);
+  const all = Object.entries<any>(userData || {});
+  const coinToTakaRate =
+    Number.isFinite(Number(configuredRate)) && Number(configuredRate) > 0
+      ? Number(configuredRate)
+      : 1000;
   const matches = all.filter(
     ([uid, u]) =>
       !q || [uid, u.name, u.email, u.userNo, u.username].some((v) => String(v || "").toLowerCase().includes(q)),
@@ -73,11 +81,13 @@ router.get("/super/users", ...superOnly, async (req, res) => {
       userNo: String(u.userNo || ""),
       role: String(u.role || "student"),
       coins: Number(u.coins) || 0,
+      bdtEquivalent: Number(((Number(u.coins) || 0) / coinToTakaRate).toFixed(2)),
       xp: Number(u.xp) || 0,
       membership: String(u.membership || "free"),
       banned: u.banned === true,
       verified: u.verified === true,
     })),
+    coinToTakaRate,
   });
 });
 

@@ -225,6 +225,16 @@ test("the Super Admin cannot be demoted and no second one can be made", async ()
   assert.equal((await save("s1", "moderator")).status, 200);
 });
 
+test("admin user search returns coin balance and its configured BDT value", async () => {
+  store.users.s1 = { name: "Student", coins: 12345, role: "student" };
+  store.settings = { coinToTakaRate: 1000 };
+  const result = await call(SUPER, "GET", "/super/users?q=Student");
+  assert.equal(result.status, 200);
+  assert.equal(result.data.coinToTakaRate, 1000);
+  assert.equal(result.data.users[0].coins, 12345);
+  assert.equal(result.data.users[0].bdtEquivalent, 12.35);
+});
+
 test("saving untouched settings keeps the website's defaults", async () => {
   delete store.platformSettings;
   const form = await call(SUPER, "GET", "/super/content/platformSettings");

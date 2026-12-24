@@ -40,6 +40,7 @@ export const ListAdminUsersResponse = zod.object({
   "userNo": zod.string(),
   "role": zod.string(),
   "coins": zod.number(),
+  "bdtEquivalent": zod.number(),
   "xp": zod.number(),
   "membership": zod.string(),
   "banned": zod.boolean(),

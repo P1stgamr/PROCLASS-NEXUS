@@ -350,6 +350,7 @@ export interface AdminUser {
   userNo: string;
   role: string;
   coins: number;
+  bdtEquivalent: number;
   xp: number;
   membership: string;
   banned: boolean;

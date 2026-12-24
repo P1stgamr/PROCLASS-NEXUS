@@ -47,6 +47,16 @@ function UserEditor({ user, onChanged, onClose }: { user: AdminUser; onChanged: 
       <Text onPress={onClose} style={[styles.label, { color: colors.secondary }]}>← তালিকায় ফিরুন</Text>
       <GlassCard style={styles.stack}>
         <Text style={[styles.meta, muted]}>{user.email} · {user.userNo} · membership: {user.membership}</Text>
+        <GlassCard style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.meta, muted]}>Coin balance</Text>
+            <Text style={[styles.title, text]}>{user.coins.toLocaleString()} coin</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.meta, muted]}>BDT value (withdrawal estimate)</Text>
+            <Text style={[styles.title, { color: colors.success }]}>৳{user.bdtEquivalent.toFixed(2)}</Text>
+          </View>
+        </GlassCard>
         <Field label="নাম" value={form.name} onChangeText={(name) => setForm({ ...form, name })} />
         <View style={styles.wrap}>
           {ROLES.map((role) => (
@@ -115,7 +125,7 @@ export function Users() {
         <GlassCard key={item.uid} onPress={() => setSelected(item.uid)}>
           <Text style={[styles.label, { color: colors.foreground }]}>{item.name || item.email || item.uid}</Text>
           <Text style={[styles.meta, { color: colors.mutedForeground }]}>
-            {item.role} · {item.coins} coin{item.banned ? ' · banned' : ''}
+            {item.role} · {item.coins.toLocaleString()} coin · ৳{item.bdtEquivalent.toFixed(2)}{item.banned ? ' · banned' : ''}
           </Text>
         </GlassCard>
       ))}

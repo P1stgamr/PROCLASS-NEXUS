@@ -1207,7 +1207,7 @@ components:
         logs: { type: array, items: { $ref: "#/components/schemas/AdminLog" } }
     AdminUser:
       type: object
-      required: [uid, name, email, userNo, role, coins, xp, membership, banned, verified]
+      required: [uid, name, email, userNo, role, coins, bdtEquivalent, xp, membership, banned, verified]
       properties:
         uid: { type: string }
         name: { type: string }
@@ -1215,6 +1215,7 @@ components:
         userNo: { type: string }
         role: { type: string }
         coins: { type: number }
+        bdtEquivalent: { type: number }
         xp: { type: number }
         membership: { type: string }
         banned: { type: boolean }
