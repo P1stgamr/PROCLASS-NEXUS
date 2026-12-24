@@ -9,6 +9,7 @@ import {
   SendNotificationResponse,
 } from "@workspace/api-zod";
 import { adminAuth, adminDb } from "../lib/firebaseAdmin";
+import { EXAM_SUPER_ADMIN_UID } from "../lib/examLogic";
 import { requireFirebaseAuth, type AuthenticatedRequest } from "../lib/firebaseAuth";
 
 const router: IRouter = Router();
@@ -45,7 +46,10 @@ router.post(
       const roleSnapshot = await adminDb
         .ref(`users/${req.firebaseUser!.uid}/role`)
         .get();
-      if (!ADMIN_ROLES.has(String(roleSnapshot.val() || ""))) {
+      if (
+        req.firebaseUser!.uid !== EXAM_SUPER_ADMIN_UID &&
+        !ADMIN_ROLES.has(String(roleSnapshot.val() || ""))
+      ) {
         res.status(403).json({ error: "Admin access is required" });
         return;
       }

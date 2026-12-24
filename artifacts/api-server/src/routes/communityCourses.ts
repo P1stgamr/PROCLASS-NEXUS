@@ -18,6 +18,7 @@ import {
   UpdateCommunityCourseResponse,
 } from "@workspace/api-zod";
 import { adminDb } from "../lib/firebaseAdmin";
+import { EXAM_SUPER_ADMIN_UID } from "../lib/examLogic";
 import { requireFirebaseAuth, type AuthenticatedRequest } from "../lib/firebaseAuth";
 
 const router: IRouter = Router();
@@ -119,7 +120,8 @@ async function countCourseEnrollment(courseId: string, uid: string) {
 }
 
 async function assertAdmin(req: AuthenticatedRequest, res: any) {
-  if (!req.firebaseUser || !(await hasAdminAccess(req.firebaseUser.uid))) {
+  const uid = req.firebaseUser?.uid;
+  if (!uid || (uid !== EXAM_SUPER_ADMIN_UID && !(await hasAdminAccess(uid)))) {
     res.status(403).json({ error: "Admin access is required" });
     return false;
   }

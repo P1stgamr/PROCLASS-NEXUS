@@ -9,6 +9,166 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary getAdminOverview
+ */
+export const GetAdminOverviewResponse = zod.object({
+  "stats": zod.array(zod.object({
+  "label": zod.string(),
+  "value": zod.number()
+})),
+  "logs": zod.array(zod.object({
+  "action": zod.string(),
+  "target": zod.string(),
+  "date": zod.string()
+}))
+})
+
+
+/**
+ * @summary listAdminUsers
+ */
+export const ListAdminUsersQueryParams = zod.object({
+  "q": zod.coerce.string().optional()
+})
+
+export const ListAdminUsersResponse = zod.object({
+  "total": zod.number(),
+  "users": zod.array(zod.object({
+  "uid": zod.string(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "userNo": zod.string(),
+  "role": zod.string(),
+  "coins": zod.number(),
+  "xp": zod.number(),
+  "membership": zod.string(),
+  "banned": zod.boolean(),
+  "verified": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary updateAdminUser
+ */
+export const UpdateAdminUserParams = zod.object({
+  "uid": zod.coerce.string()
+})
+
+export const UpdateAdminUserBody = zod.object({
+  "action": zod.enum(['save', 'ban', 'unban', 'verify', 'gift', 'grant', 'revoke']),
+  "name": zod.string().optional(),
+  "role": zod.string().optional(),
+  "coins": zod.number().optional(),
+  "xp": zod.number().optional(),
+  "message": zod.string().optional(),
+  "planId": zod.string().optional()
+})
+
+export const UpdateAdminUserResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary listAdminRecipients
+ */
+export const ListAdminRecipientsQueryParams = zod.object({
+  "role": zod.coerce.string().optional()
+})
+
+export const ListAdminRecipientsResponse = zod.object({
+  "uids": zod.array(zod.string())
+})
+
+
+/**
+ * @summary listAdminRequests
+ */
+export const ListAdminRequestsResponse = zod.object({
+  "requests": zod.array(zod.object({
+  "kind": zod.string(),
+  "id": zod.string(),
+  "title": zod.string(),
+  "detail": zod.string()
+}))
+})
+
+
+/**
+ * @summary decideAdminRequest
+ */
+export const DecideAdminRequestParams = zod.object({
+  "kind": zod.coerce.string(),
+  "id": zod.coerce.string()
+})
+
+export const DecideAdminRequestBody = zod.object({
+  "approve": zod.boolean()
+})
+
+export const DecideAdminRequestResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary getAdminContent
+ */
+export const GetAdminContentParams = zod.object({
+  "collection": zod.coerce.string()
+})
+
+export const GetAdminContentResponse = zod.object({
+  "title": zod.string(),
+  "canCreate": zod.boolean(),
+  "canDelete": zod.boolean(),
+  "fields": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "type": zod.string(),
+  "options": zod.array(zod.string()),
+  "required": zod.boolean()
+})),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "values": zod.record(zod.string(), zod.string())
+}))
+})
+
+
+/**
+ * @summary saveAdminContent
+ */
+export const SaveAdminContentParams = zod.object({
+  "collection": zod.coerce.string(),
+  "id": zod.coerce.string()
+})
+
+export const SaveAdminContentBody = zod.object({
+  "values": zod.record(zod.string(), zod.string())
+})
+
+export const SaveAdminContentResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary deleteAdminContent
+ */
+export const DeleteAdminContentParams = zod.object({
+  "collection": zod.coerce.string(),
+  "id": zod.coerce.string()
+})
+
+export const DeleteAdminContentResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
  * @summary List other academies' course links
  */
 export const listPartnerCoursesResponseCoursesItemTitleMax = 160;

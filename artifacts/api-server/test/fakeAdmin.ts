@@ -19,7 +19,10 @@ export const adminDb: any = {
     },
     set: async (value: unknown) => set(p, value),
     remove: async () => set(p, null),
-    push: () => adminDb.ref(`${p}/key${++nextKey}`),
+    push: () => {
+      const key = `key${++nextKey}`;
+      return { ...adminDb.ref(`${p}/${key}`), key };
+    },
     update: async (changes: Record<string, unknown>) =>
       Object.entries(changes).forEach(([key, value]) => set(`${p}/${key}`, value)),
     transaction: async (update: (value: any) => unknown) => {

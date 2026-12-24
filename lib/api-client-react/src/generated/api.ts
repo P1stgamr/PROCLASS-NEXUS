@@ -28,6 +28,14 @@ import type {
   AdInput,
   AdView,
   AdViewInput,
+  AdminContent,
+  AdminContentInput,
+  AdminDecision,
+  AdminOverview,
+  AdminRecipients,
+  AdminRequestList,
+  AdminUserAction,
+  AdminUserList,
   CommunityCourseAccessResult,
   CommunityCourseContentResult,
   CommunityCourseEnrollmentResult,
@@ -53,6 +61,8 @@ import type {
   ExamSubmission,
   GetAdGateParams,
   HealthStatus,
+  ListAdminRecipientsParams,
+  ListAdminUsersParams,
   NotificationActionResult,
   NotificationSendInput,
   NotificationSendResult,
@@ -87,6 +97,728 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAdminOverviewUrl = () => {
+
+
+
+
+  return `/api/super/overview`
+}
+
+/**
+ * @summary getAdminOverview
+ */
+export const getAdminOverview = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminOverview> => {
+
+  return customFetch<AdminOverview>(getGetAdminOverviewUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminOverviewQueryKey = () => {
+    return [
+    `/api/super/overview`
+    ] as const;
+    }
+
+
+export const getGetAdminOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getAdminOverview>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminOverviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminOverview>>> = ({ signal }) => getAdminOverview({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminOverview>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminOverview>>>
+export type GetAdminOverviewQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary getAdminOverview
+ */
+
+export function useGetAdminOverview<TData = Awaited<ReturnType<typeof getAdminOverview>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminOverviewQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAdminUsersUrl = (params?: ListAdminUsersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/super/users?${stringifiedParams}` : `/api/super/users`
+}
+
+/**
+ * @summary listAdminUsers
+ */
+export const listAdminUsers = async (params?: ListAdminUsersParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminUserList> => {
+
+  return customFetch<AdminUserList>(getListAdminUsersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminUsersQueryKey = (params?: ListAdminUsersParams,) => {
+    return [
+    `/api/super/users`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAdminUsersQueryOptions = <TData = Awaited<ReturnType<typeof listAdminUsers>>, TError = ErrorType<unknown>>(params?: ListAdminUsersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminUsersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminUsers>>> = ({ signal }) => listAdminUsers(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminUsers>>>
+export type ListAdminUsersQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary listAdminUsers
+ */
+
+export function useListAdminUsers<TData = Awaited<ReturnType<typeof listAdminUsers>>, TError = ErrorType<unknown>>(
+ params?: ListAdminUsersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminUsersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminUserUrl = (uid: string,) => {
+
+
+
+
+  return `/api/super/users/${uid}`
+}
+
+/**
+ * @summary updateAdminUser
+ */
+export const updateAdminUser = async (uid: string,
+    adminUserAction: AdminUserAction, options?: Parameters<typeof customFetch>[1]): Promise<ExamSessionResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ExamSessionResult>(getUpdateAdminUserUrl(uid),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminUserAction)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminUserMutationKey = () => ['updateAdminUser'] as const;
+
+export const getUpdateAdminUserMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminUser>>, TError,UpdateAdminUserMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminUser>>, TError,UpdateAdminUserMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminUserMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminUser>>, UpdateAdminUserMutationVariables> = (props) => {
+          const {uid,data} = props ?? {};
+
+          return  updateAdminUser(uid,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminUserMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminUser>>>
+    export type UpdateAdminUserMutationBody = BodyType<AdminUserAction>
+    export type UpdateAdminUserMutationError = ErrorType<unknown>
+    export type UpdateAdminUserMutationVariables = {uid: string;data: BodyType<AdminUserAction>}
+
+    /**
+ * @summary updateAdminUser
+ */
+export const useUpdateAdminUser = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminUser>>, TError,UpdateAdminUserMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminUser>>,
+        TError,
+        UpdateAdminUserMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminUserMutationOptions(options));
+    }
+
+export const getListAdminRecipientsUrl = (params?: ListAdminRecipientsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/super/recipients?${stringifiedParams}` : `/api/super/recipients`
+}
+
+/**
+ * @summary listAdminRecipients
+ */
+export const listAdminRecipients = async (params?: ListAdminRecipientsParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminRecipients> => {
+
+  return customFetch<AdminRecipients>(getListAdminRecipientsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminRecipientsQueryKey = (params?: ListAdminRecipientsParams,) => {
+    return [
+    `/api/super/recipients`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAdminRecipientsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminRecipients>>, TError = ErrorType<unknown>>(params?: ListAdminRecipientsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminRecipients>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminRecipientsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminRecipients>>> = ({ signal }) => listAdminRecipients(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminRecipients>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminRecipientsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminRecipients>>>
+export type ListAdminRecipientsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary listAdminRecipients
+ */
+
+export function useListAdminRecipients<TData = Awaited<ReturnType<typeof listAdminRecipients>>, TError = ErrorType<unknown>>(
+ params?: ListAdminRecipientsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminRecipients>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminRecipientsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAdminRequestsUrl = () => {
+
+
+
+
+  return `/api/super/requests`
+}
+
+/**
+ * @summary listAdminRequests
+ */
+export const listAdminRequests = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminRequestList> => {
+
+  return customFetch<AdminRequestList>(getListAdminRequestsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminRequestsQueryKey = () => {
+    return [
+    `/api/super/requests`
+    ] as const;
+    }
+
+
+export const getListAdminRequestsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminRequests>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminRequestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminRequests>>> = ({ signal }) => listAdminRequests({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminRequests>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminRequests>>>
+export type ListAdminRequestsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary listAdminRequests
+ */
+
+export function useListAdminRequests<TData = Awaited<ReturnType<typeof listAdminRequests>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminRequestsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDecideAdminRequestUrl = (kind: string,
+    id: string,) => {
+
+
+
+
+  return `/api/super/requests/${kind}/${id}`
+}
+
+/**
+ * @summary decideAdminRequest
+ */
+export const decideAdminRequest = async (kind: string,
+    id: string,
+    adminDecision: AdminDecision, options?: Parameters<typeof customFetch>[1]): Promise<ExamSessionResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ExamSessionResult>(getDecideAdminRequestUrl(kind,id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminDecision)
+  }
+);}
+
+
+
+
+
+export const getDecideAdminRequestMutationKey = () => ['decideAdminRequest'] as const;
+
+export const getDecideAdminRequestMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideAdminRequest>>, TError,DecideAdminRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof decideAdminRequest>>, TError,DecideAdminRequestMutationVariables, TContext> => {
+
+const mutationKey = getDecideAdminRequestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof decideAdminRequest>>, DecideAdminRequestMutationVariables> = (props) => {
+          const {kind,id,data} = props ?? {};
+
+          return  decideAdminRequest(kind,id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DecideAdminRequestMutationResult = NonNullable<Awaited<ReturnType<typeof decideAdminRequest>>>
+    export type DecideAdminRequestMutationBody = BodyType<AdminDecision>
+    export type DecideAdminRequestMutationError = ErrorType<unknown>
+    export type DecideAdminRequestMutationVariables = {kind: string;id: string;data: BodyType<AdminDecision>}
+
+    /**
+ * @summary decideAdminRequest
+ */
+export const useDecideAdminRequest = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideAdminRequest>>, TError,DecideAdminRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof decideAdminRequest>>,
+        TError,
+        DecideAdminRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDecideAdminRequestMutationOptions(options));
+    }
+
+export const getGetAdminContentUrl = (collection: string,) => {
+
+
+
+
+  return `/api/super/content/${collection}`
+}
+
+/**
+ * @summary getAdminContent
+ */
+export const getAdminContent = async (collection: string, options?: Parameters<typeof customFetch>[1]): Promise<AdminContent> => {
+
+  return customFetch<AdminContent>(getGetAdminContentUrl(collection),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminContentQueryKey = (collection: string,) => {
+    return [
+    `/api/super/content/${collection}`
+    ] as const;
+    }
+
+
+export const getGetAdminContentQueryOptions = <TData = Awaited<ReturnType<typeof getAdminContent>>, TError = ErrorType<unknown>>(collection: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminContent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminContentQueryKey(collection);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminContent>>> = ({ signal }) => getAdminContent(collection, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: collection !== null && collection !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminContent>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminContentQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminContent>>>
+export type GetAdminContentQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary getAdminContent
+ */
+
+export function useGetAdminContent<TData = Awaited<ReturnType<typeof getAdminContent>>, TError = ErrorType<unknown>>(
+ collection: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminContent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminContentQueryOptions(collection,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveAdminContentUrl = (collection: string,
+    id: string,) => {
+
+
+
+
+  return `/api/super/content/${collection}/${id}`
+}
+
+/**
+ * @summary saveAdminContent
+ */
+export const saveAdminContent = async (collection: string,
+    id: string,
+    adminContentInput: AdminContentInput, options?: Parameters<typeof customFetch>[1]): Promise<ExamSessionResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<ExamSessionResult>(getSaveAdminContentUrl(collection,id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminContentInput)
+  }
+);}
+
+
+
+
+
+export const getSaveAdminContentMutationKey = () => ['saveAdminContent'] as const;
+
+export const getSaveAdminContentMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveAdminContent>>, TError,SaveAdminContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveAdminContent>>, TError,SaveAdminContentMutationVariables, TContext> => {
+
+const mutationKey = getSaveAdminContentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveAdminContent>>, SaveAdminContentMutationVariables> = (props) => {
+          const {collection,id,data} = props ?? {};
+
+          return  saveAdminContent(collection,id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveAdminContentMutationResult = NonNullable<Awaited<ReturnType<typeof saveAdminContent>>>
+    export type SaveAdminContentMutationBody = BodyType<AdminContentInput>
+    export type SaveAdminContentMutationError = ErrorType<unknown>
+    export type SaveAdminContentMutationVariables = {collection: string;id: string;data: BodyType<AdminContentInput>}
+
+    /**
+ * @summary saveAdminContent
+ */
+export const useSaveAdminContent = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveAdminContent>>, TError,SaveAdminContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveAdminContent>>,
+        TError,
+        SaveAdminContentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveAdminContentMutationOptions(options));
+    }
+
+export const getDeleteAdminContentUrl = (collection: string,
+    id: string,) => {
+
+
+
+
+  return `/api/super/content/${collection}/${id}`
+}
+
+/**
+ * @summary deleteAdminContent
+ */
+export const deleteAdminContent = async (collection: string,
+    id: string, options?: Parameters<typeof customFetch>[1]): Promise<ExamSessionResult> => {
+
+  return customFetch<ExamSessionResult>(getDeleteAdminContentUrl(collection,id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAdminContentMutationKey = () => ['deleteAdminContent'] as const;
+
+export const getDeleteAdminContentMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminContent>>, TError,DeleteAdminContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminContent>>, TError,DeleteAdminContentMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminContentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminContent>>, DeleteAdminContentMutationVariables> = (props) => {
+          const {collection,id} = props ?? {};
+
+          return  deleteAdminContent(collection,id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminContentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminContent>>>
+
+    export type DeleteAdminContentMutationError = ErrorType<unknown>
+    export type DeleteAdminContentMutationVariables = {collection: string;id: string}
+
+    /**
+ * @summary deleteAdminContent
+ */
+export const useDeleteAdminContent = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminContent>>, TError,DeleteAdminContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminContent>>,
+        TError,
+        DeleteAdminContentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminContentMutationOptions(options));
+    }
 
 export const getListPartnerCoursesUrl = () => {
 

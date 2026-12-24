@@ -8,6 +8,8 @@ servers:
   - url: /api
     description: Base API path
 tags:
+  - name: super-admin
+    description: The Super Admin panel
   - name: partner-courses
     description: Links to courses sold by other academies
   - name: ads
@@ -23,6 +25,166 @@ tags:
   - name: exam-sessions
     description: Timed exam session state used to restrict AI access
 paths:
+  /super/overview:
+    get:
+      operationId: getAdminOverview
+      tags: [super-admin]
+      summary: getAdminOverview
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOverview"
+  /super/users:
+    get:
+      operationId: listAdminUsers
+      tags: [super-admin]
+      summary: listAdminUsers
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserList"
+  /super/users/{uid}:
+    post:
+      operationId: updateAdminUser
+      tags: [super-admin]
+      summary: updateAdminUser
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: uid, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserAction"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSessionResult"
+  /super/recipients:
+    get:
+      operationId: listAdminRecipients
+      tags: [super-admin]
+      summary: listAdminRecipients
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: role, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRecipients"
+  /super/requests:
+    get:
+      operationId: listAdminRequests
+      tags: [super-admin]
+      summary: listAdminRequests
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRequestList"
+  /super/requests/{kind}/{id}:
+    post:
+      operationId: decideAdminRequest
+      tags: [super-admin]
+      summary: decideAdminRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminDecision"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSessionResult"
+  /super/content/{collection}:
+    get:
+      operationId: getAdminContent
+      tags: [super-admin]
+      summary: getAdminContent
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: collection, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminContent"
+  /super/content/{collection}/{id}:
+    put:
+      operationId: saveAdminContent
+      tags: [super-admin]
+      summary: saveAdminContent
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: collection, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminContentInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSessionResult"
+    delete:
+      operationId: deleteAdminContent
+      tags: [super-admin]
+      summary: deleteAdminContent
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: collection, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSessionResult"
   /partner-courses:
     get:
       operationId: listPartnerCourses
@@ -1024,6 +1186,109 @@ components:
         courses:
           type: array
           items: { $ref: "#/components/schemas/PartnerCourse" }
+    AdminStat:
+      type: object
+      required: [label, value]
+      properties:
+        label: { type: string }
+        value: { type: number }
+    AdminLog:
+      type: object
+      required: [action, target, date]
+      properties:
+        action: { type: string }
+        target: { type: string }
+        date: { type: string }
+    AdminOverview:
+      type: object
+      required: [stats, logs]
+      properties:
+        stats: { type: array, items: { $ref: "#/components/schemas/AdminStat" } }
+        logs: { type: array, items: { $ref: "#/components/schemas/AdminLog" } }
+    AdminUser:
+      type: object
+      required: [uid, name, email, userNo, role, coins, xp, membership, banned, verified]
+      properties:
+        uid: { type: string }
+        name: { type: string }
+        email: { type: string }
+        userNo: { type: string }
+        role: { type: string }
+        coins: { type: number }
+        xp: { type: number }
+        membership: { type: string }
+        banned: { type: boolean }
+        verified: { type: boolean }
+    AdminUserList:
+      type: object
+      required: [total, users]
+      properties:
+        total: { type: number }
+        users: { type: array, items: { $ref: "#/components/schemas/AdminUser" } }
+    AdminUserAction:
+      type: object
+      required: [action]
+      properties:
+        action: { type: string, enum: [save, ban, unban, verify, gift, grant, revoke] }
+        name: { type: string }
+        role: { type: string }
+        coins: { type: number }
+        xp: { type: number }
+        message: { type: string }
+        planId: { type: string }
+    AdminRecipients:
+      type: object
+      required: [uids]
+      properties:
+        uids: { type: array, items: { type: string } }
+    AdminRequest:
+      type: object
+      required: [kind, id, title, detail]
+      properties:
+        kind: { type: string }
+        id: { type: string }
+        title: { type: string }
+        detail: { type: string }
+    AdminRequestList:
+      type: object
+      required: [requests]
+      properties:
+        requests: { type: array, items: { $ref: "#/components/schemas/AdminRequest" } }
+    AdminDecision:
+      type: object
+      required: [approve]
+      properties:
+        approve: { type: boolean }
+    AdminField:
+      type: object
+      required: [key, label, type, options, required]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        type: { type: string }
+        options: { type: array, items: { type: string } }
+        required: { type: boolean }
+    AdminContentItem:
+      type: object
+      required: [id, label, values]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        values: { type: object, additionalProperties: { type: string } }
+    AdminContent:
+      type: object
+      required: [title, canCreate, canDelete, fields, items]
+      properties:
+        title: { type: string }
+        canCreate: { type: boolean }
+        canDelete: { type: boolean }
+        fields: { type: array, items: { $ref: "#/components/schemas/AdminField" } }
+        items: { type: array, items: { $ref: "#/components/schemas/AdminContentItem" } }
+    AdminContentInput:
+      type: object
+      required: [values]
+      properties:
+        values: { type: object, additionalProperties: { type: string } }
     HealthStatus:
       type: object
       properties:

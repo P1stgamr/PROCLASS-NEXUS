@@ -23,3 +23,6 @@ export function isMobileSuperAdmin(role: unknown): boolean {
   const normalized = normalizeMobileRole(role);
   return normalized === 'super_admin' || normalized === 'owner';
 }
+
+/** The one account that controls the whole app. The server checks this too. */
+export const SUPER_ADMIN_UID = 'loGI3rIEZ6SJOqDIc88I2BwnrDj2';

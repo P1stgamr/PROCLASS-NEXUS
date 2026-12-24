@@ -8,6 +8,7 @@ import examSessionsRouter from "./examSessions";
 import examsRouter from "./exams";
 import adsRouter from "./ads";
 import partnerCoursesRouter from "./partnerCourses";
+import superAdminRouter from "./superAdmin";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(examSessionsRouter);
 router.use(examsRouter);
 router.use(adsRouter);
 router.use(partnerCoursesRouter);
+router.use(superAdminRouter);
 
 export default router;

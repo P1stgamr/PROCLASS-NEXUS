@@ -327,6 +327,112 @@ export interface PartnerCourseList {
   courses: PartnerCourse[];
 }
 
+export interface AdminStat {
+  label: string;
+  value: number;
+}
+
+export interface AdminLog {
+  action: string;
+  target: string;
+  date: string;
+}
+
+export interface AdminOverview {
+  stats: AdminStat[];
+  logs: AdminLog[];
+}
+
+export interface AdminUser {
+  uid: string;
+  name: string;
+  email: string;
+  userNo: string;
+  role: string;
+  coins: number;
+  xp: number;
+  membership: string;
+  banned: boolean;
+  verified: boolean;
+}
+
+export interface AdminUserList {
+  total: number;
+  users: AdminUser[];
+}
+
+export type AdminUserActionAction = typeof AdminUserActionAction[keyof typeof AdminUserActionAction];
+
+
+export const AdminUserActionAction = {
+  save: 'save',
+  ban: 'ban',
+  unban: 'unban',
+  verify: 'verify',
+  gift: 'gift',
+  grant: 'grant',
+  revoke: 'revoke',
+} as const;
+
+export interface AdminUserAction {
+  action: AdminUserActionAction;
+  name?: string;
+  role?: string;
+  coins?: number;
+  xp?: number;
+  message?: string;
+  planId?: string;
+}
+
+export interface AdminRecipients {
+  uids: string[];
+}
+
+export interface AdminRequest {
+  kind: string;
+  id: string;
+  title: string;
+  detail: string;
+}
+
+export interface AdminRequestList {
+  requests: AdminRequest[];
+}
+
+export interface AdminDecision {
+  approve: boolean;
+}
+
+export interface AdminField {
+  key: string;
+  label: string;
+  type: string;
+  options: string[];
+  required: boolean;
+}
+
+export type AdminContentItemValues = {[key: string]: string};
+
+export interface AdminContentItem {
+  id: string;
+  label: string;
+  values: AdminContentItemValues;
+}
+
+export interface AdminContent {
+  title: string;
+  canCreate: boolean;
+  canDelete: boolean;
+  fields: AdminField[];
+  items: AdminContentItem[];
+}
+
+export type AdminContentInputValues = {[key: string]: string};
+
+export interface AdminContentInput {
+  values: AdminContentInputValues;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -681,6 +787,14 @@ export interface CommunityWithdrawalResult {
   status: CommunityWithdrawalResultStatus;
   revenueSource: CommunityWithdrawalResultRevenueSource;
 }
+
+export type ListAdminUsersParams = {
+q?: string;
+};
+
+export type ListAdminRecipientsParams = {
+role?: string;
+};
 
 export type GetAdGateParams = {
 placement: string;

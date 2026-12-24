@@ -4,6 +4,7 @@ import express from "express";
 import router from "../src/routes/exams";
 import adsRouter from "../src/routes/ads";
 import partnerRouter from "../src/routes/partnerCourses";
+import superRouter from "../src/routes/superAdmin";
 import { EXAM_SUPER_ADMIN_UID as SUPER } from "../src/lib/examLogic";
 import { store } from "./fakeAdmin";
 
@@ -19,6 +20,7 @@ app.use(express.json());
 app.use(router);
 app.use(adsRouter);
 app.use(partnerRouter);
+app.use(superRouter);
 let server: any;
 let base = "";
 before(() => new Promise<void>((done) => {
@@ -147,4 +149,73 @@ test("only the Super Admin adds course links; students see the active ones", asy
   assert.equal((await save(SUPER, { ...course, active: false })).status, 200);
   assert.equal((await call("s1", "GET", "/partner-courses")).data.courses.length, 1);
   assert.equal((await call(SUPER, "GET", "/partner-courses")).data.courses.length, 2);
+});
+
+test("the admin panel is closed to everyone but the Super Admin", async () => {
+  const urls: [string, string, unknown?][] = [
+    ["GET", "/super/overview"],
+    ["GET", "/super/users"],
+    ["GET", "/super/requests"],
+    ["GET", "/super/content/courses"],
+    ["POST", "/super/users/s1", { action: "gift", coins: 5 }],
+    ["POST", "/super/requests/withdraw/w1", { approve: true }],
+    ["DELETE", "/super/content/courses/c1"],
+  ];
+  for (const uid of ["adm", "creator", "s1"]) {
+    for (const [method, url, body] of urls) assert.equal((await call(uid, method, url, body)).status, 403, url);
+  }
+});
+
+test("a withdrawal is paid once and never beyond the balance", async () => {
+  Object.assign(store.users.s1, { coins: 150 });
+  store.withdrawRequests = {
+    w1: { uid: "s1", amount: 100, status: "pending" },
+    w2: { uid: "s1", amount: 100, status: "pending" },
+  };
+  const decide = (id: string) => call(SUPER, "POST", `/super/requests/withdraw/${id}`, { approve: true });
+  const twice = await Promise.all([decide("w1"), decide("w1")]);
+  assert.deepEqual(twice.map((r) => r.status).sort(), [200, 409]);
+  assert.equal(store.users.s1.coins, 50);
+  assert.equal((await decide("w2")).status, 409);
+  assert.equal(store.users.s1.coins, 50);
+  assert.equal(store.withdrawRequests.w2.status, "rejected");
+});
+
+test("an approved exam payment opens that exam", async () => {
+  store.paymentRequests = { p1: { uid: "s2", examId: "p1", amount: 20, status: "pending" } };
+  assert.equal((await call(SUPER, "POST", "/super/requests/payment/p1", { approve: true })).status, 200);
+  assert.equal(store.examEntries.s2.p1.approved, true);
+});
+
+test("content edits keep hidden fields, and deletes keep a copy", async () => {
+  store.courses = { c1: { title: "Old", students: 7 } };
+  const values = { title: "New", price: "10", type: "premium" };
+  assert.equal((await call(SUPER, "PUT", "/super/content/courses/c1", { values })).status, 200);
+  assert.equal(store.courses.c1.students, 7);
+  assert.equal(store.courses.c1.price, 10);
+  assert.equal((await call(SUPER, "PUT", "/super/content/courses/bad.id", { values })).status, 404);
+  const question = { subject: "math", question: "2+2", optionA: "3", optionB: "4", correct: "2" };
+  assert.equal((await call(SUPER, "PUT", "/super/content/questions/new", { values: question })).status, 200);
+  assert.ok(Object.values<any>(store.questionBank.math).some((q) => q.question === "2+2" && q.correct === 1));
+  assert.equal((await call(SUPER, "DELETE", "/super/content/courses/c1")).status, 200);
+  assert.equal(Object.values<any>(store.adminTrash)[0].value.title, "New");
+  assert.equal((await call(SUPER, "DELETE", "/super/content/settings/main")).status, 400);
+});
+
+test("the Super Admin cannot be demoted and no second one can be made", async () => {
+  store.users[SUPER] = { role: "student", name: "S" };
+  const save = (uid: string, role: string) =>
+    call(SUPER, "POST", `/super/users/${uid}`, { action: "save", name: "N", role, coins: 1, xp: 1 });
+  assert.equal((await save(SUPER, "teacher")).status, 400);
+  assert.equal((await save("s1", "super_admin")).status, 400);
+  assert.equal((await save("s1", "moderator")).status, 200);
+});
+
+test("saving untouched settings keeps the website's defaults", async () => {
+  delete store.platformSettings;
+  const form = await call(SUPER, "GET", "/super/content/platformSettings");
+  const { values } = form.data.items[0];
+  assert.equal((await call(SUPER, "PUT", "/super/content/platformSettings/main", { values })).status, 200);
+  assert.equal(store.platformSettings.registrationOpen, true);
+  assert.equal(store.platformSettings.aiEnabled, true);
 });

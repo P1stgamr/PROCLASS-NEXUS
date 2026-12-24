@@ -46,10 +46,10 @@ export default function AdminScreen() {
       </View>
 
       {superAdmin ? (
-        <GlassCard testID="btn-ad-manage" style={styles.sectionItem} onPress={() => router.push('/ad-manage' as never)}>
-          <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}><Feather name="gift" size={16} color={colors.primary} /></View>
+        <GlassCard testID="btn-super-admin" style={styles.sectionItem} onPress={() => router.push('/super-admin' as never)}>
+          <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}><Feather name="sliders" size={16} color={colors.primary} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.itemTitle, { color: colors.foreground }]}>Ad ও Campaign নিয়ন্ত্রণ</Text>
+            <Text style={[styles.itemTitle, { color: colors.foreground }]}>Super Admin panel</Text>
             <Text style={[styles.itemDetail, { color: colors.mutedForeground }]}>App-এর ভেতর থেকেই পরিচালনা করুন</Text>
           </View>
           <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
