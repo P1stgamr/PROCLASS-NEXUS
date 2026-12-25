@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
-import { isMobileAdmin, isMobileSuperAdmin, normalizeMobileRole } from '@/lib/roles';
+import { isConfiguredSuperAdmin, normalizeMobileRole } from '@/lib/roles';
 import { EmptyState, GlassCard } from '@/components/UI';
 
 const SECTIONS = [
@@ -27,12 +27,12 @@ export default function AdminScreen() {
   const router = useRouter();
   const { currentUser, userProfile, loading } = useAuth();
   const role = normalizeMobileRole(userProfile?.role);
-  const allowed = isMobileAdmin(role);
+  const allowed = isConfiguredSuperAdmin(currentUser?.uid);
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
   if (loading) return <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}><ActivityIndicator size="large" color={colors.primary} /></View>;
   if (!currentUser) return <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}><EmptyState icon="lock" title="Sign in required" actionLabel="Sign in" onAction={() => router.push('/auth')} /></View>;
   if (!allowed) return <View style={[styles.root, styles.center, { backgroundColor: colors.background }]}><EmptyState icon="shield" title="Access denied" subtitle="Your account does not have administrator access." actionLabel="Go back" onAction={() => router.back()} /></View>;
-  const superAdmin = isMobileSuperAdmin(role);
+  const superAdmin = allowed;
 
   return (
     <ScrollView style={[styles.root, { backgroundColor: colors.background }]} contentContainerStyle={[styles.content, { paddingTop: topInset + 14, paddingBottom: (Platform.OS === 'web' ? 34 : insets.bottom) + 24 }]}>

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { createUserNo } from "@/lib/userId";
-import { normalizeRole, isAdminRole } from "@/lib/roles";
+import { isConfiguredSuperAdmin, normalizeRole } from "@/lib/roles";
 import { Zap, Mail, Lock, Chrome, Eye, EyeOff } from "lucide-react";
 
 async function createOrUpdateProfile(user: any): Promise<{ role: string; profileComplete: boolean }> {
@@ -62,7 +62,7 @@ export default function LoginPage() {
       const result = await signInWithPopup(auth, provider);
        const profile = await createOrUpdateProfile(result.user);
       toast({ title: "স্বাগতম! 🎉", description: `${result.user.displayName || "আপনি"} logged in হয়েছেন।` });
-       setLocation(!profile.profileComplete ? "/profile/setup" : isAdminRole(profile.role) ? "/admin" : "/home");
+       setLocation(!profile.profileComplete ? "/profile/setup" : isConfiguredSuperAdmin(result.user.uid) ? "/admin" : "/home");
     } catch (err: any) {
       if (err.code !== "auth/popup-closed-by-user") {
         toast({ title: "Login failed", description: err.message, variant: "destructive" });
@@ -80,7 +80,7 @@ export default function LoginPage() {
       const result = await signInWithEmailAndPassword(auth, email.trim(), password);
        const profile = await createOrUpdateProfile(result.user);
       toast({ title: "স্বাগতম! 🎉" });
-       setLocation(!profile.profileComplete ? "/profile/setup" : isAdminRole(profile.role) ? "/admin" : "/home");
+       setLocation(!profile.profileComplete ? "/profile/setup" : isConfiguredSuperAdmin(result.user.uid) ? "/admin" : "/home");
     } catch (err: any) {
       let msg = "Login failed. Please try again.";
       if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") {

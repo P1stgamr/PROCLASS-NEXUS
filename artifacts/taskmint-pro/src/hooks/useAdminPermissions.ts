@@ -1,11 +1,12 @@
 import { useAuth } from "@/context/AuthContext";
+import { isConfiguredSuperAdmin } from "@/lib/roles";
 
 export function useAdminPermissions() {
-  const { userProfile } = useAuth();
+  const { currentUser, userProfile } = useAuth();
   const role = userProfile?.role;
 
-  const isSuperAdmin = role === "super_admin" || role === "owner";
-  const isBasicAdmin = role === "admin";
+  const isSuperAdmin = role === "super_admin" || role === "owner" || isConfiguredSuperAdmin(currentUser?.uid);
+  const isBasicAdmin = role === "admin" && !isSuperAdmin;
   const isAdmin = isSuperAdmin || isBasicAdmin;
 
   return {

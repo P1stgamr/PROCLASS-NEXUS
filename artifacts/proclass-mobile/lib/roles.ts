@@ -26,3 +26,7 @@ export function isMobileSuperAdmin(role: unknown): boolean {
 
 /** The one account that controls the whole app. The server checks this too. */
 export const SUPER_ADMIN_UID = 'loGI3rIEZ6SJOqDIc88I2BwnrDj2';
+
+export function isConfiguredSuperAdmin(uid: unknown): boolean {
+  return typeof uid === 'string' && uid === SUPER_ADMIN_UID;
+}

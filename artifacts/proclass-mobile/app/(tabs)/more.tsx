@@ -15,7 +15,7 @@ type Destination = {
   route: string;
   roles?: string[];
 };
-import { SUPER_ADMIN_UID } from '@/lib/roles';
+import { isConfiguredSuperAdmin } from '@/lib/roles';
 
 const SECTIONS: { title: string; items: Destination[] }[] = [
   {
@@ -67,13 +67,14 @@ export default function MoreScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { userProfile, currentUser } = useAuth();
-  const isSuperAdmin = currentUser?.uid === SUPER_ADMIN_UID;
+  const isSuperAdmin = isConfiguredSuperAdmin(currentUser?.uid);
   const role = String(userProfile?.role || 'student').toLowerCase().replace(/[\s-]+/g, '_');
   const sections = SECTIONS.map((section) => ({
     ...section,
-    items: section.items.filter((item) =>
-      item.route === '/super-admin' ? isSuperAdmin : !item.roles || item.roles.includes(role),
-    ),
+    items: section.items.filter((item) => {
+      if (item.route === '/super-admin' || item.route === '/admin') return isSuperAdmin;
+      return !item.roles || item.roles.includes(role);
+    }),
   })).filter((section) => section.items.length > 0);
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
 

@@ -17,7 +17,7 @@ import { db } from '@/lib/firebase';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 import { useExamMode } from '@/context/ExamModeContext';
-import { isMobileAdmin, isMobileStudent } from '@/lib/roles';
+import { isConfiguredSuperAdmin, isMobileStudent } from '@/lib/roles';
 import { GlassCard, ListGroup, ListRow, PrimaryButton, SectionHeader, triggerHaptic, type Tone } from '@/components/UI';
 import { BigTile, HomeScene, LevelCard, SmallAction, StudySteps } from '@/components/Home';
 import { CourseCover, NexusMark, Wordmark } from '@/components/Kantha';
@@ -28,7 +28,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const { currentUser, userProfile } = useAuth();
   const isStudent = isMobileStudent(userProfile?.role);
-  const isAdmin = isMobileAdmin(userProfile?.role);
+  const isAdmin = isConfiguredSuperAdmin(currentUser?.uid);
   const { activeExam } = useExamMode();
   const [featuredCourses, setFeaturedCourses] = useState<any[]>([]);
   const [liveExams, setLiveExams] = useState<any[]>([]);

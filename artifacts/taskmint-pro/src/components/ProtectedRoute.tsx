@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Redirect, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
-import { AppRole, isAdminRole, isStudentRole, isTeacherRole } from "@/lib/roles";
+import { AppRole, isConfiguredSuperAdmin, isStudentRole, isTeacherRole } from "@/lib/roles";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -32,7 +32,7 @@ export function ProtectedRoute({ children, requireAdmin = false, requireProfile 
     return <Redirect to="/profile/setup" />;
   }
 
-  if (requireAdmin && (!userProfile || !isAdminRole(userProfile.role))) {
+  if (requireAdmin && !isConfiguredSuperAdmin(currentUser.uid)) {
     return <Redirect to="/home" />;
   }
   if (allowedRoles && (!userProfile || !allowedRoles.includes(userProfile.role))) {

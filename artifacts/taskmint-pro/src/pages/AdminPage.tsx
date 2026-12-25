@@ -4,6 +4,7 @@ import { ref, onValue, off, query, limitToLast } from "firebase/database";
 import { db } from "@/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { useAdminPermissions } from "@/hooks/useAdminPermissions";
+import { isConfiguredSuperAdmin } from "@/lib/roles";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 
 import AdminLayout, { type AdminSection } from "./admin/AdminLayout";
@@ -25,7 +26,8 @@ import AdsSection from "./admin/AdsSection";
 export default function AdminPage() {
   const { currentUser, userProfile, loading: authLoading } = useAuth();
   const [, setLocation] = useLocation();
-  const { isAdmin, isSuperAdmin, can } = useAdminPermissions();
+  const { isSuperAdmin, can } = useAdminPermissions();
+  const isAdmin = isConfiguredSuperAdmin(currentUser?.uid);
 
   const [section, setSection] = useState<AdminSection>("dashboard");
   const [loading, setLoading] = useState(true);

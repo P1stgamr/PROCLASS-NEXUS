@@ -1,5 +1,12 @@
 export type AppRole = "student" | "teacher" | "moderator" | "admin" | "super_admin" | "owner";
 
+/** The single configured account that can open the full administration panel. */
+export const SUPER_ADMIN_UID = "loGI3rIEZ6SJOqDIc88I2BwnrDj2";
+
+export function isConfiguredSuperAdmin(uid: unknown): boolean {
+  return typeof uid === "string" && uid === SUPER_ADMIN_UID;
+}
+
 const ROLE_ALIASES: Record<string, AppRole> = {
   student: "student",
   teacher: "teacher",
