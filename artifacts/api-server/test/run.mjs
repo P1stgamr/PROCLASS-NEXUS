@@ -12,7 +12,7 @@ const out = mkdtempSync(path.join(tmpdir(), "exam-test-"));
 const require = createRequire(import.meta.url);
 const fake = (file) => () => ({ path: path.join(here, file) });
 
-const testFiles = ["exams.test.ts", "programming.test.ts"];
+const testFiles = ["exams.test.ts", "programming.test.ts", "account.test.ts"];
 for (const file of testFiles) {
   await build({
     entryPoints: [path.join(here, file)],

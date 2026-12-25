@@ -43,6 +43,7 @@ const SECTIONS: { title: string; items: Destination[] }[] = [
       { title: 'নোটিফিকেশন', detail: 'Account ও প্রতিযোগিতার update', icon: 'bell', route: '/notifications' },
       { title: 'Profile ও নিরাপত্তা', detail: 'Website-এ তথ্য ও password বদলান', icon: 'settings', route: '/web/settings' },
       { title: 'Privacy Policy', detail: 'আপনার তথ্য কীভাবে ব্যবহার হয়', icon: 'lock', route: '/web/privacy' },
+      { title: 'Account deletion request', detail: 'Account ও ব্যক্তিগত তথ্য মুছতে নির্দেশনা', icon: 'trash-2', route: '/web/delete-account' },
       { title: 'Super Admin panel', detail: 'App-এর সব কিছু নিয়ন্ত্রণ', icon: 'sliders', route: '/super-admin' },
       { title: 'Admin পরিচালনা', detail: 'শুধু অনুমোদিত admin-এর জন্য', icon: 'shield', route: '/admin', roles: ['admin', 'super_admin', 'owner'] },
     ],

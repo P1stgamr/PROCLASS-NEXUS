@@ -635,6 +635,15 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * Requires a recently reauthenticated Firebase session. Only the caller's data is removed.
+ * @summary Permanently delete the authenticated user's account and personal data
+ */
+export const DeleteOwnAccountResponse = zod.object({
+  "deleted": zod.literal(true)
+})
+
+
+/**
  * @summary Claim a one-time XP reward for a programming practice problem
  */
 export const awardProgrammingXpBodyProblemIdMax = 32;

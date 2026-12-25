@@ -25,7 +25,7 @@ const policy: Record<Language, PolicyCopy> = {
     title: "গোপনীয়তা নীতি",
     intro:
       "এই নীতিতে PROCLASS NEXUS website ও mobile app-এ বর্তমান code review-এ পাওয়া data practices সহজ ভাষায় বলা হয়েছে। যেসব বিষয় live Firebase configuration বা operational process থেকে নিশ্চিত করা যায়নি, সেগুলোকে নিশ্চিত practice হিসেবে দাবি করা হয়নি।",
-    updated: "সর্বশেষ হালনাগাদ: ২৪ ডিসেম্বর ২০২৬",
+    updated: "সর্বশেষ হালনাগাদ: ২৫ ডিসেম্বর ২০২৬",
     back: "মূল পেজে ফিরুন",
     languageLabel: "ভাষা",
     sections: [
@@ -65,8 +65,8 @@ const policy: Record<Language, PolicyCopy> = {
       {
         title: "৫. সংরক্ষণ, মুছে ফেলা ও নিয়ন্ত্রণ",
         paragraphs: [
-          "Project code-এ সব user data-এর জন্য একক retention period পাওয়া যায়নি এবং self-service account deletion flow-ও পাওয়া যায়নি। তাই account বন্ধ হলে সব record স্বয়ংক্রিয়ভাবে মুছে যায়—এমন নিশ্চয়তা এই নীতি দেয় না।",
-          "Website-এ user নিজের AI chat মুছতে পারে। Push notification বন্ধ করলে সংরক্ষিত device token মুছে ফেলা হয়; invalid token-ও send ব্যর্থ হলে সরানো হয়। Mobile AI conversation স্থায়ী chat history হিসেবে সংরক্ষিত হয় না। অন্যান্য payment, community, notification ও server log record-এর retention/deletion সময়সীমা code-এ নির্দিষ্ট নেই।",
+          "Website-এর Settings অথবা mobile app-এর Profile থেকে Delete Account বেছে সাম্প্রতিক sign-in দিয়ে পরিচয় নিশ্চিত করে account মুছতে পারেন। এই প্রক্রিয়া Firebase Authentication account, UID-ভিত্তিক profile ও personal records, নিজের AI chat, exam results, notification, request এবং UID-র অধীনে রাখা Storage file মুছে দেয়। অন্যদের ব্যবহার করা shared community/course content রাখা হয়; account-এর ownership reference সরানো হয়।",
+          "Website-এ user নিজের AI chat-ও আলাদাভাবে মুছতে পারে। Push notification বন্ধ করলে সংরক্ষিত device token মুছে ফেলা হয়; invalid token-ও send ব্যর্থ হলে সরানো হয়। এই code-এ সব ধরনের data-এর জন্য একক retention period নেই; কিছু shared content ও service log-এ রাখা aggregate বা technical তথ্য account deletion-এর পরও থাকতে পারে।",
           "Browser বা device-এর local storage মুছলে সেখানে থাকা কিছু preference বা temporary study state মুছে যেতে পারে।",
         ],
       },
@@ -92,7 +92,7 @@ const policy: Record<Language, PolicyCopy> = {
     title: "Privacy Policy",
     intro:
       "This policy describes data practices found in the current code review of the PROCLASS NEXUS website and mobile app. Practices that could not be confirmed from the live Firebase configuration or operational process are not presented as verified facts.",
-    updated: "Last updated: December 24, 2026",
+    updated: "Last updated: December 25, 2026",
     back: "Back to the welcome page",
     languageLabel: "Language",
     sections: [
@@ -132,8 +132,8 @@ const policy: Record<Language, PolicyCopy> = {
       {
         title: "5. Retention, deletion, and controls",
         paragraphs: [
-          "The project code does not define one retention period for all user data, and no self-service account-deletion flow was found. This policy therefore does not promise that all records are automatically deleted when an account is closed.",
-          "Users can delete their website AI chats. Disabling push notifications removes the stored device token; invalid tokens are also removed after a failed send. Mobile AI conversations are not stored as persistent chat history. The code does not specify retention or deletion periods for other payment, community, notification, or server-log records.",
+          "You can choose Delete Account from website Settings or the mobile app Profile, verify your identity with a recent sign-in, and request deletion. This process removes the Firebase Authentication account, UID-scoped profile and personal records, the user's AI chats, exam results, notifications, requests, and Storage files kept under that UID. Shared community and course content used by others is retained, with the account ownership reference removed.",
+          "Users can also delete website AI chats separately. Disabling push notifications removes the stored device token; invalid tokens are also removed after a failed send. The code does not define one retention period for all data; some shared content and aggregate or technical service logs may remain after account deletion.",
           "Clearing browser or device storage may remove some preferences or temporary study state stored there.",
         ],
       },

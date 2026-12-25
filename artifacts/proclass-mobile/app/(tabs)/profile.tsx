@@ -18,6 +18,7 @@ import { isMobileStudent } from '@/lib/roles';
 import { ArtPatch } from '@/components/Kantha';
 import { art } from '@/constants/art';
 import { EmptyState, GlassCard, ListRow, PrimaryButton, ScreenHeader, SectionHeader } from '@/components/UI';
+import { AccountDeletionAction } from '@/components/AccountDeletionAction';
 
 const WITHDRAW_STATUS: Record<string, string> = {
   pending: 'অপেক্ষমাণ',
@@ -282,6 +283,7 @@ export default function ProfileWalletScreen() {
             />
           </View>
         )}
+        {currentUser ? <AccountDeletionAction /> : null}
       </KeyboardAwareScrollViewCompat>
     </View>
   );

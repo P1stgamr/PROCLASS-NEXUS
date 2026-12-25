@@ -566,6 +566,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /account:
+    delete:
+      operationId: deleteOwnAccount
+      tags: [account]
+      summary: Permanently delete the authenticated user's account and personal data
+      description: Requires a recently reauthenticated Firebase session. Only the caller's data is removed.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Account and caller-owned data deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountDeletionResult"
+        "401":
+          description: Authentication is missing, revoked, or not recent enough
+        "500":
+          description: Deletion could not be completed; retry after signing in again
   /programming/awards:
     post:
       operationId: awardProgrammingXp
@@ -966,6 +985,11 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    AccountDeletionResult:
+      type: object
+      required: [deleted]
+      properties:
+        deleted: { type: boolean, const: true }
     ExamSummary:
       type: object
       required: [kind, id, title, subject, durationMinutes, questionCount, startTime, endTime, entryFee, locked, requiredAds, hidden]

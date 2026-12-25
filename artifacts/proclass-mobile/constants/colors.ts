@@ -55,6 +55,7 @@ const darkPalette = {
   destructive: '#FF8585',
   destructiveSoft: 'rgba(255, 133, 133, 0.15)',
   destructiveForeground: '#2B0A0E',
+  overlay: 'rgba(0, 0, 0, 0.78)',
 
   // Borders and inputs
   border: '#28535B',

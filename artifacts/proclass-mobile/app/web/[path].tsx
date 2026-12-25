@@ -16,6 +16,7 @@ const ALLOWED_PATHS = new Set([
   'premium-exams',
   'upload',
   'privacy',
+  'delete-account',
 ]);
 
 const PAGE_COPY: Record<string, string> = {
@@ -28,6 +29,7 @@ const PAGE_COPY: Record<string, string> = {
   'premium-exams': 'Paid exam access and results open in your browser. The website may ask you to sign in again.',
   upload: 'The assignment upload form opens in your browser. The website may ask you to sign in again.',
   privacy: 'Read the PROCLASS NEXUS Privacy Policy in your browser. This page does not require you to sign in.',
+  'delete-account': 'Learn how to permanently delete your PROCLASS NEXUS account and personal data. This page does not require you to sign in.',
 };
 
 export default function WebsiteWorkspaceScreen() {

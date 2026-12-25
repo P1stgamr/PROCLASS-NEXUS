@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccountDeletionResult,
   AdAdmin,
   AdCampaignInput,
   AdCampaignList,
@@ -2474,6 +2475,81 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
 
 
+
+export const getDeleteOwnAccountUrl = () => {
+
+
+
+
+  return `/api/account`
+}
+
+/**
+ * Requires a recently reauthenticated Firebase session. Only the caller's data is removed.
+ * @summary Permanently delete the authenticated user's account and personal data
+ */
+export const deleteOwnAccount = async ( options?: Parameters<typeof customFetch>[1]): Promise<AccountDeletionResult> => {
+
+  return customFetch<AccountDeletionResult>(getDeleteOwnAccountUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteOwnAccountMutationKey = () => ['deleteOwnAccount'] as const;
+
+export const getDeleteOwnAccountMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOwnAccount>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteOwnAccount>>, TError,void, TContext> => {
+
+const mutationKey = getDeleteOwnAccountMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteOwnAccount>>, void> = () => {
+
+
+          return  deleteOwnAccount(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteOwnAccountMutationResult = NonNullable<Awaited<ReturnType<typeof deleteOwnAccount>>>
+
+    export type DeleteOwnAccountMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Permanently delete the authenticated user's account and personal data
+ */
+export const useDeleteOwnAccount = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOwnAccount>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteOwnAccount>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDeleteOwnAccountMutationOptions(options));
+    }
 
 export const getAwardProgrammingXpUrl = () => {
 

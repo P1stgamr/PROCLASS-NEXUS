@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { signOut, updatePassword, updateProfile, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
+import { signOut, updatePassword, updateProfile, EmailAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup } from "firebase/auth";
 import { ref, update } from "firebase/database";
-import { auth, db } from "@/firebase";
+import { auth, db, provider } from "@/firebase";
+import { useDeleteOwnAccount } from "@workspace/api-client-react";
 import { useAuth } from "@/context/AuthContext";
 import { roleLabel } from "@/lib/roles";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -14,14 +15,19 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { disablePushNotifications, enablePushNotifications } from "@/lib/notifications";
 import {
+  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Settings, Bell, Shield, LogOut, ChevronRight,
-  Moon, User, X, Eye, EyeOff, Save, Camera, ShieldCheck,
+  Moon, User, X, Eye, EyeOff, Save, Camera, ShieldCheck, Trash2,
 } from "lucide-react";
 
 export default function SettingsPage() {
   const { currentUser, userProfile } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const deleteAccountMutation = useDeleteOwnAccount();
 
   const [notifications, setNotifications] = useState(
     userProfile?.pushNotificationsEnabled === true,
@@ -74,6 +80,10 @@ export default function SettingsPage() {
   const [confirmPw, setConfirmPw] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [pwLoading, setPwLoading] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const handleSignOut = async () => {
     await signOut(auth);
@@ -146,6 +156,41 @@ export default function SettingsPage() {
   };
 
   const isGoogleUser = currentUser?.providerData?.some(p => p.providerId === "google.com");
+  const isPasswordUser = currentUser?.providerData?.some(p => p.providerId === "password");
+
+  const handleDeleteAccount = async () => {
+    if (!currentUser || deleteConfirmation !== "DELETE") return;
+    if (!isGoogleUser && (!isPasswordUser || !currentUser.email || !deletePassword)) {
+      toast({
+        title: "পরিচয় নিশ্চিত করুন",
+        description: "Account provider দিয়ে আবার sign in করুন; password বা Google sign-in ছাড়া deletion করা যাবে না।",
+        variant: "destructive",
+      });
+      return;
+    }
+    setDeleteLoading(true);
+    try {
+      if (isGoogleUser) {
+        await reauthenticateWithPopup(currentUser, provider);
+      } else {
+        const credential = EmailAuthProvider.credential(currentUser.email!, deletePassword);
+        await reauthenticateWithCredential(currentUser, credential);
+      }
+      await currentUser.getIdToken(true);
+      await deleteAccountMutation.mutateAsync();
+      await signOut(auth).catch(() => undefined);
+      setLocation("/delete-account?deleted=1");
+    } catch (error: any) {
+      const message = error?.code === "auth/wrong-password" || error?.code === "auth/invalid-credential"
+        ? "Password সঠিক নয়।"
+        : error?.code === "auth/requires-recent-login"
+          ? "আবার sign in করে পুনরায় চেষ্টা করুন।"
+          : error?.data?.error || error?.message || "Account মুছে ফেলা যায়নি। আবার চেষ্টা করুন।";
+      toast({ title: "Account deletion ব্যর্থ", description: message, variant: "destructive" });
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -252,6 +297,30 @@ export default function SettingsPage() {
               <ChevronRight className="w-4 h-4 text-muted-foreground" />
             </Link>
           </div>
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
+          <h3 className="text-xs text-red-400 uppercase tracking-widest font-medium mb-2 px-1">Danger Zone</h3>
+          <div className="glass-card rounded-2xl overflow-hidden">
+            <button
+              type="button"
+              data-testid="button-delete-account"
+              onClick={() => setDeleteDialogOpen(true)}
+              className="flex items-center gap-4 w-full p-4 hover:bg-red-500/5 transition-colors text-left"
+            >
+              <div className="w-9 h-9 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">
+                <Trash2 className="w-4 h-4 text-red-400" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium text-sm text-red-300">Delete Account</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Account ও ব্যক্তিগত তথ্য স্থায়ীভাবে মুছুন</p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground" />
+            </button>
+          </div>
+          <Link href="/delete-account" className="mt-2 inline-block px-1 text-xs text-muted-foreground underline underline-offset-4 hover:text-primary">
+            Account deletion-এর public নির্দেশনা
+          </Link>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
@@ -374,6 +443,82 @@ export default function SettingsPage() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <AlertDialog
+        open={deleteDialogOpen}
+        onOpenChange={(open) => {
+          setDeleteDialogOpen(open);
+          if (!open) {
+            setDeletePassword("");
+            setDeleteConfirmation("");
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-red-300">
+              <Trash2 className="h-5 w-5" />Account স্থায়ীভাবে মুছবেন?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="leading-6">
+              Profile, নিজস্ব request, exam result, chat এবং UID-তে রাখা file মুছে যাবে। অন্যদের ব্যবহৃত shared course/community content রাখা হবে। কাজটি ফেরানো যাবে না।
+              <Link href="/delete-account" className="ml-1 text-primary underline">বিস্তারিত</Link>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          {isGoogleUser ? (
+            <p className="text-sm text-muted-foreground">
+              নিশ্চিত করার সময় Google popup-এ একই account দিয়ে আবার sign in করতে হবে।
+            </p>
+          ) : isPasswordUser ? (
+            <div>
+              <Label htmlFor="delete-account-password" className="text-xs text-muted-foreground">বর্তমান password</Label>
+              <Input
+                id="delete-account-password"
+                data-testid="input-delete-account-password"
+                type="password"
+                autoComplete="current-password"
+                value={deletePassword}
+                onChange={(event) => setDeletePassword(event.target.value)}
+                className="mt-1 bg-white/5 border-white/10"
+              />
+            </div>
+          ) : (
+            <p className="text-sm text-red-300">
+              এই sign-in পদ্ধতিতে নিরাপদ reauthentication পাওয়া যাচ্ছে না। আগে account provider দিয়ে আবার sign in করুন।
+            </p>
+          )}
+
+          <div>
+            <Label htmlFor="delete-account-confirmation" className="text-xs text-muted-foreground">
+              নিশ্চিত করতে DELETE লিখুন
+            </Label>
+            <Input
+              id="delete-account-confirmation"
+              data-testid="input-delete-account-confirmation"
+              value={deleteConfirmation}
+              onChange={(event) => setDeleteConfirmation(event.target.value)}
+              autoCapitalize="characters"
+              className="mt-1 bg-white/5 border-white/10"
+            />
+          </div>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteLoading}>বাতিল</AlertDialogCancel>
+            <GlowButton
+              type="button"
+              data-testid="confirm-delete-account"
+              variant="outline"
+              glowColor="none"
+              className="border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:text-white"
+              disabled={deleteLoading || deleteConfirmation !== "DELETE" || (!isGoogleUser && (!isPasswordUser || !deletePassword))}
+              onClick={handleDeleteAccount}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              {deleteLoading ? "মুছে ফেলা হচ্ছে…" : "স্থায়ীভাবে মুছুন"}
+            </GlowButton>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
