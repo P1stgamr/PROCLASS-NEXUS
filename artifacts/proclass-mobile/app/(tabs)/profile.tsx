@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Alert,
   Platform,
   StyleSheet,
   Text,
@@ -19,6 +18,7 @@ import { ArtPatch } from '@/components/Kantha';
 import { art } from '@/constants/art';
 import { EmptyState, GlassCard, ListRow, PrimaryButton, ScreenHeader, SectionHeader } from '@/components/UI';
 import { AccountDeletionAction } from '@/components/AccountDeletionAction';
+import { SignOutAction } from '@/components/SignOutAction';
 
 const WITHDRAW_STATUS: Record<string, string> = {
   pending: 'অপেক্ষমাণ',
@@ -30,7 +30,7 @@ export default function ProfileWalletScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { currentUser, userProfile, signOut } = useAuth();
+  const { currentUser, userProfile } = useAuth();
   const isStudent = isMobileStudent(userProfile?.role);
   const [coinToTakaRate, setCoinToTakaRate] = useState(DEFAULT_COIN_TO_TAKA_RATE);
   const [withdrawRequests, setWithdrawRequests] = useState<any[]>([]);
@@ -40,7 +40,7 @@ export default function ProfileWalletScreen() {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser || !isStudent) return;
     const settingsRef = ref(db, 'settings/coinToTakaRate');
     const unsubRate = onValue(
       settingsRef,
@@ -74,7 +74,7 @@ export default function ProfileWalletScreen() {
       unsubRate();
       unsubWd();
     };
-  }, [currentUser]);
+  }, [currentUser, isStudent]);
 
   const topInset = Platform.OS === 'web' ? 67 : insets.top;
   const coins = Number(userProfile?.coins || 0);
@@ -266,24 +266,15 @@ export default function ProfileWalletScreen() {
               </View>
             ) : null}
 
-            <ListRow
-              destructive
-              icon="log-out"
-              title="Sign out"
-              onPress={() => {
-                if (Platform.OS === 'web') {
-                  signOut();
-                } else {
-                  Alert.alert('Sign out', 'আপনি কি sign out করতে চান?', [
-                    { text: 'না', style: 'cancel' },
-                    { text: 'Sign out', style: 'destructive', onPress: () => signOut() },
-                  ]);
-                }
-              }}
-            />
           </View>
         )}
-        {currentUser ? <AccountDeletionAction /> : null}
+        {currentUser ? (
+          <View style={styles.accountActions}>
+            <SectionHeader title="Account access" />
+            <SignOutAction />
+            <AccountDeletionAction />
+          </View>
+        ) : null}
       </KeyboardAwareScrollViewCompat>
     </View>
   );
@@ -293,6 +284,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { paddingHorizontal: 18, gap: 18 },
   stack: { gap: 14 },
+  accountActions: { gap: 12 },
   identity: { paddingVertical: 4 },
   wallet: { marginBottom: 14 },
   walletCopy: { width: '56%' },

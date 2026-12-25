@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/context/AuthContext';
 import { useColors } from '@/hooks/useColors';
 import { ListGroup, ListRow, ScreenHeader, SectionHeader, type Tone } from '@/components/UI';
+import { SignOutAction } from '@/components/SignOutAction';
 
 type Destination = {
   title: string;
@@ -41,7 +42,7 @@ const SECTIONS: { title: string; items: Destination[] }[] = [
       { title: 'Membership plan', detail: 'Plan দেখুন ও upgrade-এর অনুরোধ করুন', icon: 'star', route: '/membership', roles: ['student'] },
       { title: 'উপহার', detail: 'উপহার পাওয়া coin দেখুন', icon: 'gift', route: '/gifts', roles: ['student'] },
       { title: 'নোটিফিকেশন', detail: 'Account ও প্রতিযোগিতার update', icon: 'bell', route: '/notifications' },
-      { title: 'Profile ও নিরাপত্তা', detail: 'Website-এ তথ্য ও password বদলান', icon: 'settings', route: '/web/settings' },
+      { title: 'Profile ও Settings', detail: 'Profile, privacy ও account security', icon: 'settings', route: '/settings' },
       { title: 'Privacy Policy', detail: 'আপনার তথ্য কীভাবে ব্যবহার হয়', icon: 'lock', route: '/web/privacy' },
       { title: 'Account deletion request', detail: 'Account ও ব্যক্তিগত তথ্য মুছতে নির্দেশনা', icon: 'trash-2', route: '/web/delete-account' },
       { title: 'Super Admin panel', detail: 'App-এর সব কিছু নিয়ন্ত্রণ', icon: 'sliders', route: '/super-admin' },
@@ -90,6 +91,14 @@ export default function MoreScreen() {
           </Text>
         </View>
       ) : null}
+      {currentUser ? (
+        <View style={styles.accountAccess}>
+          <SectionHeader title="Account access" />
+          <ListGroup>
+            <SignOutAction />
+          </ListGroup>
+        </View>
+      ) : null}
 
       {sections.map((section) => (
         <View key={section.title}>
@@ -116,6 +125,7 @@ export default function MoreScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { paddingHorizontal: 18, gap: 26 },
+  accountAccess: { gap: 4 },
   rolePill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999 },
   roleText: { fontFamily: 'HindSiliguri_600SemiBold', fontSize: 13, lineHeight: 20, textTransform: 'capitalize' },
 });
