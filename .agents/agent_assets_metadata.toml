@@ -14,3 +14,17 @@ mtime_ms = 1798117976164
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:f634e06c-09ef-4c80-8c05-a7a3200bd93d/bf61b15d-f65d-455b-959f-b87214eb1273/11f3da4d-a3a3-45d0-b49f-082200f895f9"
 storage_version_token = "1798117993369492"
 content_type = "image/png"
+
+[[outputs]]
+id = "LZM8k-ct3N9bmBGuVR8be"
+uri = "file://artifacts/proclass-mobile/assets/images/icon.png"
+type = "image"
+title = "PROCLASS NEXUS app icon"
+description = "Full-bleed 1024 × 1024 app icon made from the image you provided; the external white margin is removed."
+logical_id = "223225ad-4f76-41ab-bd62-700c8f22b68f"
+content_hash = "sha256:10f89aff95b0fd9cabc01be940c5a7d66f1c8af55b92516726039fa8f676bc1e"
+size = 397779
+mtime_ms = 1798204502292
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:f634e06c-09ef-4c80-8c05-a7a3200bd93d/223225ad-4f76-41ab-bd62-700c8f22b68f/dc39d388-f63b-462d-9c6c-461b0bd4763e"
+storage_version_token = "1798204590249153"
+content_type = "image/png"
