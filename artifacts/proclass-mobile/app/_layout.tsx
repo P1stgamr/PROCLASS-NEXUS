@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -8,9 +8,10 @@ import * as SystemUI from 'expo-system-ui';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { setBaseUrl } from '@workspace/api-client-react';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { AuthProvider } from '@/context/AuthContext';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { ExamModeProvider } from '@/context/ExamModeContext';
 import colors from '@/constants/colors';
+import { StartupScreen } from '@/components/StartupScreen';
 import { useFonts } from 'expo-font';
 import { AnekBangla_700Bold } from '@expo-google-fonts/anek-bangla/700Bold';
 import { AnekBangla_800ExtraBold } from '@expo-google-fonts/anek-bangla/800ExtraBold';
@@ -35,6 +36,18 @@ const queryClient = new QueryClient();
 
 function RootLayoutNav() {
   const palette = colors.dark;
+  const { loading } = useAuth();
+  const [introFinished, setIntroFinished] = useState(false);
+
+  useEffect(() => {
+    const introTimer = setTimeout(() => setIntroFinished(true), 550);
+    return () => clearTimeout(introTimer);
+  }, []);
+
+  if (loading || !introFinished) {
+    return <StartupScreen />;
+  }
+
   return (
     <>
       <StatusBar style="light" />
