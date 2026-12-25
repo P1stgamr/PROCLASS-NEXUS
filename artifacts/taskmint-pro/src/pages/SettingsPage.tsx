@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { signOut, updatePassword, updateProfile, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
 import { ref, update } from "firebase/database";
@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { disablePushNotifications, enablePushNotifications } from "@/lib/notifications";
 import {
   Settings, Bell, Shield, LogOut, ChevronRight,
-  Moon, User, X, Eye, EyeOff, Save, Camera,
+  Moon, User, X, Eye, EyeOff, Save, Camera, ShieldCheck,
 } from "lucide-react";
 
 export default function SettingsPage() {
@@ -235,6 +235,26 @@ export default function SettingsPage() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+          <h3 className="text-xs text-muted-foreground uppercase tracking-widest font-medium mb-2 px-1">Privacy & Legal</h3>
+          <div className="glass-card rounded-2xl overflow-hidden">
+            <Link
+              href="/privacy"
+              data-testid="link-settings-privacy-policy"
+              className="flex items-center gap-4 w-full p-4 hover:bg-white/5 transition-colors"
+            >
+              <div className="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-muted-foreground" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium text-sm">Privacy Policy</p>
+                <p className="text-xs text-muted-foreground mt-0.5">গোপনীয়তা নীতি পড়ুন</p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground" />
+            </Link>
+          </div>
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
           <GlowButton variant="outline"
             className="w-full h-12 border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300"
             onClick={handleSignOut} glowColor="none">
