@@ -156,6 +156,16 @@ export default function SignupPage() {
             Sign in
           </Link>
         </p>
+
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          <Link
+            href="/privacy"
+            data-testid="link-privacy-policy-footer"
+            className="underline underline-offset-4 transition-colors hover:text-white"
+          >
+            Privacy Policy · গোপনীয়তা নীতি
+          </Link>
+        </p>
       </motion.div>
     </div>
   );
