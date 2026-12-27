@@ -44,5 +44,5 @@ channel = "stable-25_05"
 [userenv.shared]
 VITE_FIREBASE_VAPID_KEY = "BI6gP-uKqoCuIJnSz_tDczFLUZoz_T2jUS1Uxg8gvoRzvHGpN0nz_lZrCRuEQ6gYUJvnQr_YREWeUCuNVHc0Fys"
 EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID = "887447967195-bmt9h5hfm1bfjoj5b61g3m6ocn8p22qm.apps.googleusercontent.com"
-EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID = "887447967195-15b0m99isgfta3gntibppqeq1od0ivdc.apps.googleusercontent.com"
+EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID = "887447967195-iaefo3hiti6k1sf5u6qt9df6de66as6m.apps.googleusercontent.com"
 EXPO_TOKEN = "RyAXzofL2OZkmpQjvhZVjoCHHQuX-1mDL0ZZGMmU"

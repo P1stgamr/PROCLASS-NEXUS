@@ -1,10 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import * as Google from 'expo-auth-session/providers/google';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { useColors } from '@/hooks/useColors';
 import { useAuth, type SignupRole } from '@/context/AuthContext';
@@ -13,8 +12,10 @@ import { Wordmark } from '@/components/Kantha';
 import { art } from '@/constants/art';
 
 const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
-const GOOGLE_ANDROID_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID?.trim();
-const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim();
+type GoogleSigninModule = typeof import('@react-native-google-signin/google-signin');
+type NativeGoogleSignin = GoogleSigninModule['GoogleSignin'];
+
+let configuredGoogleSignin: NativeGoogleSignin | null = null;
 
 function formatGoogleAuthError(error: any): string | null {
   const code = error?.code as string | undefined;
@@ -93,59 +94,70 @@ function NativeGoogleSignInButton({
 }) {
   const colors = useColors();
   const [busy, setBusy] = useState(false);
-  const handledResponse = useRef<object | null>(null);
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
-    webClientId: GOOGLE_WEB_CLIENT_ID,
-    androidClientId: GOOGLE_ANDROID_CLIENT_ID,
-    iosClientId: GOOGLE_IOS_CLIENT_ID,
-    selectAccount: true,
-  });
-
-  useEffect(() => {
-    if (!response || handledResponse.current === response) return;
-    handledResponse.current = response;
-
-    if (response.type === 'cancel' || response.type === 'dismiss') {
-      setBusy(false);
-      return;
+  const GoogleSignin = useMemo(() => {
+    try {
+      return (require('@react-native-google-signin/google-signin') as GoogleSigninModule)
+        .GoogleSignin;
+    } catch {
+      return null;
     }
-    if (response.type === 'error') {
-      setBusy(false);
-      onError(response.error?.message || 'Google দিয়ে সাইন-ইন করা যায়নি।');
-      return;
-    }
-    if (response.type !== 'success') return;
+  }, []);
 
-    const idToken = response.authentication?.idToken || response.params.id_token;
-    if (!idToken) {
-      setBusy(false);
-      onError('Google থেকে ID token পাওয়া যায়নি। OAuth Client ID সেটিংস যাচাই করুন।');
-      return;
-    }
-
-    onSignIn(idToken).catch((error) => {
-      onError(error instanceof Error ? error.message : 'Google দিয়ে সাইন-ইন করা যায়নি।');
-    }).finally(() => setBusy(false));
-  }, [onError, onSignIn, response]);
+  if (!GoogleSignin) {
+    return (
+      <View
+        style={[
+          styles.googleSetupNotice,
+          { backgroundColor: colors.card, borderColor: colors.borderSubtle },
+        ]}
+      >
+        <Ionicons name="logo-google" size={18} color={colors.mutedForeground} />
+        <Text style={[styles.googleSetupText, { color: colors.mutedForeground }]}>
+          Expo Go-তে native Google Sign-In পাওয়া যায় না। ইনস্টল করা app build ব্যবহার করুন।
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <Pressable
       testID="btn-google-signin"
       accessibilityRole="button"
       accessibilityLabel="Continue with Google"
-      disabled={!request || busy}
+      disabled={busy}
       onPress={async () => {
         setBusy(true);
         try {
-          const result = await promptAsync();
-          if (result.type === 'cancel' || result.type === 'dismiss') setBusy(false);
-          if (result.type === 'error') {
-            setBusy(false);
-            onError(result.error?.message || 'Google দিয়ে সাইন-ইন করা যায়নি।');
+          if (!configuredGoogleSignin) {
+            GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID });
+            configuredGoogleSignin = GoogleSignin;
           }
+          await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+          await GoogleSignin.signOut();
+          const result = await GoogleSignin.signIn();
+
+          if ('type' in result && result.type === 'cancelled') return;
+
+          const resultData = (result as { data?: { idToken?: string | null } }).data;
+          const legacyResult = result as { idToken?: string | null };
+          const idToken = resultData?.idToken ?? legacyResult.idToken;
+          if (!idToken) {
+            onError('Google থেকে ID token পাওয়া যায়নি।');
+            return;
+          }
+
+          await onSignIn(idToken);
         } catch (error) {
-          setBusy(false);
-          onError(error instanceof Error ? error.message : 'Google দিয়ে সাইন-ইন করা যায়নি।');
+          const googleError = error as { code?: unknown; message?: unknown };
+          const code = typeof googleError?.code === 'string' ? googleError.code : '';
+          if (/SIGN_IN_CANCEL(?:LED|ED)|CANCELLED|CANCELED/i.test(code)) return;
+          const message =
+            typeof googleError?.message === 'string'
+              ? googleError.message
+              : error instanceof Error
+                ? error.message
+                : String(error);
+          onError(code ? `${code}: ${message}` : message);
         }
       }}
       style={({ pressed }) => [
@@ -291,9 +303,7 @@ export default function AuthScreen() {
             onPopupSignIn={handleGooglePopupSignIn}
             onError={handleGoogleError}
           />
-        ) : GOOGLE_WEB_CLIENT_ID &&
-          (Platform.OS !== 'android' || GOOGLE_ANDROID_CLIENT_ID) &&
-          (Platform.OS !== 'ios' || GOOGLE_IOS_CLIENT_ID) ? (
+        ) : GOOGLE_WEB_CLIENT_ID ? (
           <NativeGoogleSignInButton
             onSignIn={handleGoogleSignIn}
             onError={handleGoogleError}
