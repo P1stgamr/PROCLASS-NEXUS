@@ -1,6 +1,10 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { getAuth, initializeAuth } from 'firebase/auth';
+// @ts-expect-error Firebase v12 exposes this for React Native at runtime, but its web declarations omit it.
+import { getReactNativePersistence } from 'firebase/auth';
 import { getDatabase } from 'firebase/database';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { setAuthTokenGetter } from '@workspace/api-client-react';
 
 const firebaseConfig = {
@@ -17,7 +21,18 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-export const auth = getAuth(app);
+export const auth =
+  Platform.OS === 'web'
+    ? getAuth(app)
+    : (() => {
+        try {
+          return initializeAuth(app, {
+            persistence: getReactNativePersistence(AsyncStorage),
+          });
+        } catch {
+          return getAuth(app);
+        }
+      })();
 export const db = getDatabase(app);
 
 setAuthTokenGetter(async () => {
