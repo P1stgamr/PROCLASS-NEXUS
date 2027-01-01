@@ -12,9 +12,6 @@ import { Wordmark } from '@/components/Kantha';
 import { art } from '@/constants/art';
 
 const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
-const GOOGLE_WEB_CLIENT_ID_DEBUG = `webClientId: ${
-  GOOGLE_WEB_CLIENT_ID ? GOOGLE_WEB_CLIENT_ID.slice(0, 20) : 'EMPTY'
-}`;
 type GoogleSigninModule = typeof import('@react-native-google-signin/google-signin');
 type NativeGoogleSignin = GoogleSigninModule['GoogleSignin'];
 
@@ -123,69 +120,60 @@ function NativeGoogleSignInButton({
   }
 
   return (
-    <View>
-      <Pressable
-        testID="btn-google-signin"
-        accessibilityRole="button"
-        accessibilityLabel="Continue with Google"
-        disabled={busy}
-        onPress={async () => {
-          setBusy(true);
-          try {
-            if (!configuredGoogleSignin) {
-              GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID });
-              configuredGoogleSignin = GoogleSignin;
-            }
-            await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-            await GoogleSignin.signOut();
-            const result = await GoogleSignin.signIn();
-
-            if ('type' in result && result.type === 'cancelled') return;
-
-            const resultData = (result as { data?: { idToken?: string | null } }).data;
-            const legacyResult = result as { idToken?: string | null };
-            const idToken = resultData?.idToken ?? legacyResult.idToken;
-            if (!idToken) {
-              onError('Google থেকে ID token পাওয়া যায়নি।');
-              return;
-            }
-
-            await onSignIn(idToken);
-          } catch (error) {
-            const googleError = error as { code?: unknown; message?: unknown };
-            const code = typeof googleError?.code === 'string' ? googleError.code : '';
-            if (/SIGN_IN_CANCEL(?:LED|ED)|CANCELLED|CANCELED/i.test(code)) return;
-            const message =
-              typeof googleError?.message === 'string'
-                ? googleError.message
-                : error instanceof Error
-                  ? error.message
-                  : String(error);
-            const currentError = code ? `${code}: ${message}` : message;
-            onError(
-              `${currentError}\ncode: ${code || 'unknown'}\nmessage: ${message}\n${GOOGLE_WEB_CLIENT_ID_DEBUG}`,
-            );
+    <Pressable
+      testID="btn-google-signin"
+      accessibilityRole="button"
+      accessibilityLabel="Continue with Google"
+      disabled={busy}
+      onPress={async () => {
+        setBusy(true);
+        try {
+          if (!configuredGoogleSignin) {
+            GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID });
+            configuredGoogleSignin = GoogleSignin;
           }
-        }}
-        style={({ pressed }) => [
-          styles.googleButton,
-          {
-            backgroundColor: colors.paper,
-            borderColor: colors.paper,
-            opacity: busy ? 0.65 : pressed ? 0.8 : 1,
-          },
-        ]}
-      >
-        <Ionicons name="logo-google" size={20} color={colors.paperForeground} />
-        <Text style={[styles.googleButtonText, { color: colors.paperForeground }]}>
-          {busy ? 'Google দিয়ে সাইন-ইন হচ্ছে…' : 'Continue with Google'}
-        </Text>
-      </Pressable>
-      {/* TEMP DEBUG - remove after Google login works */}
-      <Text style={{ color: colors.mutedForeground, fontSize: 11, marginTop: 4 }}>
-        debug: {GOOGLE_WEB_CLIENT_ID_DEBUG}
+          await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+          await GoogleSignin.signOut();
+          const result = await GoogleSignin.signIn();
+
+          if ('type' in result && result.type === 'cancelled') return;
+
+          const resultData = (result as { data?: { idToken?: string | null } }).data;
+          const legacyResult = result as { idToken?: string | null };
+          const idToken = resultData?.idToken ?? legacyResult.idToken;
+          if (!idToken) {
+            onError('Google থেকে ID token পাওয়া যায়নি।');
+            return;
+          }
+
+          await onSignIn(idToken);
+        } catch (error) {
+          const googleError = error as { code?: unknown; message?: unknown };
+          const code = typeof googleError?.code === 'string' ? googleError.code : '';
+          if (/SIGN_IN_CANCEL(?:LED|ED)|CANCELLED|CANCELED/i.test(code)) return;
+          const message =
+            typeof googleError?.message === 'string'
+              ? googleError.message
+              : error instanceof Error
+                ? error.message
+                : String(error);
+          onError(code ? `${code}: ${message}` : message);
+        }
+      }}
+      style={({ pressed }) => [
+        styles.googleButton,
+        {
+          backgroundColor: colors.paper,
+          borderColor: colors.paper,
+          opacity: busy ? 0.65 : pressed ? 0.8 : 1,
+        },
+      ]}
+    >
+      <Ionicons name="logo-google" size={20} color={colors.paperForeground} />
+      <Text style={[styles.googleButtonText, { color: colors.paperForeground }]}>
+        {busy ? 'Google দিয়ে সাইন-ইন হচ্ছে…' : 'Continue with Google'}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
