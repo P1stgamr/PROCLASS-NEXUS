@@ -1,6 +1,8 @@
 [build]
+  base = "artifacts/taskmint-pro"
+  publish = "dist/public"
   command = "pnpm install --frozen-lockfile && pnpm --filter @workspace/taskmint-pro run build"
-  publish = "artifacts/taskmint-pro/dist/public"
+  
 
 [build.environment]
   PORT = "3000"
