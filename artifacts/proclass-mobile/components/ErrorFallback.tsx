@@ -34,11 +34,13 @@ export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
   };
 
   const formatErrorDetails = (): string => {
-    let details = `Error: ${error.message}\n\n`;
-    if (error.stack) {
-      details += `Stack Trace:\n${error.stack}`;
-    }
-    return details;
+    const stackLines = error.stack?.split(/\r?\n/).slice(0, 8) ?? [];
+    return [
+      `Name: ${error.name || 'Error'}`,
+      `Message: ${error.message || 'No error message available.'}`,
+      'Stack:',
+      ...(stackLines.length ? stackLines : ['No stack available.']),
+    ].join('\n');
   };
 
   const monoFont = Platform.select({
@@ -93,6 +95,30 @@ export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
             Try Again
           </Text>
         </Pressable>
+        <View style={styles.detailsBlock}>
+          <Text style={[styles.detailsLabel, { color: colors.mutedForeground }]}>
+            Error details (send a screenshot to support)
+          </Text>
+          <ScrollView
+            style={[
+              styles.inlineDetailsScroll,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+            contentContainerStyle={styles.inlineDetailsContent}
+            nestedScrollEnabled
+            showsVerticalScrollIndicator
+          >
+            <Text
+              style={[
+                styles.inlineDetailsText,
+                { color: colors.mutedForeground, fontFamily: monoFont },
+              ]}
+              selectable
+            >
+              {formatErrorDetails()}
+            </Text>
+          </ScrollView>
+        </View>
       </View>
 
       {__DEV__ ? (
@@ -223,6 +249,28 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
     fontSize: 17, lineHeight: 26,
+  },
+  detailsBlock: {
+    width: '100%',
+    gap: 6,
+    marginTop: 2,
+  },
+  detailsLabel: {
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  inlineDetailsScroll: {
+    width: '100%',
+    maxHeight: 144,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 8,
+  },
+  inlineDetailsContent: {
+    padding: 9,
+  },
+  inlineDetailsText: {
+    fontSize: 11,
+    lineHeight: 15,
   },
   modalOverlay: {
     flex: 1,
