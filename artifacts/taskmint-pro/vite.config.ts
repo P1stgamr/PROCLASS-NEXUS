@@ -2,7 +2,12 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
+import { fileURLToPath } from "node:url";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+
+const reactQueryEntry = fileURLToPath(
+  import.meta.resolve("@tanstack/react-query"),
+);
 
 const rawPort = process.env.PORT;
 
@@ -47,11 +52,18 @@ export default defineConfig({
       : []),
   ],
   resolve: {
-    alias: {
-      "@": path.resolve(import.meta.dirname, "src"),
-      "@assets": path.resolve(import.meta.dirname, "..", "..", "attached_assets"),
-    },
-    dedupe: ["react", "react-dom"],
+    alias: [
+      {
+        find: /^@tanstack\/react-query$/,
+        replacement: reactQueryEntry,
+      },
+      { find: "@", replacement: path.resolve(import.meta.dirname, "src") },
+      {
+        find: "@assets",
+        replacement: path.resolve(import.meta.dirname, "..", "..", "attached_assets"),
+      },
+    ],
+    dedupe: ["react", "react-dom", "@tanstack/react-query"],
   },
   root: path.resolve(import.meta.dirname),
   build: {
