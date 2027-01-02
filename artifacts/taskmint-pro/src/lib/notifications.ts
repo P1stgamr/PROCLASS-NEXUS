@@ -20,16 +20,33 @@ async function request<T>(
   body?: object,
 ): Promise<T> {
   const token = await user.getIdToken();
-  const response = await fetch(`${apiBase}${path}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      ...(body ? { "Content-Type": "application/json" } : {}),
-    },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Notification request failed");
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase}${path}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(body ? { "Content-Type": "application/json" } : {}),
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+  } catch {
+    throw new Error(
+      "Notification service is unavailable. Push settings could not be saved.",
+    );
+  }
+  const hasJsonResponse = response.headers
+    .get("content-type")
+    ?.includes("application/json");
+  const data = hasJsonResponse
+    ? await response.json().catch(() => null)
+    : null;
+  if (!response.ok || !data) {
+    throw new Error(
+      data?.error ||
+        "Notification service is unavailable. Push settings could not be saved.",
+    );
+  }
   return data as T;
 }
 

@@ -40,6 +40,7 @@ import PracticeHubPage from "@/pages/PracticeHubPage";
 import ProfileSetupPage from "@/pages/ProfileSetupPage";
 import { FloatingAIButton } from "@/components/FloatingAIButton";
 import { NotificationPushListener } from "@/components/NotificationPushListener";
+import { AppErrorBoundary } from "@/components/AppErrorBoundary";
 import NotFound from "@/pages/not-found";
 import { getExamReturnPath, useExamMode } from "@/lib/examMode";
 import { useToast } from "@/hooks/use-toast";
@@ -186,7 +187,9 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
+            <AppErrorBoundary>
+              <Router />
+            </AppErrorBoundary>
           </WouterRouter>
           <Toaster />
         </TooltipProvider>

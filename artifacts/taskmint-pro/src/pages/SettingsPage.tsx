@@ -177,15 +177,26 @@ export default function SettingsPage() {
         await reauthenticateWithCredential(currentUser, credential);
       }
       await currentUser.getIdToken(true);
-      await deleteAccountMutation.mutateAsync();
+      const deletionResult = await deleteAccountMutation.mutateAsync();
+      if (!deletionResult || deletionResult.deleted !== true) {
+        throw new Error(
+          "The account deletion service is unavailable. Your account was not deleted.",
+        );
+      }
       await signOut(auth).catch(() => undefined);
       setLocation("/delete-account?deleted=1");
     } catch (error: any) {
+      const rawMessage = String(error?.message || "");
+      const serviceUnavailable =
+        error instanceof TypeError ||
+        /failed to fetch|networkerror|fetch failed|service is unavailable/i.test(rawMessage);
       const message = error?.code === "auth/wrong-password" || error?.code === "auth/invalid-credential"
         ? "Password সঠিক নয়।"
         : error?.code === "auth/requires-recent-login"
           ? "আবার sign in করে পুনরায় চেষ্টা করুন।"
-          : error?.data?.error || error?.message || "Account মুছে ফেলা যায়নি। আবার চেষ্টা করুন।";
+          : serviceUnavailable
+            ? "Account deletion service is unavailable. Your account was not deleted; please try again later."
+            : error?.data?.error || error?.message || "Account মুছে ফেলা যায়নি। আবার চেষ্টা করুন।";
       toast({ title: "Account deletion ব্যর্থ", description: message, variant: "destructive" });
     } finally {
       setDeleteLoading(false);

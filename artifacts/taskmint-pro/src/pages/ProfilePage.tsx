@@ -33,25 +33,44 @@ export default function ProfilePage() {
   const [, setLocation] = useLocation();
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [activeTab, setActiveTab] = useState("achievements");
 
   const targetUid = uid || currentUser?.uid;
   const isOwn = targetUid === currentUser?.uid;
 
   useEffect(() => {
-    if (!targetUid) return;
+    setLoadError(null);
+    setLoading(true);
+    if (!targetUid) {
+      setProfile(null);
+      setLoading(false);
+      return;
+    }
     if (isOwn && userProfile) {
       setProfile(userProfile);
       setLoading(false);
       return;
     }
     const userRef = ref(db, `publicProfiles/${targetUid}`);
-    const unsub = onValue(userRef, (snap) => {
-      setProfile(snap.val());
-      setLoading(false);
-    });
-    return () => off(userRef);
-  }, [targetUid, userProfile, isOwn]);
+    const unsubscribe = onValue(
+      userRef,
+      (snap) => {
+        setProfile(snap.val());
+        setLoading(false);
+      },
+      (error) => {
+        console.error("Could not load public profile:", error);
+        setLoadError("We couldn't load this profile from Firebase. Check access or try again.");
+        setLoading(false);
+      },
+    );
+    return () => {
+      off(userRef);
+      unsubscribe();
+    };
+  }, [targetUid, userProfile, isOwn, retryCount]);
 
   if (loading) {
     return (
@@ -65,8 +84,17 @@ export default function ProfilePage() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <p className="text-4xl mb-4">👤</p>
-          <p className="text-muted-foreground">Profile not found</p>
+          <p className="text-4xl mb-4">{loadError ? "⚠️" : "👤"}</p>
+          <p className="text-muted-foreground">{loadError || "Profile not found"}</p>
+          {loadError && (
+            <button
+              type="button"
+              onClick={() => setRetryCount((count) => count + 1)}
+              className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+            >
+              Try again
+            </button>
+          )}
         </div>
       </div>
     );
